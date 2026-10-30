@@ -21,7 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button as MaterialButton
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton as MaterialFilledTonalButton
+import androidx.compose.material3.OutlinedButton as MaterialOutlinedButton
+import androidx.compose.material3.OutlinedTextField as MaterialOutlinedTextField
+import androidx.compose.material3.TextField as MaterialTextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material3.CircularProgressIndicator as MaterialCircularProgressIndicator
 import androidx.compose.material3.AlertDialog as MaterialAlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton as MaterialExtendedFloatingActionButton
@@ -246,7 +256,7 @@ fun AlertDialog(
                 .padding(horizontal = 40.dp)
                 .widthIn(max = 320.dp)
                 .fillMaxWidth()
-                .background(colors.surfaceRaised, RoundedCornerShape(14.dp)),
+                .ryntraGlass(RoundedCornerShape(22.dp), fillAlpha = 0.9f),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -332,4 +342,144 @@ fun ExtendedFloatingActionButton(
             if (expanded) text()
         }
     }
+}
+
+private val RyntraButtonShape = RoundedCornerShape(14.dp)
+
+@Composable
+fun Button(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (RyntraDesign.isPlatformNative) {
+        MaterialButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    } else {
+        MaterialButton(onClick = onClick, modifier = modifier, enabled = enabled, shape = RyntraButtonShape, content = content)
+    }
+}
+
+@Composable
+fun FilledTonalButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (RyntraDesign.isPlatformNative) {
+        MaterialFilledTonalButton(onClick = onClick, modifier = modifier, enabled = enabled, colors = colors, content = content)
+    } else {
+        MaterialFilledTonalButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = RyntraButtonShape,
+            colors = colors,
+            content = content,
+        )
+    }
+}
+
+@Composable
+fun OutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (RyntraDesign.isPlatformNative) {
+        MaterialOutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, colors = colors, content = content)
+    } else {
+        MaterialOutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = RyntraButtonShape,
+            colors = colors,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Material's outlined field in the platform style. Ryntra's is a filled, borderless field
+ * on a raised surface, the way iOS draws text inputs inside grouped forms.
+ */
+@Composable
+fun OutlinedTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: (@Composable () -> Unit)? = null,
+    placeholder: (@Composable () -> Unit)? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    prefix: (@Composable () -> Unit)? = null,
+    supportingText: (@Composable () -> Unit)? = null,
+    isError: Boolean = false,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    minLines: Int = 1,
+) {
+    if (RyntraDesign.isPlatformNative) {
+        MaterialOutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            enabled = enabled,
+            label = label,
+            placeholder = placeholder,
+            leadingIcon = leadingIcon,
+            prefix = prefix,
+            supportingText = supportingText,
+            isError = isError,
+            visualTransformation = visualTransformation,
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            minLines = minLines,
+        )
+        return
+    }
+    val colors = RyntraDesign.colors
+    MaterialTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        label = label,
+        placeholder = placeholder,
+        leadingIcon = leadingIcon,
+        prefix = prefix,
+        supportingText = supportingText,
+        isError = isError,
+        visualTransformation = visualTransformation,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        minLines = minLines,
+        shape = RoundedCornerShape(12.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = colors.surfaceRaised,
+            unfocusedContainerColor = colors.surfaceRaised,
+            disabledContainerColor = colors.surfaceRaised,
+            errorContainerColor = colors.surfaceRaised,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+            errorIndicatorColor = colors.destructive,
+            cursorColor = colors.accent,
+            focusedLabelColor = colors.accent,
+            focusedLeadingIconColor = colors.accent,
+            unfocusedLeadingIconColor = colors.labelSecondary,
+        ),
+    )
 }

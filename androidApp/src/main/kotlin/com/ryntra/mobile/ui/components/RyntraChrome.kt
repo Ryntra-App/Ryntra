@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -309,7 +310,16 @@ private fun NotificationBell(
             BadgedBox(
                 badge = {
                     if (unreadCount > 0) {
-                        Badge { Text(if (unreadCount > 9) "9+" else unreadCount.toString()) }
+                        // One line, never wrapped: the badge is narrower than "9+" in a
+                        // single slot, and a wrapped label drops the plus out of the pill.
+                        Badge(modifier = Modifier.widthIn(min = 20.dp)) {
+                            Text(
+                                text = if (unreadCount > 9) "9+" else unreadCount.toString(),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Visible,
+                            )
+                        }
                     }
                 },
             ) {

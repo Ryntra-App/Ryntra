@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.DropdownMenu
+import com.ryntra.mobile.ui.components.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.ryntra.mobile.ui.components.FilterChip
 import androidx.compose.material3.FilterChipDefaults

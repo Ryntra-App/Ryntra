@@ -6,7 +6,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -260,7 +263,7 @@ private val RyntraTypography = Typography(
 )
 
 @Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 fun RyntraTheme(
     themeStyle: ThemeStyle = ThemeStyle.Platform,
     appearanceMode: AppearanceMode = AppearanceMode.System,
@@ -346,7 +349,13 @@ fun RyntraTheme(
                 typography = RyntraTypography,
                 shapes = RyntraShapes,
             ) {
-                CompositionLocalProvider(LocalContentColor provides semanticColors.labelPrimary) {
+                // No ripples anywhere in this style, Material's own components included:
+                // the ripple is switched off and presses use the highlight instead.
+                CompositionLocalProvider(
+                    LocalContentColor provides semanticColors.labelPrimary,
+                    LocalRippleConfiguration provides null,
+                    LocalIndication provides RyntraPressIndication,
+                ) {
                     content()
                 }
             }

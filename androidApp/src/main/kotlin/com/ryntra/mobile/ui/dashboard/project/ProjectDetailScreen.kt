@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import com.ryntra.mobile.ui.components.AlertDialog
-import androidx.compose.material3.Button
+import com.ryntra.mobile.ui.components.Button
 import com.ryntra.mobile.ui.components.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
