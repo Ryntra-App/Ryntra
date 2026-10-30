@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.Plus
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.ryntra.mobile.ui.components.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ProjectActionState

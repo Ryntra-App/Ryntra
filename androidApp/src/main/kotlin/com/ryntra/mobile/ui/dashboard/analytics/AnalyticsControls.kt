@@ -4,7 +4,7 @@ import com.ryntra.mobile.ui.components.RyntraChoiceGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.CircularProgressIndicator
+import com.ryntra.mobile.ui.components.CircularProgressIndicator
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background

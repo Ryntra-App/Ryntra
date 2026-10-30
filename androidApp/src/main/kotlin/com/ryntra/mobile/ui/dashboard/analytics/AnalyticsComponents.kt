@@ -4,7 +4,7 @@ import com.composables.icons.lucide.CircleAlert
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.material3.TextButton
+import com.ryntra.mobile.ui.components.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.background
