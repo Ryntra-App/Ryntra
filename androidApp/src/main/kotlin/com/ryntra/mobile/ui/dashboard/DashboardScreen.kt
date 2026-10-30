@@ -11,7 +11,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import com.ryntra.mobile.ui.components.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,7 +19,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.ryntra.mobile.ui.components.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -412,7 +412,12 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .preferredFrameRate(FrameRateCategory.High)
-            .nestedScroll(topBarScrollBehavior.nestedScrollConnection),
+            .then(
+                // Only Material's app bar listens to this connection. The Ryntra bar has
+                // no scroll behavior to drive, and an unattached one swallows every
+                // vertical drag before the lists see it.
+                if (isPlatformNative) Modifier.nestedScroll(topBarScrollBehavior.nestedScrollConnection) else Modifier,
+            ),
     ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             Box(
