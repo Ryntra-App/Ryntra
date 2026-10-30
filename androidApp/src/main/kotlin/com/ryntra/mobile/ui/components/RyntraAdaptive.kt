@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator as MaterialCircularProgressIndicator
 import androidx.compose.material3.AlertDialog as MaterialAlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton as MaterialExtendedFloatingActionButton
@@ -73,16 +74,22 @@ fun TextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    contentColor: Color = Color.Unspecified,
     content: @Composable RowScope.() -> Unit,
 ) {
     if (RyntraDesign.isPlatformNative) {
-        MaterialTextButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+        val colors = if (contentColor == Color.Unspecified) {
+            ButtonDefaults.textButtonColors()
+        } else {
+            ButtonDefaults.textButtonColors(contentColor = contentColor)
+        }
+        MaterialTextButton(onClick = onClick, modifier = modifier, enabled = enabled, colors = colors, content = content)
         return
     }
     val interactionSource = remember { MutableInteractionSource() }
     val alpha = pressedAlpha(interactionSource, enabled)
     CompositionLocalProvider(
-        LocalContentColor provides RyntraDesign.colors.accent,
+        LocalContentColor provides if (contentColor == Color.Unspecified) RyntraDesign.colors.accent else contentColor,
         LocalTextStyle provides RyntraDesign.body.copy(fontWeight = FontWeight.SemiBold),
     ) {
         Row(

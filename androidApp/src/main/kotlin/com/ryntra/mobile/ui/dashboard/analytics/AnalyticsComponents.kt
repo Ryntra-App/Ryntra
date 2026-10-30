@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import com.ryntra.mobile.ui.components.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -240,7 +239,7 @@ internal fun AnalyticsNotice(message: String, onRetry: (() -> Unit)? = null) {
         if (onRetry != null) {
             TextButton(
                 onClick = onRetry,
-                colors = ButtonDefaults.textButtonColors(contentColor = colors.onErrorContainer),
+                contentColor = colors.onErrorContainer,
             ) {
                 Text(stringResource(R.string.common_retry))
             }
