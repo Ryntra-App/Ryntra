@@ -38,5 +38,6 @@ object NotificationScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK_NAME)
         WorkManager.getInstance(context).cancelUniqueWork(INITIAL_WORK_NAME)
         LocalNotificationStore(context).clear()
+        CreatorActivityNotifier(context).clear()
     }
 }

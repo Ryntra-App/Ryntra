@@ -726,6 +726,7 @@ final class AppModel: ObservableObject {
         hasLoadedNotifications = false
         cachedUnreadNotificationCount = 0
         UserDefaults.standard.removeObject(forKey: "cachedUnreadNotificationCount")
+        LocalNotificationManager.shared.forgetCreatorActivity()
         notificationsError = nil
         locallyReadNotificationIDs = []
         notificationAccountID = nil

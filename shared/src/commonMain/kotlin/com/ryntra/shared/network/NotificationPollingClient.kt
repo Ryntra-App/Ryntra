@@ -1,6 +1,9 @@
 package com.ryntra.shared.network
 
+import com.ryntra.shared.model.CreatorActivityResult
+import com.ryntra.shared.model.CreatorActivityTracker
 import com.ryntra.shared.model.ModrinthNotification
+import kotlinx.coroutines.CancellationException
 
 /**
  * Notification work done outside the app's screens: background polling, and the actions
@@ -12,6 +15,24 @@ class NotificationPollingClient {
     suspend fun load(token: String): List<ModrinthNotification> {
         val account = api.getCurrentAccount(token)
         return api.getNotifications(account.id, token)
+    }
+
+    /**
+     * Milestones and money since [previousSnapshot]. A token without payout access still gets
+     * milestones: the wallet half is skipped instead of failing the check.
+     */
+    suspend fun loadCreatorActivity(token: String, previousSnapshot: String?): CreatorActivityResult {
+        val account = api.getCurrentAccount(token)
+        val projects = api.getProjects(account.id, token)
+        val history = try {
+            api.getPayoutHistory(token)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+        val transactions = history?.takeIf { it.status in 200..299 }?.transactions
+        return CreatorActivityTracker.compare(previousSnapshot, projects, transactions)
     }
 
     suspend fun markRead(notificationId: String, token: String) {

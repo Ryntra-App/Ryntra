@@ -18,6 +18,7 @@ final class LocalNotificationManager {
     private let knownIDsKey = "knownModrinthNotificationIDs"
     private let initialSyncKey = "modrinthNotificationInitialSync"
     private let maximumKnownIDs = 300
+    private let creatorSnapshotKey = "creatorActivitySnapshot"
 
 #if os(macOS)
     /// macOS has no BGTaskScheduler; NSBackgroundActivityScheduler owns a
@@ -166,6 +167,7 @@ final class LocalNotificationManager {
             let notifications = try await client.load(token: token)
             guard !Task.isCancelled else { return false }
             await presentNewNotifications(notifications)
+            await presentCreatorActivity(client: client, token: token)
             return true
         } catch {
             return false
@@ -203,6 +205,34 @@ final class LocalNotificationManager {
         updateKnownIDs(Array(Set(currentIDs).union(knownIDs)))
     }
 
+    /// Payouts and milestones. Modrinth sends no notification for either, so each check
+    /// compares what it sees with the snapshot the previous one stored
+    private func presentCreatorActivity(client: NotificationPollingClient, token: String) async {
+        let defaults = UserDefaults.standard
+        guard let result = try? await client.loadCreatorActivity(
+            token: token,
+            previousSnapshot: defaults.string(forKey: creatorSnapshotKey)
+        ) else { return }
+        defaults.set(result.snapshot, forKey: creatorSnapshotKey)
+        for alert in result.alerts.prefix(4) {
+            let text = alert.localizedText
+            let content = UNMutableNotificationContent()
+            content.title = text.title
+            content.body = text.body
+            content.sound = .default
+            if let projectID = alert.projectId {
+                content.userInfo = ["modrinthLink": "https://modrinth.com/project/\(projectID)"]
+            }
+            let request = UNNotificationRequest(identifier: alert.id, content: content, trigger: nil)
+            try? await UNUserNotificationCenter.current().add(request)
+        }
+    }
+
+    /// Another account must not be compared against this one's balance and downloads
+    func forgetCreatorActivity() {
+        UserDefaults.standard.removeObject(forKey: creatorSnapshotKey)
+    }
+
     private func updateKnownIDs(_ ids: [String]) {
         UserDefaults.standard.set(Array(ids.prefix(maximumKnownIDs)), forKey: knownIDsKey)
     }
@@ -210,6 +240,64 @@ final class LocalNotificationManager {
     private func clearHistory() {
         UserDefaults.standard.removeObject(forKey: knownIDsKey)
         UserDefaults.standard.removeObject(forKey: initialSyncKey)
+        forgetCreatorActivity()
+    }
+}
+
+private extension CreatorAlert {
+    var localizedText: (title: String, body: String) {
+        let amount = (self.amount?.doubleValue ?? 0)
+            .formatted(.currency(code: WalletKt.WALLET_CURRENCY).precision(.fractionLength(2)))
+        let milestone = (self.milestone?.int64Value ?? 0).formatted(.number)
+        let project = projectTitle ?? ""
+        if isRevenueAvailable {
+            return (
+                NSLocalizedString("Revenue available", comment: "Creator alert title"),
+                String.localizedStringWithFormat(
+                    NSLocalizedString("%@ is now available to withdraw.", comment: "Creator alert body"),
+                    amount
+                )
+            )
+        }
+        if isWithdrawalCompleted {
+            return (
+                NSLocalizedString("Withdrawal sent", comment: "Creator alert title"),
+                String.localizedStringWithFormat(
+                    NSLocalizedString("Your withdrawal of %@ has been sent.", comment: "Creator alert body"),
+                    amount
+                )
+            )
+        }
+        if isWithdrawalFailed {
+            return (
+                NSLocalizedString("Withdrawal returned", comment: "Creator alert title"),
+                String.localizedStringWithFormat(
+                    NSLocalizedString(
+                        "Your withdrawal of %@ did not go through and is back in your balance.",
+                        comment: "Creator alert body"
+                    ),
+                    amount
+                )
+            )
+        }
+        if isFollowerMilestone {
+            return (
+                String.localizedStringWithFormat(NSLocalizedString("%@ followers", comment: "Creator alert title"), milestone),
+                String.localizedStringWithFormat(
+                    NSLocalizedString("%@ just passed %@ followers.", comment: "Creator alert body"),
+                    project,
+                    milestone
+                )
+            )
+        }
+        return (
+            String.localizedStringWithFormat(NSLocalizedString("%@ downloads", comment: "Creator alert title"), milestone),
+            String.localizedStringWithFormat(
+                NSLocalizedString("%@ just passed %@ downloads.", comment: "Creator alert body"),
+                project,
+                milestone
+            )
+        )
     }
 }
 

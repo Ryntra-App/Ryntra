@@ -1045,4 +1045,16 @@
         <item quantity="one">Add %d project</item>
         <item quantity="other">Add %d projects</item>
     </plurals>
+    <string name="creator_alert_channel_name">Earnings and milestones</string>
+    <string name="creator_alert_channel_description">Revenue, payouts and download milestones of your projects</string>
+    <string name="creator_alert_revenue_title">Revenue available</string>
+    <string name="creator_alert_revenue_body">%1$s is now available to withdraw.</string>
+    <string name="creator_alert_withdrawal_done_title">Withdrawal sent</string>
+    <string name="creator_alert_withdrawal_done_body">Your withdrawal of %1$s has been sent.</string>
+    <string name="creator_alert_withdrawal_failed_title">Withdrawal returned</string>
+    <string name="creator_alert_withdrawal_failed_body">Your withdrawal of %1$s did not go through and is back in your balance.</string>
+    <string name="creator_alert_downloads_title">%1$s downloads</string>
+    <string name="creator_alert_downloads_body">%1$s just passed %2$s downloads.</string>
+    <string name="creator_alert_followers_title">%1$s followers</string>
+    <string name="creator_alert_followers_body">%1$s just passed %2$s followers.</string>
 </resources>

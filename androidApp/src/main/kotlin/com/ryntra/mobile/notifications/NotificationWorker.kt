@@ -30,6 +30,7 @@ class NotificationWorker(
         return try {
             val notifications = client.load(token)
             presentNewNotifications(notifications)
+            CreatorActivityNotifier(applicationContext).run(client, token, canPostNotifications())
             Result.success()
         } catch (error: CancellationException) {
             throw error

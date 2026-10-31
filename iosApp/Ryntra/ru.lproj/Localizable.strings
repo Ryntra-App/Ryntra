@@ -881,3 +881,15 @@
 "You have reached Modrinth's limit of %d organizations." = "Достигнут лимит Modrinth: %d организаций.";
 "You will be the owner. You can invite members and transfer ownership at any time." = "Вы станете владельцем. Участников можно пригласить, а владение передать в любой момент.";
 "You will lose access to the organization and its projects until someone invites you again." = "Вы потеряете доступ к организации и её проектам, пока вас снова не пригласят.";
+
+/* Creator alerts */
+"Revenue available" = "Доход доступен";
+"%@ is now available to withdraw." = "%@ теперь можно вывести.";
+"Withdrawal sent" = "Вывод выполнен";
+"Your withdrawal of %@ has been sent." = "Вывод %@ отправлен.";
+"Withdrawal returned" = "Вывод не прошёл";
+"Your withdrawal of %@ did not go through and is back in your balance." = "Вывод %@ не прошёл, деньги вернулись на баланс.";
+"%@ followers" = "%@ подписчиков";
+"%@ just passed %@ followers." = "У %@ теперь больше %@ подписчиков.";
+"%@ downloads" = "%@ загрузок";
+"%@ just passed %@ downloads." = "%@ только что набрал %@ загрузок.";

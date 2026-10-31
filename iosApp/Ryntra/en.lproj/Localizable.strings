@@ -869,3 +869,15 @@
 "You have reached Modrinth's limit of %d organizations." = "You have reached Modrinth's limit of %d organizations.";
 "You will be the owner. You can invite members and transfer ownership at any time." = "You will be the owner. You can invite members and transfer ownership at any time.";
 "You will lose access to the organization and its projects until someone invites you again." = "You will lose access to the organization and its projects until someone invites you again.";
+
+/* Creator alerts */
+"Revenue available" = "Revenue available";
+"%@ is now available to withdraw." = "%@ is now available to withdraw.";
+"Withdrawal sent" = "Withdrawal sent";
+"Your withdrawal of %@ has been sent." = "Your withdrawal of %@ has been sent.";
+"Withdrawal returned" = "Withdrawal returned";
+"Your withdrawal of %@ did not go through and is back in your balance." = "Your withdrawal of %@ did not go through and is back in your balance.";
+"%@ followers" = "%@ followers";
+"%@ just passed %@ followers." = "%@ just passed %@ followers.";
+"%@ downloads" = "%@ downloads";
+"%@ just passed %@ downloads." = "%@ just passed %@ downloads.";

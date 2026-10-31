@@ -24,6 +24,7 @@ import com.ryntra.mobile.preferences.RyntraPreferencesStore
 import com.ryntra.mobile.preferences.SearchHistoryStore
 import com.ryntra.mobile.preferences.ThemeStyle
 import com.ryntra.mobile.notifications.NotificationScheduler
+import com.ryntra.mobile.notifications.CreatorActivityNotifier
 import com.ryntra.mobile.notifications.NotificationBadgeStore
 import com.ryntra.mobile.notifications.NotificationRefreshSignal
 import com.ryntra.mobile.notifications.instant.InstantCallbackResult
@@ -1464,6 +1465,8 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
         mutableAnalytics.value = AnalyticsState()
         mutableNotifications.value = NotificationState()
         notificationBadgeStore.clear()
+        // Another account must not be compared against this one's balance and downloads
+        CreatorActivityNotifier(getApplication()).clear()
         notificationAccountId = null
         pendingNotificationProjectReference = null
         oauthCoordinator.clear()
