@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +52,7 @@ import com.ryntra.mobile.OrganizationManagementState
 import com.ryntra.mobile.ui.components.RyntraEmptyState
 import com.ryntra.mobile.ui.components.RyntraIcon
 import com.ryntra.mobile.ui.components.RyntraPrimaryButton
+import com.ryntra.mobile.ui.components.RyntraSecondaryButton
 import com.ryntra.mobile.ui.components.RyntraSearchField
 import com.ryntra.mobile.ui.components.RyntraSectionLabel
 import com.ryntra.mobile.ui.components.ryntraCard
@@ -339,16 +341,26 @@ private fun OrganizationCard(
 
 @Composable
 internal fun OrganizationIcon(iconUrl: String?, name: String, modifier: Modifier = Modifier) {
+    // Material tints a missing icon with the secondary container, the role its avatars use;
+    // a neutral grey tile read as a broken image.
+    val isPlatformNative = RyntraDesign.isPlatformNative
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .organizationIconShape()
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(
+                if (isPlatformNative) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+            ),
     ) {
         Text(
             name.take(1).uppercase(),
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (isPlatformNative) MaterialTheme.typography.titleLarge else LocalTextStyle.current,
+            color = if (isPlatformNative) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
         if (!iconUrl.isNullOrBlank()) {
             AsyncImage(
@@ -361,7 +373,9 @@ internal fun OrganizationIcon(iconUrl: String?, name: String, modifier: Modifier
     }
 }
 
-internal fun Modifier.organizationIconShape(): Modifier = clip(RoundedCornerShape(12.dp))
+@Composable
+internal fun Modifier.organizationIconShape(): Modifier =
+    clip(if (RyntraDesign.isPlatformNative) MaterialTheme.shapes.large else RoundedCornerShape(12.dp))
 
 @Composable
 internal fun MemberAvatarStack(
@@ -419,27 +433,10 @@ internal fun MemberAvatarStack(
 
 @Composable
 private fun OpenOrganizationsOnModrinth(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(RyntraDesign.colors.surfaceRaised)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        Text(
-            stringResource(R.string.organizations_open_modrinth),
-            color = RyntraDesign.colors.accent,
-            fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.labelLarge,
-        )
-        RyntraIcon(
-            Lucide.ExternalLink,
-            null,
-            RyntraDesign.colors.accent,
-            Modifier.padding(start = 8.dp).size(16.dp),
-        )
-    }
+    RyntraSecondaryButton(
+        text = stringResource(R.string.organizations_open_modrinth),
+        icon = Lucide.ExternalLink,
+        onClick = onClick,
+        modifier = modifier,
+    )
 }

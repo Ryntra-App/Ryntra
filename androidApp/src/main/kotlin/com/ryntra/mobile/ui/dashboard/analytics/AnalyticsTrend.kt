@@ -45,6 +45,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ryntra.mobile.ui.components.ryntraCard
 import com.ryntra.mobile.ui.components.ryntraChoice
+import com.ryntra.mobile.ui.components.RyntraChoiceGroup
+import com.ryntra.mobile.ui.components.RyntraSegmentedControl
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.mobile.R
 import com.ryntra.shared.model.AnalyticsMetrics
@@ -267,8 +269,8 @@ private fun TrendHeader(
     style: TrendStyle,
     onStyleChange: (TrendStyle) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column {
             Text(
                 text = formatMetric(metric, selectedValue),
                 style = MaterialTheme.typography.headlineSmall,
@@ -442,28 +444,24 @@ private fun ProjectChip(
     }
 }
 
+// Each style's own control for one choice of a few: a connected button group in
+// Material, the segmented control in Ryntra. The hand-drawn strip it replaces was neither.
 @Composable
 private fun TrendStylePicker(selected: TrendStyle, onSelect: (TrendStyle) -> Unit) {
-    Row(
-        modifier = Modifier
-            .background(RyntraDesign.colors.surfaceRaised, RoundedCornerShape(8.dp))
-            .padding(2.dp),
-    ) {
-        TrendStyle.entries.forEach { style ->
-            Text(
-                text = stringResource(style.labelRes),
-                color = if (style == selected) RyntraDesign.colors.accent else RyntraDesign.colors.labelSecondary,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (style == selected) FontWeight.Bold else FontWeight.Medium,
-                modifier = Modifier
-                    .background(
-                        if (style == selected) RyntraDesign.colors.surface else Color.Transparent,
-                        RoundedCornerShape(6.dp),
-                    )
-                    .clickable(role = Role.Tab) { onSelect(style) }
-                    .padding(horizontal = 8.dp, vertical = 7.dp),
-            )
-        }
+    if (RyntraDesign.isPlatformNative) {
+        RyntraChoiceGroup(
+            options = TrendStyle.entries,
+            isChecked = { it == selected },
+            onToggle = onSelect,
+            label = { stringResource(it.labelRes) },
+        )
+    } else {
+        RyntraSegmentedControl(
+            options = TrendStyle.entries,
+            selected = selected,
+            label = { stringResource(it.labelRes) },
+            onSelect = onSelect,
+        )
     }
 }
 
@@ -595,8 +593,14 @@ private fun TrendFocusPanel(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(RyntraDesign.colors.surfaceRaised, RoundedCornerShape(9.dp))
-            .padding(11.dp),
+            .then(
+                if (RyntraDesign.isPlatformNative) {
+                    Modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                } else {
+                    Modifier.background(RyntraDesign.colors.surfaceRaised, RoundedCornerShape(9.dp))
+                },
+            )
+            .padding(if (RyntraDesign.isPlatformNative) 14.dp else 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

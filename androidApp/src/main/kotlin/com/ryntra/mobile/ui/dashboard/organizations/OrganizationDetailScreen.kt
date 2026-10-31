@@ -44,7 +44,9 @@ import com.ryntra.mobile.OrganizationManagementState
 import com.ryntra.mobile.ProjectActionState
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.components.RyntraEmptyState
+import com.ryntra.mobile.ui.components.ExpressiveStatTile
 import com.ryntra.mobile.ui.components.RyntraIcon
+import com.ryntra.mobile.ui.components.StatTone
 import com.ryntra.mobile.ui.components.RyntraSecondaryButton
 import com.ryntra.mobile.ui.components.TextButton
 import com.ryntra.mobile.ui.components.formatExactCount
@@ -227,12 +229,14 @@ fun OrganizationDetailScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OrgMetricChip(
                             icon = Lucide.Download,
+                            tone = StatTone.Primary,
                             label = stringResource(R.string.organizations_stat_downloads),
                             value = if (pendingFigure) "—" else formatExactCount(stats.downloads),
                             modifier = Modifier.weight(1f),
                         )
                         OrgMetricChip(
                             icon = Lucide.Heart,
+                            tone = StatTone.Tertiary,
                             label = stringResource(R.string.organizations_stat_followers),
                             value = if (pendingFigure) "—" else formatExactCount(stats.followers),
                             modifier = Modifier.weight(1f),
@@ -241,12 +245,14 @@ fun OrganizationDetailScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OrgMetricChip(
                             icon = Lucide.Package,
+                            tone = StatTone.Secondary,
                             label = stringResource(R.string.analytics_projects),
                             value = if (pendingFigure) "—" else stats.projectCount.toString(),
                             modifier = Modifier.weight(1f),
                         )
                         OrgMetricChip(
                             icon = Lucide.UsersRound,
+                            tone = StatTone.Secondary,
                             label = stringResource(R.string.organizations_members),
                             value = stats.memberCount.toString(),
                             modifier = Modifier.weight(1f),
@@ -595,10 +601,16 @@ fun OrganizationDetailScreen(
 @Composable
 private fun OrgMetricChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tone: StatTone,
     label: String,
     value: String,
     modifier: Modifier = Modifier,
 ) {
+    // Material leads with the figure on a tonal container, as the Teams and profile totals do.
+    if (RyntraDesign.isPlatformNative) {
+        ExpressiveStatTile(icon = icon, label = label, value = value, tone = tone, modifier = modifier)
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
