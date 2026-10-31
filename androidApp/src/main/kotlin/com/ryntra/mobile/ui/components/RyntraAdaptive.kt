@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button as MaterialButton
 import androidx.compose.material3.ButtonColors
@@ -41,12 +41,13 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SuggestionChip as MaterialSuggestionChip
 import androidx.compose.material3.TextButton as MaterialTextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -100,7 +101,7 @@ fun TextButton(
     val alpha = pressedAlpha(interactionSource, enabled)
     CompositionLocalProvider(
         LocalContentColor provides if (contentColor == Color.Unspecified) RyntraDesign.colors.accent else contentColor,
-        LocalTextStyle provides RyntraDesign.body.copy(fontWeight = FontWeight.SemiBold),
+        LocalTextStyle provides RyntraDesign.body,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -168,16 +169,16 @@ fun FilterChip(
     val alpha = pressedAlpha(interactionSource, enabled)
     val shape = RoundedCornerShape(50)
     CompositionLocalProvider(
-        LocalContentColor provides if (selected) colors.accent else colors.labelPrimary,
-        LocalTextStyle provides RyntraDesign.body.copy(fontWeight = FontWeight.Medium),
+        LocalContentColor provides if (selected) colors.onAccent else colors.labelPrimary,
+        LocalTextStyle provides RyntraDesign.subheadline.copy(fontWeight = FontWeight.Medium),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = modifier
-                .heightIn(min = 36.dp)
+                .heightIn(min = 34.dp)
                 .graphicsLayer { this.alpha = alpha }
-                .background(if (selected) colors.accent.copy(alpha = 0.18f) else colors.surfaceRaised, shape)
+                .background(if (selected) colors.accent else colors.fill, shape)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -214,7 +215,7 @@ fun SuggestionChip(
             contentAlignment = Alignment.Center,
             modifier = modifier
                 .heightIn(min = 28.dp)
-                .background(colors.surfaceRaised, RoundedCornerShape(50))
+                .background(colors.fill, RoundedCornerShape(50))
                 .padding(horizontal = 12.dp),
         ) {
             label()
@@ -253,10 +254,8 @@ fun AlertDialog(
     ) {
         Column(
             modifier = modifier
-                .padding(horizontal = 40.dp)
-                .widthIn(max = 320.dp)
-                .fillMaxWidth()
-                .ryntraGlass(RoundedCornerShape(22.dp), fillAlpha = 0.9f),
+                .width(AlertWidth)
+                .ryntraGlass(RoundedCornerShape(26.dp), fillAlpha = 0.96f),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -266,20 +265,14 @@ fun AlertDialog(
                 if (title != null) {
                     CompositionLocalProvider(
                         LocalContentColor provides colors.labelPrimary,
-                        LocalTextStyle provides RyntraDesign.body.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center,
-                        ),
+                        LocalTextStyle provides RyntraDesign.headline.copy(textAlign = TextAlign.Center),
                         content = title,
                     )
                 }
                 if (text != null) {
                     CompositionLocalProvider(
-                        LocalContentColor provides colors.labelSecondary,
-                        LocalTextStyle provides RyntraDesign.sectionLabel.copy(
-                            fontWeight = FontWeight.Normal,
-                            textAlign = TextAlign.Center,
-                        ),
+                        LocalContentColor provides colors.labelPrimary,
+                        LocalTextStyle provides RyntraDesign.sectionLabel.copy(textAlign = TextAlign.Center),
                         content = text,
                     )
                 }
@@ -295,6 +288,8 @@ fun AlertDialog(
         }
     }
 }
+
+private val AlertWidth = 270.dp
 
 /** Ryntra's create button: an accent capsule that folds down to its icon once the list scrolls. */
 @Composable
@@ -319,15 +314,16 @@ fun ExtendedFloatingActionButton(
     val interactionSource = remember { MutableInteractionSource() }
     val alpha = pressedAlpha(interactionSource, enabled = true)
     CompositionLocalProvider(
-        LocalContentColor provides Color.Black,
-        LocalTextStyle provides RyntraDesign.body.copy(fontWeight = FontWeight.SemiBold),
+        LocalContentColor provides colors.onAccent,
+        LocalTextStyle provides RyntraDesign.headline,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = modifier
+                .shadow(elevation = 8.dp, shape = CircleShape, ambientColor = colors.accent, spotColor = colors.accent)
                 .graphicsLayer { this.alpha = alpha }
-                .background(colors.accent, RoundedCornerShape(50))
+                .background(colors.accent, CircleShape)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -344,7 +340,7 @@ fun ExtendedFloatingActionButton(
     }
 }
 
-private val RyntraButtonShape = RoundedCornerShape(14.dp)
+private val RyntraButtonShape = CircleShape
 
 @Composable
 fun Button(
@@ -468,10 +464,10 @@ fun OutlinedTextField(
         minLines = minLines,
         shape = RoundedCornerShape(12.dp),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = colors.surfaceRaised,
-            unfocusedContainerColor = colors.surfaceRaised,
-            disabledContainerColor = colors.surfaceRaised,
-            errorContainerColor = colors.surfaceRaised,
+            focusedContainerColor = colors.fill,
+            unfocusedContainerColor = colors.fill,
+            disabledContainerColor = colors.fill,
+            errorContainerColor = colors.fill,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,

@@ -18,18 +18,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.unit.dp
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import androidx.compose.foundation.background
@@ -59,32 +59,43 @@ internal fun RyntraProgressIndicator(color: Color, modifier: Modifier = Modifier
         CircularProgressIndicator(color = color, strokeWidth = 2.dp, modifier = modifier)
         return
     }
-    val rotation = if (RyntraDesign.motion.isReduced) {
+    // UIActivityIndicatorView: eight rounded spokes, each a step dimmer than the one
+    // ahead of it, and the brightest spoke stepping round rather than spinning smoothly.
+    val leadingSpoke = if (RyntraDesign.motion.isReduced) {
         0f
     } else {
-        val transition = rememberInfiniteTransition(label = "Progress indicator")
-        val animatedRotation by transition.animateFloat(
+        val transition = rememberInfiniteTransition(label = "Activity indicator")
+        val step by transition.animateFloat(
             initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(durationMillis = 850, easing = LinearEasing)),
-            label = "Progress rotation",
+            targetValue = SPOKE_COUNT.toFloat(),
+            animationSpec = infiniteRepeatable(tween(durationMillis = 800, easing = LinearEasing)),
+            label = "Activity step",
         )
-        animatedRotation
+        step
     }
     Canvas(
-        modifier = modifier
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
-            .rotate(rotation),
+        modifier = modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
     ) {
-        drawArc(
-            color = color,
-            startAngle = 20f,
-            sweepAngle = 275f,
-            useCenter = false,
-            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round),
-        )
+        val lead = leadingSpoke.toInt()
+        val stroke = size.minDimension * 0.09f
+        val outer = size.minDimension / 2f - stroke / 2f
+        val inner = outer * 0.48f
+        repeat(SPOKE_COUNT) { index ->
+            val age = (lead - index + SPOKE_COUNT) % SPOKE_COUNT
+            val angle = Math.toRadians(index * 360.0 / SPOKE_COUNT - 90.0)
+            val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+            drawLine(
+                color = color.copy(alpha = 1f - age * 0.11f),
+                start = center + direction * inner,
+                end = center + direction * outer,
+                strokeWidth = stroke,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
+
+private const val SPOKE_COUNT = 8
 
 @Composable
 internal fun RyntraSectionLabel(
@@ -93,7 +104,7 @@ internal fun RyntraSectionLabel(
 ) {
     if (RyntraDesign.isPlatformNative) {
         // Material names this role titleSmall on onSurfaceVariant; the Ryntra style
-        // uses its own uppercase accent caption instead.
+        // uses the inset-grouped section header, an uppercase footnote in secondary label.
         Text(
             text = text,
             style = MaterialTheme.typography.titleSmall,
@@ -104,10 +115,7 @@ internal fun RyntraSectionLabel(
     }
     BasicText(
         text = text.uppercase(),
-        style = RyntraDesign.sectionLabel.copy(
-            color = RyntraDesign.colors.accent,
-            fontWeight = FontWeight.Bold,
-        ),
+        style = RyntraDesign.sectionLabel.copy(color = RyntraDesign.colors.labelSecondary),
         modifier = modifier.semantics { heading() },
     )
 }
@@ -115,9 +123,10 @@ internal fun RyntraSectionLabel(
 /**
  * A card surface in whichever language the active style speaks.
  *
- * The Ryntra style draws a near-black fill with a hairline edge. Material's expressive
- * style separates surfaces by tone alone, so in the platform style the same card is a
- * filled container on the theme's large shape with no outline. Screens used to draw the
+ * The Ryntra style draws an inset-grouped cell: the secondary grouped background on the
+ * grouped page, no outline, the way iOS separates sections by tone. Material's expressive
+ * style also separates by tone, so in the platform style the same card is a filled
+ * container on the theme's large shape. Screens used to draw the
  * Ryntra version unconditionally, which left iOS-like outlined cards inside Material.
  */
 @Composable
@@ -125,9 +134,7 @@ internal fun Modifier.ryntraCard(ryntraShape: Shape): Modifier =
     if (RyntraDesign.isPlatformNative) {
         clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer)
     } else {
-        clip(ryntraShape)
-            .background(RyntraDesign.colors.surface)
-            .border(0.75.dp, RyntraDesign.colors.separator, ryntraShape)
+        clip(ryntraShape).background(RyntraDesign.colors.surface)
     }
 
 /**
@@ -149,10 +156,12 @@ internal fun Modifier.ryntraChoice(
         clip(MaterialTheme.shapes.medium)
             .background(if (isSelected) colors.secondaryContainer else colors.surfaceContainerHighest)
     } else {
+        // Picked reads as a tint of the accent with its edge, the way iOS marks a chosen
+        // option card; the rest stay plain cells.
         background(
-            if (isSelected) RyntraDesign.colors.surfaceRaised else RyntraDesign.colors.surface,
+            if (isSelected) ryntraSelectedEdge.copy(alpha = 0.14f) else RyntraDesign.colors.surface,
             ryntraShape,
-        ).border(0.75.dp, if (isSelected) ryntraSelectedEdge else RyntraDesign.colors.separator, ryntraShape)
+        ).then(if (isSelected) Modifier.border(1.dp, ryntraSelectedEdge, ryntraShape) else Modifier)
     }
 
 /**

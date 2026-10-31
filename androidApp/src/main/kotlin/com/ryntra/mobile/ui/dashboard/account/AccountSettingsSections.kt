@@ -97,15 +97,13 @@ internal fun AppearanceSettingsSection(
             },
             below = { ThemeStylePicker(selected = preferences.themeStyle, onSelect = onThemeStyleChange) },
         )
-        if (preferences.themeStyle == ThemeStyle.Platform) {
-            SettingsDivider()
-            SettingsRow(
-                icon = Lucide.Monitor,
-                title = stringResource(R.string.settings_appearance),
-                subtitle = stringResource(R.string.settings_appearance_hint),
-                below = { AppearanceModePicker(selected = preferences.appearanceMode, onSelect = onAppearanceModeChange) },
-            )
-        }
+        SettingsDivider()
+        SettingsRow(
+            icon = Lucide.Monitor,
+            title = stringResource(R.string.settings_appearance),
+            subtitle = stringResource(R.string.settings_appearance_hint),
+            below = { AppearanceModePicker(selected = preferences.appearanceMode, onSelect = onAppearanceModeChange) },
+        )
         SettingsDivider()
         SettingsRow(
             icon = Lucide.ImageOff,

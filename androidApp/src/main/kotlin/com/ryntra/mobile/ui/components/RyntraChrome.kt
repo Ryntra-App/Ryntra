@@ -21,9 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.NavigationBar
@@ -40,8 +37,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,84 +117,24 @@ fun RyntraTopBar(
         )
         return
     }
-    val colors = RyntraDesign.colors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .statusBarsPadding()
-            .fillMaxWidth()
-            .height(84.dp)
-            .background(colors.background)
-            .padding(start = if (navigationIcon == null) 20.dp else 8.dp, end = 18.dp),
-    ) {
-        if (navigationIcon != null) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onNavigationClick),
-            ) {
-                RyntraIcon(
-                    icon = navigationIcon,
-                    contentDescription = navigationDescription,
-                    tint = colors.accent,
-                    modifier = Modifier.size(23.dp),
-                )
-            }
-        }
-        Crossfade(
-            targetState = title,
-            animationSpec = tween(RyntraDesign.motion.duration(180)),
-            label = "Top bar title",
-            modifier = Modifier.weight(1f),
-        ) { currentTitle ->
-            BasicText(
-                text = currentTitle,
-                style = RyntraDesign.largeTitle.copy(color = colors.labelPrimary),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (isRefreshing) {
-            RyntraProgressIndicator(
-                color = colors.labelSecondary,
-                modifier = Modifier.padding(end = 12.dp).size(19.dp),
-            )
-        }
-        if (onSearchClick != null) {
-            IconButton(onClick = onSearchClick) {
-                Icon(
-                    imageVector = Lucide.Search,
-                    contentDescription = searchDescription,
-                    tint = colors.labelSecondary,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
-        if (onNotificationsClick != null) {
-            NotificationBell(
-                unreadCount = unreadNotificationCount,
-                onClick = onNotificationsClick,
-                tint = colors.labelSecondary,
-                contentDescription = notificationsDescription,
-            )
-        }
-        if (showAvatar) {
-            AsyncImage(
-                model = avatarUrl,
-                contentDescription = avatarDescription,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .padding(start = 6.dp)
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(colors.surfaceRaised)
-                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
-                    .clickable(role = Role.Button, onClick = onAvatarClick),
-            )
-        }
-    }
+    RyntraNavigationBar(
+        title = title,
+        avatarUrl = avatarUrl,
+        avatarDescription = avatarDescription,
+        isRefreshing = isRefreshing,
+        onAvatarClick = onAvatarClick,
+        navigationIcon = navigationIcon,
+        navigationDescription = navigationDescription,
+        onNavigationClick = onNavigationClick,
+        showAvatar = showAvatar,
+        onSearchClick = onSearchClick,
+        searchDescription = searchDescription,
+        onNotificationsClick = onNotificationsClick,
+        unreadNotificationCount = unreadNotificationCount,
+        notificationsDescription = notificationsDescription,
+        scrollBehavior = scrollBehavior,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -242,7 +179,6 @@ private fun PlatformTopBar(
             NotificationBell(
                 unreadCount = unreadNotificationCount,
                 onClick = onNotificationsClick,
-                tint = LocalContentColor.current,
                 contentDescription = notificationsDescription,
             )
         }
@@ -296,7 +232,6 @@ private fun PlatformTopBar(
 private fun NotificationBell(
     unreadCount: Int,
     onClick: () -> Unit,
-    tint: Color,
     contentDescription: String,
 ) {
     val resolvedDescription = if (unreadCount > 0) {
@@ -304,50 +239,25 @@ private fun NotificationBell(
     } else {
         contentDescription
     }
-    if (RyntraDesign.isPlatformNative) {
-        // The badge sits beside the button, not inside it: IconButton clips its content
-        // to the round state layer, which cut the top-right corner off a "9+" pill.
-        Box(contentAlignment = Alignment.Center) {
-            IconButton(onClick = onClick) {
-                Icon(Lucide.Bell, contentDescription = resolvedDescription)
-            }
-            if (unreadCount > 0) {
-                Badge(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = (-4).dp, y = 4.dp)
-                        .widthIn(min = 20.dp)
-                        .clearAndSetSemantics {},
-                ) {
-                    // One line, never wrapped: a wrapped label drops the plus out of the pill.
-                    Text(
-                        text = if (unreadCount > 9) "9+" else unreadCount.toString(),
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-        }
-        return
-    }
-    Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+    // The badge sits beside the button, not inside it: IconButton clips its content
+    // to the round state layer, which cut the top-right corner off a "9+" pill.
+    Box(contentAlignment = Alignment.Center) {
         IconButton(onClick = onClick) {
-            Icon(Lucide.Bell, contentDescription = resolvedDescription, tint = tint, modifier = Modifier.size(22.dp))
+            Icon(Lucide.Bell, contentDescription = resolvedDescription)
         }
         if (unreadCount > 0) {
-            Box(
+            Badge(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .size(if (unreadCount > 9) 18.dp else 15.dp)
-                    .background(RyntraDesign.colors.accent, CircleShape)
+                    .offset(x = (-4).dp, y = 4.dp)
+                    .widthIn(min = 20.dp)
                     .clearAndSetSemantics {},
-                contentAlignment = Alignment.Center,
             ) {
+                // One line, never wrapped: a wrapped label drops the plus out of the pill.
                 Text(
                     text = if (unreadCount > 9) "9+" else unreadCount.toString(),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -393,7 +303,7 @@ fun RyntraTabBar(
             horizontalArrangement = Arrangement.SpaceEvenly,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(70.dp)
+                .height(64.dp)
                 .padding(horizontal = 5.dp, vertical = 5.dp),
         ) {
             tabs.forEachIndexed { index, tab ->
@@ -422,28 +332,29 @@ private fun RowScope.RyntraTabItem(
         animationSpec = tween(durationMillis = motion.duration(120)),
         label = "Tab press",
     )
+    // iOS 26's tab bar: the chosen tab sits in a lighter glass lozenge and takes the
+    // accent; the others keep the label colour rather than fading to grey.
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) colors.accent else colors.labelPrimary.copy(alpha = 0.78f),
-        animationSpec = tween(durationMillis = motion.duration(180)),
+        targetValue = if (isSelected) colors.accent else colors.labelPrimary,
+        animationSpec = RyntraDesign.effectsSpec(),
         label = "Tab content",
     )
     val selectionColor by animateColorAsState(
-        targetValue = if (isSelected) Color(0xD909090B) else Color.Transparent,
-        animationSpec = tween(durationMillis = motion.duration(180)),
+        targetValue = when {
+            !isSelected -> Color.Transparent
+            colors.isDark -> Color.White.copy(alpha = 0.12f)
+            else -> Color.Black.copy(alpha = 0.06f)
+        },
+        animationSpec = RyntraDesign.effectsSpec(),
         label = "Tab selection",
     )
-    val selectionBorder by animateColorAsState(
-        targetValue = if (isSelected) Color.White.copy(alpha = 0.14f) else Color.Transparent,
-        animationSpec = tween(durationMillis = motion.duration(180)),
-        label = "Tab border",
-    )
-    val itemShape = RoundedCornerShape(28.dp)
+    val itemShape = CircleShape
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .weight(1f)
-            .height(60.dp)
+            .height(54.dp)
             .padding(horizontal = 2.dp)
             .graphicsLayer {
                 scaleX = pressedScale
@@ -451,7 +362,6 @@ private fun RowScope.RyntraTabItem(
             }
             .clip(itemShape)
             .background(selectionColor, itemShape)
-            .border(0.75.dp, selectionBorder, itemShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -464,16 +374,16 @@ private fun RowScope.RyntraTabItem(
             icon = tab.icon,
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(23.dp),
+            modifier = Modifier.size(22.dp),
         )
         BasicText(
             text = tab.label,
-            style = RyntraDesign.caption.copy(
+            style = RyntraDesign.tabLabel.copy(
                 color = contentColor,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
             ),
             maxLines = 1,
-            modifier = Modifier.padding(top = 3.dp),
+            modifier = Modifier.padding(top = 2.dp),
         )
     }
 }
@@ -487,7 +397,7 @@ private fun GlassSurface(
     content: @Composable () -> Unit,
 ) {
     val colors = RyntraDesign.colors
-    val shape = RoundedCornerShape(35.dp)
+    val shape = CircleShape
     val blurRadius = when (quality) {
         GlassQuality.Performance -> 12.dp
         GlassQuality.Balanced -> 15.dp
@@ -498,10 +408,11 @@ private fun GlassSurface(
         GlassQuality.Balanced -> 0.40f
         GlassQuality.Quality -> 0.55f
     }
-    val hazeStyle = remember(colors.background, colors.chrome, blurRadius) {
+    val glassTint = if (colors.isDark) Color(0x940B0B0D) else Color(0xB8F9F9F9)
+    val hazeStyle = remember(colors.background, colors.chrome, glassTint, blurRadius) {
         HazeStyle(
             backgroundColor = colors.background,
-            tint = HazeTint(Color(0x940B0B0D)),
+            tint = HazeTint(glassTint),
             blurRadius = blurRadius,
             noiseFactor = 0f,
             fallbackTint = HazeTint(colors.chrome),
@@ -513,8 +424,8 @@ private fun GlassSurface(
                 elevation = 22.dp,
                 shape = shape,
                 clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.48f),
-                spotColor = Color.Black.copy(alpha = 0.62f),
+                ambientColor = Color.Black.copy(alpha = if (colors.isDark) 0.48f else 0.12f),
+                spotColor = Color.Black.copy(alpha = if (colors.isDark) 0.62f else 0.18f),
             )
             .clip(shape)
             .hazeEffect(state = hazeState, style = hazeStyle) {
@@ -526,7 +437,7 @@ private fun GlassSurface(
             modifier = Modifier
                 .matchParentSize()
                 .padding(1.dp)
-                .border(0.5.dp, colors.chromeHighlight, RoundedCornerShape(34.dp)),
+                .border(0.5.dp, colors.chromeHighlight, CircleShape),
         )
         content()
     }

@@ -1,13 +1,8 @@
 package com.ryntra.mobile.ui.dashboard.account
 
 import com.ryntra.mobile.ui.components.RyntraChoiceGroup
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -29,20 +25,18 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Check
@@ -54,6 +48,7 @@ import com.ryntra.mobile.preferences.AppearanceMode
 import com.ryntra.mobile.preferences.ThemeStyle
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.components.RyntraIcon
+import com.ryntra.mobile.ui.components.RyntraSegmentedControl
 import com.ryntra.mobile.ui.components.RyntraSectionLabel
 import com.ryntra.mobile.ui.components.ryntraCard
 import com.ryntra.mobile.ui.theme.RyntraDesign
@@ -65,7 +60,9 @@ internal fun SettingsGroup(
     content: @Composable () -> Unit,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        RyntraSectionLabel(title, modifier = Modifier.padding(start = 4.dp, bottom = 9.dp))
+        // iOS sets a section header in line with the text inside its cells.
+        val headerInset = if (RyntraDesign.isPlatformNative) 4.dp else 16.dp
+        RyntraSectionLabel(title, modifier = Modifier.padding(start = headerInset, bottom = 7.dp))
         if (RyntraDesign.isPlatformNative) {
             // Material's segmented list: every row is its own tile with a thin seam of
             // background between them. The group clips to a large shape and each tile
@@ -84,7 +81,7 @@ internal fun SettingsGroup(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .ryntraCard(RoundedCornerShape(12.dp)),
+                .ryntraCard(RyntraDesign.contentShape),
         ) {
             content()
         }
@@ -135,74 +132,47 @@ private fun RyntraSettingsRow(
     isDestructive: Boolean,
     trailing: (@Composable RowScope.() -> Unit)?,
 ) {
-    val contentColor = if (isDestructive) RyntraDesign.colors.destructive else RyntraDesign.colors.labelPrimary
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressedScale by animateFloatAsState(
-        targetValue = if (isPressed && onClick != null) 0.992f else 1f,
-        animationSpec = tween(RyntraDesign.motion.duration(100)),
-        label = "Settings row press",
-    )
-    val pressedAlpha by animateFloatAsState(
-        targetValue = if (isPressed && onClick != null) 0.72f else 1f,
-        animationSpec = tween(RyntraDesign.motion.duration(100)),
-        label = "Settings row opacity",
-    )
-    val rowModifier = if (onClick == null) {
-        Modifier
-    } else {
-        Modifier.clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            onClick = onClick,
-        )
-    }
-
+    // A row of iOS Settings: a white glyph on a filled rounded square, a regular-weight
+    // title, a disclosure chevron, and the whole row washed grey while pressed.
+    val colors = RyntraDesign.colors
+    val badgeColor = if (isDestructive) colors.destructive else colors.accent
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = pressedScale
-                scaleY = pressedScale
-                alpha = pressedAlpha
-            }
-            .then(rowModifier)
-            .padding(horizontal = 13.dp, vertical = 12.dp),
+            .heightIn(min = 44.dp)
+            .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(36.dp)
-                .background(
-                    color = if (isDestructive) contentColor.copy(alpha = 0.10f) else RyntraDesign.colors.accent.copy(alpha = 0.10f),
-                    shape = RoundedCornerShape(9.dp),
-                ),
+                .size(RyntraRowBadgeSize)
+                .background(color = badgeColor, shape = RoundedCornerShape(7.dp)),
         ) {
             RyntraIcon(
                 icon = icon,
                 contentDescription = null,
-                tint = if (isDestructive) contentColor else RyntraDesign.colors.accent,
-                modifier = Modifier.size(18.dp),
+                tint = if (isDestructive) Color.White else colors.onAccent,
+                modifier = Modifier.size(17.dp),
             )
         }
-        Column(modifier = Modifier.weight(1f).padding(start = 12.dp, end = 10.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = RyntraRowBadgeGap, end = 10.dp)) {
             Text(
                 text = title,
-                color = contentColor,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                color = if (isDestructive) colors.destructive else colors.labelPrimary,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             subtitle?.let {
                 Text(
                     text = it,
-                    color = RyntraDesign.colors.labelSecondary,
+                    color = colors.labelSecondary,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = 1.dp),
                 )
             }
         }
@@ -212,12 +182,17 @@ private fun RyntraSettingsRow(
             RyntraIcon(
                 icon = Lucide.ChevronRight,
                 contentDescription = null,
-                tint = RyntraDesign.colors.labelSecondary,
-                modifier = Modifier.size(18.dp),
+                tint = colors.labelSecondary.copy(alpha = colors.labelSecondary.alpha * 0.6f),
+                modifier = Modifier.size(17.dp),
             )
         }
     }
 }
+
+// Where a Ryntra row's text starts, so dividers and pickers inside the row line up with it.
+private val RyntraRowBadgeSize = 30.dp
+private val RyntraRowBadgeGap = 14.dp
+private val RyntraRowTextInset = 16.dp + RyntraRowBadgeSize + RyntraRowBadgeGap
 
 @Composable
 private fun PlatformSettingsRow(
@@ -308,8 +283,8 @@ internal fun SettingsDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 61.dp)
-            .height(0.75.dp)
+            .padding(start = RyntraRowTextInset)
+            .height(0.5.dp)
             .background(RyntraDesign.colors.separator),
     )
 }
@@ -396,7 +371,7 @@ internal fun AppLanguagePicker(
                 Modifier
                     .fillMaxWidth()
                     .clickable { isExpanded = true }
-                    .padding(start = 61.dp, end = 14.dp, top = 10.dp, bottom = 12.dp)
+                    .padding(start = RyntraRowTextInset, end = 16.dp, top = 10.dp, bottom = 12.dp)
             },
         ) {
             Text(
@@ -459,38 +434,13 @@ private fun <T> SettingsSegmentedPicker(
         return
     }
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 61.dp, end = 12.dp, bottom = 12.dp)
-            .background(RyntraDesign.colors.background, RoundedCornerShape(9.dp))
-            .padding(3.dp),
-    ) {
-        options.forEach { option ->
-            val isSelected = option == selected
-            val background by animateColorAsState(
-                targetValue = if (isSelected) RyntraDesign.colors.surfaceRaised else Color.Transparent,
-                animationSpec = tween(RyntraDesign.motion.duration(180)),
-                label = "Glass quality",
-            )
-            Text(
-                text = label(option),
-                color = if (isSelected) RyntraDesign.colors.accent else RyntraDesign.colors.labelSecondary,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(background)
-                    .clickable { onSelect(option) }
-                    .padding(vertical = 8.dp, horizontal = 2.dp),
-            )
-        }
-    }
+    RyntraSegmentedControl(
+        options = options,
+        selected = selected,
+        label = label,
+        onSelect = onSelect,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+    )
 }
 
 // Expressive replaces the segmented button with a connected button group: the chosen

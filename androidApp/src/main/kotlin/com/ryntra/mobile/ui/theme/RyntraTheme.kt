@@ -4,7 +4,9 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -15,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -38,40 +39,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.ryntra.mobile.preferences.AppearanceMode
 import com.ryntra.mobile.preferences.ThemeStyle
-
-val RyntraGreen = Color(0xFF30D158)
-val RyntraCyan = Color(0xFF0A84FF)
-private val RyntraDarkColors = darkColorScheme(
-    primary = RyntraGreen,
-    onPrimary = Color.Black,
-    primaryContainer = Color(0xFF2C2C2E),
-    onPrimaryContainer = RyntraGreen,
-    secondary = Color(0xFF98989D),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFF1C1C1E),
-    onSecondaryContainer = Color(0xFFF5F5F7),
-    tertiary = Color(0xFFFFD60A),
-    onTertiary = Color.Black,
-    tertiaryContainer = Color(0xFF2C2C2E),
-    onTertiaryContainer = Color(0xFFFFD60A),
-    background = Color.Black,
-    onBackground = Color(0xFFF5F5F7),
-    surface = Color(0xFF0C0C0E),
-    onSurface = Color(0xFFF5F5F7),
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF98989D),
-    surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF08080A),
-    surfaceContainer = Color(0xFF0C0C0E),
-    surfaceContainerHigh = Color(0xFF161618),
-    surfaceContainerHighest = Color(0xFF1C1C1E),
-    outline = Color(0xFF545458),
-    outlineVariant = Color(0xFF2C2C2E),
-    error = Color(0xFFFF453A),
-    onError = Color.White,
-    errorContainer = Color(0xFF2C2C2E),
-    onErrorContainer = Color(0xFFFF6961),
-)
 
 private val PlatformDarkColors = darkColorScheme(
     primary = Color(0xFFA8DAB5),
@@ -102,17 +69,26 @@ private val PlatformLightColors = lightColorScheme(
 @Immutable
 data class RyntraSemanticColors(
     val isPlatformNative: Boolean,
+    val isDark: Boolean,
     val background: Color,
     val surface: Color,
     val surfaceRaised: Color,
     val labelPrimary: Color,
     val labelSecondary: Color,
     val accent: Color,
+    // Content drawn on an accent fill.
+    val onAccent: Color,
     val destructive: Color,
     val chrome: Color,
     val chromeBorder: Color,
     val chromeHighlight: Color,
     val separator: Color,
+    // Apple's fill: the tint a field, a switch track or a segmented control sits on.
+    val fill: Color,
+    // Sheets, menus and alerts.
+    val sheet: Color,
+    // What a pressed row or control is washed with in place of a ripple.
+    val pressHighlight: Color,
     val positive: Color,
     val info: Color,
     val warning: Color,
@@ -128,17 +104,22 @@ data class RyntraMotion(
 private val LocalRyntraColors = staticCompositionLocalOf {
     RyntraSemanticColors(
         isPlatformNative = false,
+        isDark = true,
         background = Color.Unspecified,
         surface = Color.Unspecified,
         surfaceRaised = Color.Unspecified,
         labelPrimary = Color.Unspecified,
         labelSecondary = Color.Unspecified,
         accent = Color.Unspecified,
+        onAccent = Color.Unspecified,
         destructive = Color.Unspecified,
         chrome = Color.Unspecified,
         chromeBorder = Color.Unspecified,
         chromeHighlight = Color.Unspecified,
         separator = Color.Unspecified,
+        fill = Color.Unspecified,
+        sheet = Color.Unspecified,
+        pressHighlight = Color.Unspecified,
         positive = Color.Unspecified,
         info = Color.Unspecified,
         warning = Color.Unspecified,
@@ -167,15 +148,16 @@ object RyntraDesign {
      * Spec for content that moves, resizes or scales.
      *
      * The platform style takes Material's own motion tokens, so components and screens
-     * share one physics. The Ryntra style keeps its shorter, flatter timing because it
-     * is deliberately not Material. Reduce-motion collapses either to a snap.
+     * share one physics. The Ryntra style uses a critically damped spring, the curve iOS
+     * moves things with: it settles without the overshoot Material's expressive spring has.
+     * Reduce-motion collapses either to a snap.
      */
     @Composable
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     fun <T> spatialSpec(): FiniteAnimationSpec<T> = when {
         motion.isReduced -> snap()
         isPlatformNative -> MaterialTheme.motionScheme.defaultSpatialSpec()
-        else -> tween(SPATIAL_MILLIS)
+        else -> spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
     }
 
     /** Spec for content that only changes colour or opacity. */
@@ -187,7 +169,6 @@ object RyntraDesign {
         else -> tween(EFFECTS_MILLIS)
     }
 
-    private const val SPATIAL_MILLIS = 300
     private const val EFFECTS_MILLIS = 180
 
     // Trailing space a scrolling screen adds under its last row.
@@ -219,10 +200,14 @@ object RyntraDesign {
         @ReadOnlyComposable
         get() = if (isPlatformNative) MaterialTheme.shapes.large else RyntraContentShape
 
+    // Apple's text styles the Ryntra components draw with directly.
     val largeTitle = TextStyle(fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
-    val body = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
-    val sectionLabel = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp)
-    val caption = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
+    val headline = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp)
+    val body = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
+    val subheadline = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
+    val sectionLabel = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
+    val caption = TextStyle(fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
+    val tabLabel = TextStyle(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
 }
 
 @Composable
@@ -233,33 +218,16 @@ fun RyntraMotionProvider(
     CompositionLocalProvider(LocalRyntraMotion provides RyntraMotion(isReduced = reduceMotion), content = content)
 }
 
-private val RyntraContentShape = RoundedCornerShape(16.dp)
+// Corner radii follow iOS 26: inset-grouped sections and cards round off at about
+// 26pt, controls inside them at 12pt.
+private val RyntraContentShape = RoundedCornerShape(22.dp)
 
 private val RyntraShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(12.dp),
-    extraLarge = RoundedCornerShape(22.dp),
-)
-
-private val RyntraTypography = Typography(
-    headlineLarge = TextStyle(
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.sp,
-    ),
-    headlineMedium = TextStyle(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
-    headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
-    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
-    titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-    bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
-    bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
-    bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp),
-    labelLarge = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-    labelMedium = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp),
-    labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(26.dp),
 )
 
 @Composable
@@ -271,17 +239,15 @@ fun RyntraTheme(
 ) {
     val context = LocalContext.current
     val isPlatformNative = themeStyle == ThemeStyle.Platform
-    val isDark = if (!isPlatformNative) {
-        true
-    } else {
-        when (appearanceMode) {
-            AppearanceMode.System -> isSystemInDarkTheme()
-            AppearanceMode.Light -> false
-            AppearanceMode.Dark -> true
-        }
+    // Both styles follow the appearance setting: iOS has a light and a dark mode too.
+    val isDark = when (appearanceMode) {
+        AppearanceMode.System -> isSystemInDarkTheme()
+        AppearanceMode.Light -> false
+        AppearanceMode.Dark -> true
     }
+    val ryntraColors = ryntraSemanticColors(isDark)
     val colorScheme = when {
-        !isPlatformNative -> RyntraDarkColors
+        !isPlatformNative -> ryntraColorScheme(ryntraColors)
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isDark -> dynamicDarkColorScheme(context)
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
         isDark -> PlatformDarkColors
@@ -290,39 +256,28 @@ fun RyntraTheme(
     val semanticColors = if (isPlatformNative) {
         RyntraSemanticColors(
             isPlatformNative = true,
+            isDark = isDark,
             background = colorScheme.background,
             surface = colorScheme.surfaceContainerLow,
             surfaceRaised = colorScheme.surfaceContainerHigh,
             labelPrimary = colorScheme.onBackground,
             labelSecondary = colorScheme.onSurfaceVariant,
             accent = colorScheme.primary,
+            onAccent = colorScheme.onPrimary,
             destructive = colorScheme.error,
             chrome = colorScheme.surfaceContainer,
             chromeBorder = colorScheme.outlineVariant,
             chromeHighlight = colorScheme.surfaceTint.copy(alpha = 0.08f),
             separator = colorScheme.outlineVariant,
+            fill = colorScheme.surfaceContainerHighest,
+            sheet = colorScheme.surfaceContainerLow,
+            pressHighlight = colorScheme.onSurface.copy(alpha = 0.10f),
             positive = colorScheme.primary,
             info = colorScheme.secondary,
             warning = colorScheme.tertiary,
         )
     } else {
-        RyntraSemanticColors(
-            isPlatformNative = false,
-            background = Color.Black,
-            surface = Color(0xFF0C0C0E),
-            surfaceRaised = Color(0xFF1C1C1E),
-            labelPrimary = Color(0xFFF5F5F7),
-            labelSecondary = Color(0xFF98989D),
-            accent = RyntraGreen,
-            destructive = Color(0xFFFF453A),
-            chrome = Color(0xFF111113),
-            chromeBorder = Color.White.copy(alpha = 0.14f),
-            chromeHighlight = Color.White.copy(alpha = 0.05f),
-            separator = Color(0xFF2C2C2E),
-            positive = RyntraGreen,
-            info = RyntraCyan,
-            warning = Color(0xFFFFD60A),
-        )
+        ryntraColors
     }
     val view = LocalView.current
     SideEffect {
@@ -354,7 +309,7 @@ fun RyntraTheme(
                 CompositionLocalProvider(
                     LocalContentColor provides semanticColors.labelPrimary,
                     LocalRippleConfiguration provides null,
-                    LocalIndication provides RyntraPressIndication,
+                    LocalIndication provides RyntraPressIndication(semanticColors.pressHighlight),
                 ) {
                     content()
                 }

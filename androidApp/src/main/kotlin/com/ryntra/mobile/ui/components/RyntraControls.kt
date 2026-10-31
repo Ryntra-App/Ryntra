@@ -44,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +68,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.contentDescription
 
 @Composable
@@ -210,20 +210,10 @@ fun RyntraTextField(
         )
         return
     }
+    // An iOS field: a borderless rounded fill with a grey glyph. iOS shows no focus ring,
+    // only the caret, so the edge appears for an error alone.
     val colors = RyntraDesign.colors
-    val shape = RoundedCornerShape(10.dp)
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            isError -> colors.destructive
-            isFocused -> colors.accent.copy(alpha = 0.62f)
-            else -> colors.separator
-        },
-        animationSpec = tween(RyntraDesign.motion.duration(160)),
-        label = "Field focus",
-    )
-
+    val shape = RoundedCornerShape(12.dp)
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -236,32 +226,28 @@ fun RyntraTextField(
         visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
-        interactionSource = interactionSource,
         decorationBox = { innerTextField ->
             Row(
                 verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = if (singleLine) 46.dp else 96.dp)
-                    .background(colors.surface, shape)
-                    .border(
-                        width = if (isFocused) 1.dp else 0.75.dp,
-                        color = borderColor,
-                        shape = shape,
-                    )
-                    .padding(horizontal = 12.dp, vertical = if (singleLine) 0.dp else 12.dp),
+                    .heightIn(min = if (singleLine) 44.dp else 96.dp)
+                    .alpha(if (enabled) 1f else 0.5f)
+                    .background(colors.fill, shape)
+                    .then(if (isError) Modifier.border(1.dp, colors.destructive, shape) else Modifier)
+                    .padding(horizontal = 12.dp, vertical = if (singleLine) 0.dp else 11.dp),
             ) {
                 RyntraIcon(
                     icon = leadingIcon,
                     contentDescription = leadingIconDescription,
-                    tint = colors.accent,
+                    tint = colors.labelSecondary,
                     modifier = Modifier
                         .padding(top = if (singleLine) 0.dp else 2.dp)
-                        .size(19.dp),
+                        .size(18.dp),
                 )
                 Box(
                     contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
-                    modifier = Modifier.weight(1f).padding(start = 9.dp),
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
                 ) {
                     if (value.isEmpty()) {
                         BasicText(
@@ -310,45 +296,20 @@ fun RyntraPrimaryButton(
         }
         return
     }
+    // iOS 26's prominent button: an accent capsule whose label dims while pressed.
     val colors = RyntraDesign.colors
+    val isActive = enabled && !isLoading
     val background by animateColorAsState(
-        targetValue = if (enabled) colors.accent else colors.surfaceRaised,
-        animationSpec = tween(RyntraDesign.motion.duration(160)),
+        targetValue = if (enabled) colors.accent else colors.fill,
+        animationSpec = RyntraDesign.effectsSpec(),
         label = "Primary button background",
     )
-    val contentColor by animateColorAsState(
-        targetValue = if (enabled) Color.Black else colors.labelSecondary.copy(alpha = 0.55f),
-        animationSpec = tween(RyntraDesign.motion.duration(160)),
-        label = "Primary button content",
-    )
-    val semanticsModifier = if (enabled && !isLoading) Modifier else Modifier.semantics { disabled() }
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressedScale by animateFloatAsState(
-        targetValue = if (isPressed && enabled && !isLoading && !RyntraDesign.motion.isReduced) 0.975f else 1f,
-        animationSpec = tween(RyntraDesign.motion.duration(110)),
-        label = "Primary button press",
-    )
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .then(semanticsModifier)
-            .fillMaxWidth()
-            .height(50.dp)
-            .graphicsLayer {
-                scaleX = pressedScale
-                scaleY = pressedScale
-            }
-            .background(background, RoundedCornerShape(12.dp))
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = enabled && !isLoading,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp),
+    val contentColor = if (enabled) colors.onAccent else colors.labelSecondary
+    RyntraCapsuleButton(
+        background = background,
+        isActive = isActive,
+        onClick = onClick,
+        modifier = modifier.then(if (isActive) Modifier else Modifier.semantics { disabled() }),
     ) {
         if (isLoading) {
             RyntraProgressIndicator(color = contentColor, modifier = Modifier.size(20.dp))
@@ -384,36 +345,52 @@ fun RyntraSecondaryButton(
         }
         return
     }
+    // iOS's tinted button: the label colour washed under it, no outline.
     val colors = RyntraDesign.colors
     val color = if (isDestructive) colors.destructive else colors.accent
-    val shape = RoundedCornerShape(12.dp)
+    RyntraCapsuleButton(
+        background = if (enabled) color.copy(alpha = 0.15f) else colors.fill,
+        isActive = enabled,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        ButtonLabel(text = text, icon = icon, color = if (enabled) color else colors.labelSecondary)
+    }
+}
+
+@Composable
+private fun RyntraCapsuleButton(
+    background: Color,
+    isActive: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val pressedScale by animateFloatAsState(
-        targetValue = if (isPressed && enabled && !RyntraDesign.motion.isReduced) 0.975f else 1f,
-        animationSpec = tween(RyntraDesign.motion.duration(110)),
-        label = "Secondary button press",
+    val pressedAlpha by animateFloatAsState(
+        targetValue = if (isPressed && isActive) 0.6f else 1f,
+        animationSpec = tween(RyntraDesign.motion.duration(if (isPressed) 60 else 200)),
+        label = "Button press",
     )
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
             .height(50.dp)
-            .graphicsLayer {
-                scaleX = pressedScale
-                scaleY = pressedScale
-            }
-            .background(colors.surfaceRaised, shape)
-            .border(0.75.dp, color.copy(alpha = if (enabled) 0.26f else 0.10f), shape)
+            .clip(CircleShape)
+            .background(background)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = enabled,
+                enabled = isActive,
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+            .graphicsLayer { alpha = pressedAlpha }
+            .padding(horizontal = 20.dp),
     ) {
-        ButtonLabel(text = text, icon = icon, color = color.copy(alpha = if (enabled) 1f else 0.42f))
+        content()
     }
 }
 
@@ -446,40 +423,51 @@ fun RyntraSwitch(
         )
         return
     }
-    val motion = RyntraDesign.motion
+    // UISwitch's geometry: a 51x31 track, a 27pt white thumb with a soft shadow, and an
+    // off track in the system fill rather than a surface tone.
+    val colors = RyntraDesign.colors
     val trackColor by animateColorAsState(
-        targetValue = if (checked) RyntraDesign.colors.accent else RyntraDesign.colors.surfaceRaised,
-        animationSpec = tween(motion.duration(180)),
+        targetValue = when {
+            checked -> colors.accent
+            colors.isDark -> SwitchOffDark
+            else -> SwitchOffLight
+        },
+        animationSpec = RyntraDesign.effectsSpec(),
         label = "Switch track",
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 19.dp else 2.dp,
-        animationSpec = tween(motion.duration(180)),
+        targetValue = if (checked) 22.dp else 2.dp,
+        animationSpec = RyntraDesign.spatialSpec(),
         label = "Switch thumb",
     )
     Box(
         modifier = Modifier
-            .size(width = 46.dp, height = 28.dp)
-            .alpha(if (enabled) 1f else 0.45f)
+            .size(width = 51.dp, height = 31.dp)
+            .alpha(if (enabled) 1f else 0.5f)
             .clip(CircleShape)
             .background(trackColor)
-            .border(0.75.dp, Color.White.copy(alpha = if (checked) 0.08f else 0.12f), CircleShape)
             .semantics { this.contentDescription = contentDescription }
             .toggleable(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
+                interactionSource = null,
+                indication = null,
                 onValueChange = onCheckedChange,
             ),
     ) {
         Box(
             modifier = Modifier
                 .offset(x = thumbOffset, y = 2.dp)
-                .size(24.dp)
-                .background(Color(0xFFF5F5F7), CircleShape),
+                .size(27.dp)
+                .shadow(elevation = 2.dp, shape = CircleShape)
+                .background(Color.White, CircleShape),
         )
     }
 }
+
+private val SwitchOffDark = Color(0xFF39393D)
+private val SwitchOffLight = Color(0xFFE9E9EA)
 
 // Material's own roles for a segmented button: a secondaryContainer active segment
 // on an outline border. Anything else drifts away from the rest of the app under
@@ -493,7 +481,7 @@ private fun ButtonLabel(text: String, icon: ImageVector, color: Color) {
         RyntraIcon(icon = icon, contentDescription = null, tint = color, modifier = Modifier.size(19.dp))
         BasicText(
             text = text,
-            style = RyntraDesign.body.copy(color = color),
+            style = RyntraDesign.headline.copy(color = color),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             softWrap = false,

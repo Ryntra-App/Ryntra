@@ -14,21 +14,23 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * The Ryntra style's answer to a ripple. iOS has no ripple: a pressed control simply
- * brightens under the finger and eases back on release. Provided as the ambient indication,
- * so every clickable, including Material's own buttons and list rows, behaves that way.
+ * The Ryntra style's answer to a ripple. iOS has no ripple: a pressed row or control is
+ * washed with a highlight under the finger that eases back on release. Provided as the
+ * ambient indication, so every clickable, Material's own buttons and list rows included,
+ * behaves that way.
  */
-internal object RyntraPressIndication : IndicationNodeFactory {
+internal class RyntraPressIndication(private val highlight: Color) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        PressHighlightNode(interactionSource)
+        PressHighlightNode(interactionSource, highlight)
 
-    override fun hashCode(): Int = -1
+    override fun hashCode(): Int = highlight.hashCode()
 
-    override fun equals(other: Any?): Boolean = other === this
+    override fun equals(other: Any?): Boolean = other is RyntraPressIndication && other.highlight == highlight
 }
 
 private class PressHighlightNode(
     private val interactionSource: InteractionSource,
+    private val highlight: Color,
 ) : Modifier.Node(), DrawModifierNode {
     private val pressProgress = Animatable(0f)
 
@@ -49,13 +51,12 @@ private class PressHighlightNode(
         drawContent()
         val progress = pressProgress.value
         if (progress > 0f) {
-            drawRect(Color.White.copy(alpha = HIGHLIGHT_ALPHA * progress))
+            drawRect(highlight.copy(alpha = highlight.alpha * progress))
         }
     }
 
     private companion object {
         const val PRESS_MILLIS = 60
         const val RELEASE_MILLIS = 220
-        const val HIGHLIGHT_ALPHA = 0.14f
     }
 }

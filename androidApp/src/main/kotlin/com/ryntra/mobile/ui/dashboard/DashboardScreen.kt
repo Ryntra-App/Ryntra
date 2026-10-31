@@ -415,12 +415,10 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .preferredFrameRate(FrameRateCategory.High)
-            .then(
-                // Only Material's app bar listens to this connection. The Ryntra bar has
-                // no scroll behavior to drive, and an unattached one swallows every
-                // vertical drag before the lists see it.
-                if (isPlatformNative) Modifier.nestedScroll(topBarScrollBehavior.nestedScrollConnection) else Modifier,
-            ),
+            // Both bars read this connection: Material's collapses its headline, the Ryntra
+            // bar its large title. Each sets its own collapse range, which keeps the
+            // behavior from swallowing drags the lists should get.
+            .nestedScroll(topBarScrollBehavior.nestedScrollConnection),
     ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             Box(

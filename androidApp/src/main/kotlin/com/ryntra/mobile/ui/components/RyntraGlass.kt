@@ -24,34 +24,40 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.ryntra.mobile.ui.theme.RyntraDesign
 
-private val GlassTint = Color(0xFF1C1C1E)
-
 /**
  * Frosted-glass surface: a translucent tinted fill with a bright rim that is strongest at
  * the top-left, the way a lit pane of glass catches light. It cannot blur what is behind it
  * (a dialog or sheet lives in its own window), so the fill stays translucent enough for the
  * scrim and the screen underneath to read through.
  */
-fun Modifier.ryntraGlass(shape: Shape, fillAlpha: Float = 0.82f): Modifier = this
-    .clip(shape)
-    .background(
-        Brush.verticalGradient(
-            listOf(GlassTint.copy(alpha = fillAlpha), GlassTint.copy(alpha = fillAlpha - 0.10f)),
-        ),
-        shape,
-    )
-    .border(ryntraGlassRim(), shape)
+@Composable
+fun Modifier.ryntraGlass(shape: Shape, fillAlpha: Float = 0.82f): Modifier {
+    val tint = RyntraDesign.colors.sheet
+    return clip(shape)
+        .background(
+            Brush.verticalGradient(listOf(tint.copy(alpha = fillAlpha), tint.copy(alpha = fillAlpha - 0.10f))),
+            shape,
+        )
+        .border(ryntraGlassRim(), shape)
+}
 
-fun ryntraGlassRim(): BorderStroke = BorderStroke(
-    width = 0.75.dp,
-    brush = Brush.linearGradient(
-        listOf(
-            Color.White.copy(alpha = 0.34f),
-            Color.White.copy(alpha = 0.06f),
-            Color.White.copy(alpha = 0.16f),
+// In dark mode the rim is light catching the edge; in light mode a white rim vanishes,
+// so the edge is a faint shadow line instead.
+@Composable
+fun ryntraGlassRim(): BorderStroke {
+    val rim = if (RyntraDesign.colors.isDark) Color.White else Color.Black
+    val strength = if (RyntraDesign.colors.isDark) 1f else 0.35f
+    return BorderStroke(
+        width = 0.75.dp,
+        brush = Brush.linearGradient(
+            listOf(
+                rim.copy(alpha = 0.34f * strength),
+                rim.copy(alpha = 0.06f * strength),
+                rim.copy(alpha = 0.16f * strength),
+            ),
         ),
-    ),
-)
+    )
+}
 
 /** Material's sheet in the platform style; a glass sheet with an iOS grabber in Ryntra's. */
 @Composable
@@ -85,8 +91,8 @@ fun ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = GlassTint.copy(alpha = 0.94f),
+        shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp),
+        containerColor = colors.sheet.copy(alpha = 0.97f),
         contentColor = colors.labelPrimary,
         scrimColor = Color.Black.copy(alpha = 0.45f),
         dragHandle = {
@@ -94,7 +100,7 @@ fun ModalBottomSheet(
                 modifier = Modifier
                     .padding(top = 8.dp, bottom = 6.dp)
                     .size(width = 36.dp, height = 5.dp)
-                    .background(Color.White.copy(alpha = 0.32f), CircleShape),
+                    .background(colors.labelSecondary.copy(alpha = 0.4f), CircleShape),
             )
         },
         content = content,
@@ -123,7 +129,7 @@ fun DropdownMenu(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        containerColor = GlassTint.copy(alpha = 0.94f),
+        containerColor = RyntraDesign.colors.sheet.copy(alpha = 0.97f),
         tonalElevation = 0.dp,
         shadowElevation = 18.dp,
         border = ryntraGlassRim(),
