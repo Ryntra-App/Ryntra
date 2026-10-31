@@ -19,7 +19,10 @@ import com.ryntra.shared.model.ProjectSearchPage
 import com.ryntra.shared.model.ProjectSearchQuery
 import com.ryntra.shared.model.ProjectSearchSort
 import com.ryntra.shared.model.ProjectFileUpload
+import com.ryntra.shared.model.NewOrganization
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.OrganizationEdit
+import com.ryntra.shared.model.OrganizationLimits
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModerationThread
 import com.ryntra.shared.model.ProjectMember
@@ -345,6 +348,51 @@ class DashboardRepository(
         ordering = ordering,
         token = token,
     )
+
+    suspend fun createOrganization(organization: NewOrganization, token: String): Organization =
+        api.createOrganization(organization, token)
+
+    suspend fun editOrganization(organizationId: String, edit: OrganizationEdit, token: String) =
+        api.editOrganization(organizationId, edit, token)
+
+    suspend fun deleteOrganization(organizationId: String, token: String) = api.deleteOrganization(organizationId, token)
+
+    suspend fun changeOrganizationIcon(organizationId: String, file: ProjectFileUpload, token: String) =
+        api.changeOrganizationIcon(organizationId, file, token)
+
+    suspend fun deleteOrganizationIcon(organizationId: String, token: String) =
+        api.deleteOrganizationIcon(organizationId, token)
+
+    /** Adds each project in turn, as the website does; the first refusal stops the rest. */
+    suspend fun addOrganizationProjects(organizationId: String, projectIds: List<String>, token: String) {
+        projectIds.distinct().forEach { api.addOrganizationProject(organizationId, it, token) }
+    }
+
+    suspend fun removeOrganizationProject(organizationId: String, projectId: String, newOwnerId: String, token: String) =
+        api.removeOrganizationProject(organizationId, projectId, newOwnerId, token)
+
+    suspend fun loadOrganizationLimits(token: String): OrganizationLimits = api.getOrganizationLimits(token)
+
+    suspend fun loadOrganization(organizationIdOrSlug: String, token: String): Organization =
+        api.getOrganization(organizationIdOrSlug, token)
+
+    /**
+     * Projects the user could hand to an organization: those in no organization yet whose
+     * team lists the user as owner, the same filter the website's transfer picker uses.
+     */
+    suspend fun loadTransferableProjects(userId: String, token: String): List<Project> {
+        val candidates = api.getProjects(userId, token).filter { it.organization.isNullOrBlank() }
+        val teamIds = candidates.mapNotNull { it.team?.takeIf(String::isNotBlank) }
+        if (teamIds.isEmpty()) return emptyList()
+        val ownedTeams = api.getTeams(teamIds, token)
+            .flatten()
+            .filter { it.user.id == userId && it.isOwner }
+            .map { it.teamId }
+            .toSet()
+        return candidates
+            .filter { it.team in ownedTeams }
+            .sortedBy { it.title.lowercase() }
+    }
 
     suspend fun loadOrganizationProjects(organizationIdOrSlug: String, token: String): List<Project> =
         api.getOrganizationProjects(organizationIdOrSlug, token)

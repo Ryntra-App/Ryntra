@@ -17,6 +17,10 @@ import com.ryntra.shared.model.ProjectDisclosureDraft
 import com.ryntra.shared.model.ProjectSearchPage
 import com.ryntra.shared.model.ProjectSearchQuery
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.OrganizationRules
+import com.ryntra.shared.model.OrganizationLimits
+import com.ryntra.shared.model.OrganizationEdit
+import com.ryntra.shared.model.NewOrganization
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModerationThread
 import com.ryntra.shared.model.Project
@@ -224,6 +228,98 @@ class AppController internal constructor(
             token = token,
             knownProjects = knownProjects,
         )
+    }
+
+    suspend fun loadOrganizationLimits(): OrganizationLimits =
+        repository.loadOrganizationLimits(requireToken("checking organization limits"))
+
+    /** Creates the organization with the user as its owner and lists it on the dashboard. */
+    suspend fun createOrganization(name: String, slug: String, summary: String): Organization {
+        require(OrganizationRules.problems(name, slug, summary).isEmpty()) { "Check the organization's name, URL and summary." }
+        val token = requireToken("creating an organization")
+        val created = repository.createOrganization(
+            NewOrganization(name = name.trim(), slug = slug.trim(), description = summary.trim()),
+            token,
+        )
+        if (accessToken == token) updateOrganizations { it + created }
+        return created
+    }
+
+    /** Sends only the fields that changed and returns the organization as Modrinth now has it. */
+    suspend fun updateOrganization(organization: Organization, name: String, slug: String, summary: String): Organization {
+        require(OrganizationRules.problems(name, slug, summary).isEmpty()) { "Check the organization's name, URL and summary." }
+        val token = requireToken("editing an organization")
+        val edit = OrganizationEdit.between(organization, name, slug, summary)
+        if (!edit.isEmpty) repository.editOrganization(organization.id, edit, token)
+        return reloadOrganization(organization, token)
+    }
+
+    suspend fun changeOrganizationIcon(organization: Organization, file: ProjectFileUpload): Organization {
+        require(OrganizationRules.iconProblem(file) == null) { "Organization icons must be images of 512 KiB or smaller." }
+        val token = requireToken("changing an organization icon")
+        repository.changeOrganizationIcon(organization.id, file, token)
+        return reloadOrganization(organization, token)
+    }
+
+    suspend fun deleteOrganizationIcon(organization: Organization): Organization {
+        val token = requireToken("removing an organization icon")
+        repository.deleteOrganizationIcon(organization.id, token)
+        return reloadOrganization(organization, token)
+    }
+
+    /** Its projects stay on Modrinth, passed to the organization's owner. */
+    suspend fun deleteOrganization(organization: Organization) {
+        val token = requireToken("deleting an organization")
+        repository.deleteOrganization(organization.id, token)
+        if (accessToken != token) return
+        updateOrganizations { list -> list.filterNot { it.id == organization.id } }
+        refresh()
+    }
+
+    /** Leaves the organization, or declines its invite, by removing the user from its team. */
+    suspend fun leaveOrganization(organization: Organization) {
+        val teamId = requireNotNull(organization.teamId?.takeIf(String::isNotBlank)) { "This organization has no team to leave." }
+        val userId = requireNotNull(currentDashboard()?.account?.id) { "Sign in before leaving an organization." }
+        val token = requireToken("leaving an organization")
+        repository.deleteTeamMember(teamId, userId, token)
+        if (accessToken == token) updateOrganizations { list -> list.filterNot { it.id == organization.id } }
+    }
+
+    suspend fun loadTransferableProjects(): List<Project> {
+        val userId = requireNotNull(currentDashboard()?.account?.id) { "Sign in before moving projects." }
+        return repository.loadTransferableProjects(userId, requireToken("loading your projects"))
+    }
+
+    suspend fun addProjectsToOrganization(organization: Organization, projectIds: List<String>) {
+        val token = requireToken("adding projects to an organization")
+        repository.addOrganizationProjects(organization.id, projectIds, token)
+        if (accessToken == token) refresh()
+    }
+
+    /** The project leaves the organization owned by the signed-in user, as on the website. */
+    suspend fun removeProjectFromOrganization(organization: Organization, projectId: String) {
+        val userId = requireNotNull(currentDashboard()?.account?.id) { "Sign in before moving projects." }
+        val token = requireToken("removing a project from an organization")
+        repository.removeOrganizationProject(organization.id, projectId, userId, token)
+        if (accessToken == token) refresh()
+    }
+
+    private suspend fun reloadOrganization(organization: Organization, token: String): Organization {
+        val reloaded = repository.loadOrganization(organization.id, token)
+        if (accessToken == token) {
+            updateOrganizations { list -> list.map { if (it.id == reloaded.id) reloaded else it } }
+        }
+        return reloaded
+    }
+
+    private fun updateOrganizations(transform: (List<Organization>) -> List<Organization>) {
+        fun Dashboard.updated() = copy(organizations = transform(organizations).sortedBy { it.name.lowercase() })
+        mutableState.value = when (val current = mutableState.value) {
+            is AppState.Ready -> AppState.Ready(current.dashboard.updated())
+            is AppState.Loading -> current.copy(previousDashboard = current.previousDashboard?.updated())
+            is AppState.Failed -> current.copy(previousDashboard = current.previousDashboard?.updated())
+            AppState.SignedOut -> AppState.SignedOut
+        }
     }
 
     suspend fun updateAccountProfile(userId: String, username: String, bio: String) {

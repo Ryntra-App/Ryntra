@@ -14,7 +14,10 @@ import com.ryntra.shared.model.ProjectDisclosure
 import com.ryntra.shared.model.ProjectSearchPage
 import com.ryntra.shared.model.ProjectSearchQuery
 import com.ryntra.shared.model.ProjectLicense
+import com.ryntra.shared.model.NewOrganization
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.OrganizationEdit
+import com.ryntra.shared.model.OrganizationLimits
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModerationThread
 import com.ryntra.shared.model.Project
@@ -34,6 +37,7 @@ import com.ryntra.shared.network.modrinth.NotificationContentResolver
 import com.ryntra.shared.network.modrinth.PayoutEndpoints
 import com.ryntra.shared.network.modrinth.ProjectEndpoints
 import com.ryntra.shared.network.modrinth.SearchEndpoints
+import com.ryntra.shared.network.modrinth.OrganizationManagementEndpoints
 import com.ryntra.shared.network.modrinth.TeamOrganizationEndpoints
 import com.ryntra.shared.network.modrinth.ThreadEndpoints
 import com.ryntra.shared.network.modrinth.TagEndpoints
@@ -47,6 +51,7 @@ class ModrinthApi(
     private val projects = ProjectEndpoints(httpClient)
     private val versions = VersionEndpoints(httpClient)
     private val teams = TeamOrganizationEndpoints(httpClient)
+    private val organizations = OrganizationManagementEndpoints(httpClient)
     private val disclosures = DisclosureEndpoints(httpClient)
     private val search = SearchEndpoints(httpClient)
     private val insights = InsightEndpoints(httpClient)
@@ -188,6 +193,31 @@ class ModrinthApi(
 
     suspend fun getOrganizationProjects(organizationIdOrSlug: String, token: String): List<Project> =
         teams.getOrganizationProjects(organizationIdOrSlug, token)
+
+    suspend fun createOrganization(organization: NewOrganization, token: String): Organization =
+        organizations.create(organization, token)
+
+    suspend fun editOrganization(organizationId: String, edit: OrganizationEdit, token: String) =
+        organizations.edit(organizationId, edit, token)
+
+    suspend fun deleteOrganization(organizationId: String, token: String) = organizations.delete(organizationId, token)
+
+    suspend fun changeOrganizationIcon(organizationId: String, file: ProjectFileUpload, token: String) =
+        organizations.changeIcon(organizationId, file, token)
+
+    suspend fun deleteOrganizationIcon(organizationId: String, token: String) =
+        organizations.deleteIcon(organizationId, token)
+
+    suspend fun addOrganizationProject(organizationId: String, projectId: String, token: String) =
+        organizations.addProject(organizationId, projectId, token)
+
+    suspend fun removeOrganizationProject(organizationId: String, projectId: String, newOwnerId: String, token: String) =
+        organizations.removeProject(organizationId, projectId, newOwnerId, token)
+
+    suspend fun getOrganizationLimits(token: String): OrganizationLimits = organizations.limits(token)
+
+    suspend fun getTeams(teamIds: List<String>, token: String): List<List<ProjectMember>> =
+        organizations.teams(teamIds, token)
 
     suspend fun getAnalytics(query: AnalyticsQuery, includeRevenue: Boolean, token: String): AnalyticsResponse =
         insights.getAnalytics(query, includeRevenue, token)
