@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -25,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -293,7 +293,6 @@ private fun PlatformTopBar(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun NotificationBell(
     unreadCount: Int,
     onClick: () -> Unit,
@@ -306,24 +305,27 @@ private fun NotificationBell(
         contentDescription
     }
     if (RyntraDesign.isPlatformNative) {
-        IconButton(onClick = onClick) {
-            BadgedBox(
-                badge = {
-                    if (unreadCount > 0) {
-                        // One line, never wrapped: the badge is narrower than "9+" in a
-                        // single slot, and a wrapped label drops the plus out of the pill.
-                        Badge(modifier = Modifier.widthIn(min = 20.dp)) {
-                            Text(
-                                text = if (unreadCount > 9) "9+" else unreadCount.toString(),
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Visible,
-                            )
-                        }
-                    }
-                },
-            ) {
+        // The badge sits beside the button, not inside it: IconButton clips its content
+        // to the round state layer, which cut the top-right corner off a "9+" pill.
+        Box(contentAlignment = Alignment.Center) {
+            IconButton(onClick = onClick) {
                 Icon(Lucide.Bell, contentDescription = resolvedDescription)
+            }
+            if (unreadCount > 0) {
+                Badge(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = (-4).dp, y = 4.dp)
+                        .widthIn(min = 20.dp)
+                        .clearAndSetSemantics {},
+                ) {
+                    // One line, never wrapped: a wrapped label drops the plus out of the pill.
+                    Text(
+                        text = if (unreadCount > 9) "9+" else unreadCount.toString(),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
         return
