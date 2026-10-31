@@ -2,7 +2,6 @@ package com.ryntra.mobile.ui.dashboard.organizations
 
 import com.ryntra.mobile.ui.components.RyntraContentLoading
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,16 +31,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Download
 import com.composables.icons.lucide.ExternalLink
+import com.composables.icons.lucide.Heart
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Package
+import com.composables.icons.lucide.Pencil
 import com.composables.icons.lucide.UsersRound
 import com.ryntra.mobile.MemberSearchState
+import com.ryntra.mobile.OrganizationAction
+import com.ryntra.mobile.OrganizationManagementState
 import com.ryntra.mobile.ProjectActionState
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.components.RyntraEmptyState
 import com.ryntra.mobile.ui.components.RyntraIcon
-import com.ryntra.mobile.ui.components.RyntraSectionLabel
+import com.ryntra.mobile.ui.components.RyntraSecondaryButton
+import com.ryntra.mobile.ui.components.TextButton
+import com.ryntra.mobile.ui.components.formatExactCount
 import com.ryntra.mobile.ui.dashboard.project.members.InviteMemberDialog
 import com.ryntra.mobile.ui.dashboard.project.members.MemberEditorDialog
 import com.ryntra.mobile.ui.dashboard.project.members.MembersHeader
@@ -55,6 +61,8 @@ import com.ryntra.mobile.ui.dashboard.projects.toProjectRowModel
 import com.ryntra.mobile.ui.components.ryntraCard
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.OrganizationAccess
+import com.ryntra.shared.model.OrganizationStats
 import com.ryntra.shared.model.OrganizationPermissionBits
 import com.ryntra.shared.model.Project
 import com.ryntra.shared.model.ProjectMember
@@ -84,6 +92,14 @@ fun OrganizationDetailScreen(
     onTransferOwnership: (String, String) -> Unit = { _, _ -> },
     onClearProjectActionStatus: () -> Unit = {},
     onRetry: () -> Unit = {},
+    management: OrganizationManagementState = OrganizationManagementState(),
+    onEditOrganization: (OrganizationFormResult) -> Unit = {},
+    onLoadTransferableProjects: () -> Unit = {},
+    onAddProjects: (List<String>) -> Unit = {},
+    onRemoveProject: (String) -> Unit = {},
+    onLeave: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    onClearManagementStatus: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
     val displayMembers = members.ifEmpty { organization.acceptedMembers }
@@ -101,6 +117,14 @@ fun OrganizationDetailScreen(
     var actionProject by remember(organization.id) { mutableStateOf<Project?>(null) }
     var deletingProject by remember(organization.id) { mutableStateOf<Project?>(null) }
     val canDeleteProjects = currentMember.hasProjectPermission(ProjectPermissionBits.DeleteProject)
+    val access = remember(displayMembers, currentUserId) { OrganizationAccess.of(displayMembers, currentUserId) }
+    val stats = remember(projects, displayMembers) { OrganizationStats.of(projects, displayMembers) }
+    var isEditing by remember(organization.id) { mutableStateOf(false) }
+    var isAddingProjects by remember(organization.id) { mutableStateOf(false) }
+    var projectPendingRemoval by remember(organization.id) { mutableStateOf<Project?>(null) }
+    var isLeaving by remember(organization.id) { mutableStateOf(false) }
+    var isDeletingOrganization by remember(organization.id) { mutableStateOf(false) }
+    fun managementError(action: OrganizationAction) = management.errorMessage.takeIf { management.failed == action }
     val projectAccess = when {
         currentMember?.isOwner == true -> stringResource(R.string.organizations_access_owner)
         currentMember == null -> stringResource(R.string.organizations_access_view)
@@ -129,6 +153,17 @@ fun OrganizationDetailScreen(
         }
     }
 
+    LaunchedEffect(management.completed) {
+        if (management.completed != null) {
+            isEditing = false
+            isAddingProjects = false
+            projectPendingRemoval = null
+            isLeaving = false
+            isDeletingOrganization = false
+            onClearManagementStatus()
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -138,6 +173,19 @@ fun OrganizationDetailScreen(
             bottom = RyntraDesign.bottomContentPadding,
         ),
     ) {
+        if (access.isPendingInvite) {
+            item(key = "org-invite", contentType = "invite") {
+                OrganizationInviteCard(
+                    organization = organization,
+                    isAccepting = projectAction.isRunning && projectAction.targetId == teamId,
+                    isDeclining = management.running == OrganizationAction.Leave,
+                    onAccept = { teamId?.let(onJoinTeam) },
+                    onDecline = onLeave,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            }
+        }
+
         item(key = "org-header", contentType = "header") {
             Column(
                 modifier = Modifier
@@ -171,47 +219,57 @@ fun OrganizationDetailScreen(
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 }
+                val pendingFigure = isLoading && projects.isEmpty()
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(top = 14.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OrgMetricChip(
+                            icon = Lucide.Download,
+                            label = stringResource(R.string.organizations_stat_downloads),
+                            value = if (pendingFigure) "—" else formatExactCount(stats.downloads),
+                            modifier = Modifier.weight(1f),
+                        )
+                        OrgMetricChip(
+                            icon = Lucide.Heart,
+                            label = stringResource(R.string.organizations_stat_followers),
+                            value = if (pendingFigure) "—" else formatExactCount(stats.followers),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OrgMetricChip(
+                            icon = Lucide.Package,
+                            label = stringResource(R.string.analytics_projects),
+                            value = if (pendingFigure) "—" else stats.projectCount.toString(),
+                            modifier = Modifier.weight(1f),
+                        )
+                        OrgMetricChip(
+                            icon = Lucide.UsersRound,
+                            label = stringResource(R.string.organizations_members),
+                            value = stats.memberCount.toString(),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.padding(top = 14.dp),
                 ) {
-                    OrgMetricChip(
-                        icon = Lucide.UsersRound,
-                        label = stringResource(R.string.organizations_members),
-                        value = displayMembers.size.toString(),
+                    if (access.canEditDetails) {
+                        RyntraSecondaryButton(
+                            text = stringResource(R.string.organizations_edit),
+                            icon = Lucide.Pencil,
+                            onClick = { isEditing = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    RyntraSecondaryButton(
+                        text = stringResource(R.string.organizations_open_page),
+                        icon = Lucide.ExternalLink,
+                        onClick = { uriHandler.openUri("https://modrinth.com/organization/${organization.slug}") },
                         modifier = Modifier.weight(1f),
-                    )
-                    OrgMetricChip(
-                        icon = Lucide.Package,
-                        label = stringResource(R.string.analytics_projects),
-                        value = if (isLoading && projects.isEmpty()) "—" else projects.size.toString(),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 14.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(RyntraDesign.colors.surfaceRaised)
-                        .clickable {
-                            uriHandler.openUri("https://modrinth.com/organization/${organization.slug}")
-                        }
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.organizations_open_page),
-                        color = RyntraDesign.colors.accent,
-                        fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    RyntraIcon(
-                        Lucide.ExternalLink,
-                        null,
-                        RyntraDesign.colors.accent,
-                        Modifier.padding(start = 8.dp).size(16.dp),
                     )
                 }
             }
@@ -278,13 +336,26 @@ fun OrganizationDetailScreen(
         }
 
         item(key = "org-projects-heading", contentType = "heading") {
-            RyntraSectionLabel(
-                text = pluralStringResource(
+            OrganizationSectionHeader(
+                title = pluralStringResource(
                     R.plurals.overview_project_count,
                     projects.size.coerceAtLeast(1),
                     projects.size,
                 ),
                 modifier = Modifier.padding(top = 22.dp, bottom = 6.dp),
+                action = if (access.canAddProjects) {
+                    {
+                        TextButton(onClick = {
+                            onClearManagementStatus()
+                            onLoadTransferableProjects()
+                            isAddingProjects = true
+                        }) {
+                            Text(stringResource(R.string.organizations_add_projects))
+                        }
+                    }
+                } else {
+                    null
+                },
             )
             Text(
                 text = stringResource(R.string.organizations_project_context, organization.name),
@@ -321,6 +392,12 @@ fun OrganizationDetailScreen(
                     RyntraEmptyState(
                         title = stringResource(R.string.organizations_projects_empty),
                         message = stringResource(R.string.organizations_projects_empty_hint),
+                        actionLabel = stringResource(R.string.organizations_add_projects).takeIf { access.canAddProjects },
+                        onAction = {
+                            onClearManagementStatus()
+                            onLoadTransferableProjects()
+                            isAddingProjects = true
+                        },
                     )
                 }
             }
@@ -343,6 +420,87 @@ fun OrganizationDetailScreen(
                 }
             }
         }
+
+        item(key = "org-danger-zone", contentType = "danger") {
+            OrganizationDangerZone(
+                access = access,
+                onLeave = {
+                    onClearManagementStatus()
+                    isLeaving = true
+                },
+                onDelete = {
+                    onClearManagementStatus()
+                    isDeletingOrganization = true
+                },
+                modifier = Modifier.padding(top = 26.dp),
+            )
+        }
+    }
+
+    if (isEditing) {
+        OrganizationFormSheet(
+            organization = organization,
+            isSaving = management.running == OrganizationAction.Edit,
+            errorMessage = managementError(OrganizationAction.Edit),
+            onSave = onEditOrganization,
+            onDismiss = {
+                isEditing = false
+                onClearManagementStatus()
+            },
+        )
+    }
+    if (isAddingProjects) {
+        OrganizationProjectPicker(
+            projects = management.transferableProjects,
+            isLoading = management.isLoadingTransferable,
+            isSaving = management.running == OrganizationAction.AddProjects,
+            errorMessage = managementError(OrganizationAction.AddProjects),
+            onAdd = onAddProjects,
+            onDismiss = {
+                isAddingProjects = false
+                onClearManagementStatus()
+            },
+        )
+    }
+    projectPendingRemoval?.let { project ->
+        DestructiveConfirmationDialog(
+            title = stringResource(R.string.organizations_project_remove_title, project.title),
+            message = stringResource(R.string.organizations_project_remove_message),
+            confirmLabel = stringResource(R.string.organizations_project_remove_action),
+            isRunning = management.running == OrganizationAction.RemoveProject,
+            errorMessage = managementError(OrganizationAction.RemoveProject),
+            onDismiss = {
+                projectPendingRemoval = null
+                onClearManagementStatus()
+            },
+            onConfirm = { onRemoveProject(project.id) },
+        )
+    }
+    if (isLeaving) {
+        DestructiveConfirmationDialog(
+            title = stringResource(R.string.organizations_leave_title, organization.name),
+            message = stringResource(R.string.organizations_leave_message),
+            confirmLabel = stringResource(R.string.organizations_leave_action),
+            isRunning = management.running == OrganizationAction.Leave,
+            errorMessage = managementError(OrganizationAction.Leave),
+            onDismiss = {
+                isLeaving = false
+                onClearManagementStatus()
+            },
+            onConfirm = onLeave,
+        )
+    }
+    if (isDeletingOrganization) {
+        DeleteOrganizationDialog(
+            organization = organization,
+            isDeleting = management.running == OrganizationAction.Delete,
+            errorMessage = managementError(OrganizationAction.Delete),
+            onDismiss = {
+                isDeletingOrganization = false
+                onClearManagementStatus()
+            },
+            onConfirm = onDelete,
+        )
     }
 
     if (isInviting && teamId != null) {
@@ -408,6 +566,15 @@ fun OrganizationDetailScreen(
                 actionProject = null
                 deletingProject = project
                 onClearProjectActionStatus()
+            },
+            onRemoveFromOrganization = if (access.canRemoveProjects) {
+                {
+                    actionProject = null
+                    onClearManagementStatus()
+                    projectPendingRemoval = project
+                }
+            } else {
+                null
             },
         )
     }

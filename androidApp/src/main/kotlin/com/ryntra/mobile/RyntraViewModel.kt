@@ -136,6 +136,23 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     val oauthError: StateFlow<String?> = mutableOAuthError.asStateFlow()
     val projectDetail: StateFlow<ProjectDetailState?> = mutableProjectDetail.asStateFlow()
     val organizationDetail: StateFlow<OrganizationDetailState?> = mutableOrganizationDetail.asStateFlow()
+    val organizationManagement = OrganizationManagementModel(
+        controller = controller,
+        scope = viewModelScope,
+        onChanged = { organization ->
+            val detail = mutableOrganizationDetail.value
+            if (detail?.organization?.id == organization.id) {
+                mutableOrganizationDetail.value = detail.copy(organization = organization.copy(members = detail.members))
+            }
+        },
+        onProjectsChanged = { organization ->
+            mutableOrganizationDetail.value?.organization?.takeIf { it.id == organization.id }?.let(::openOrganization)
+        },
+        onGone = { organization ->
+            if (mutableOrganizationDetail.value?.organization?.id == organization.id) closeOrganization()
+        },
+        onCreated = ::openOrganization,
+    )
     val profileUpdate: StateFlow<ProfileUpdateState> = mutableProfileUpdate.asStateFlow()
     val projectUpdate: StateFlow<ProjectUpdateState> = mutableProjectUpdate.asStateFlow()
     val projectAction: StateFlow<ProjectActionState> = mutableProjectAction.asStateFlow()
@@ -1435,6 +1452,7 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
 
     fun signOut() {
         pendingToken = null
+        organizationManagement.reset()
         mutableOAuthError.value = null
         mutableProfileUpdate.value = ProfileUpdateState()
         mutableProjectUpdate.value = ProjectUpdateState()

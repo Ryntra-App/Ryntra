@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -40,11 +42,15 @@ import com.composables.icons.lucide.User
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.UsersRound
 import com.ryntra.mobile.R
+import com.ryntra.mobile.OrganizationAction
+import com.ryntra.mobile.OrganizationManagementState
 import com.ryntra.mobile.ui.components.RyntraEmptyState
 import com.ryntra.mobile.ui.components.RyntraIcon
+import com.ryntra.mobile.ui.components.RyntraPrimaryButton
 import com.ryntra.mobile.ui.components.RyntraSearchField
 import com.ryntra.mobile.ui.components.RyntraSectionLabel
 import com.ryntra.mobile.ui.components.ryntraCard
@@ -57,8 +63,21 @@ import com.ryntra.mobile.ui.components.StatTone
 fun OrganizationsScreen(
     organizations: List<Organization>,
     onOrganizationClick: (Organization) -> Unit = {},
+    management: OrganizationManagementState = OrganizationManagementState(),
+    onLoadLimits: () -> Unit = {},
+    onCreate: (name: String, slug: String, summary: String) -> Unit = { _, _, _ -> },
+    onClearManagementStatus: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    var isCreating by rememberSaveable { mutableStateOf(false) }
+    val limits = management.limits
+    LaunchedEffect(Unit) { onLoadLimits() }
+    LaunchedEffect(management.completed) {
+        if (management.completed == OrganizationAction.Create) {
+            isCreating = false
+            onClearManagementStatus()
+        }
+    }
     val uriHandler = LocalUriHandler.current
     val visible = remember(organizations, query) {
         organizations.filter { org ->
@@ -96,6 +115,29 @@ fun OrganizationsScreen(
                     .fillMaxWidth()
                     .padding(top = 12.dp),
             )
+            RyntraPrimaryButton(
+                text = stringResource(R.string.organizations_create),
+                icon = Lucide.Plus,
+                onClick = {
+                    onClearManagementStatus()
+                    isCreating = true
+                },
+                enabled = limits?.isReached != true,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            limits?.let {
+                Text(
+                    text = if (it.isReached) {
+                        stringResource(R.string.organizations_limit_reached, it.max)
+                    } else {
+                        stringResource(R.string.organizations_limit, it.current, it.max)
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         item(key = "teams-heading", contentType = "heading") {
@@ -143,6 +185,33 @@ fun OrganizationsScreen(
             }
         }
     }
+
+    if (isCreating) {
+        CreateOrganizationSheetHost(
+            management = management,
+            onCreate = onCreate,
+            onDismiss = {
+                isCreating = false
+                onClearManagementStatus()
+            },
+        )
+    }
+}
+
+@Composable
+private fun CreateOrganizationSheetHost(
+    management: OrganizationManagementState,
+    onCreate: (String, String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    OrganizationFormSheet(
+        organization = null,
+        isSaving = management.running == OrganizationAction.Create,
+        errorMessage = management.errorMessage.takeIf { management.failed == OrganizationAction.Create },
+        onSave = { onCreate(it.name, it.slug, it.summary) },
+        onDismiss = onDismiss,
+        footnote = stringResource(R.string.organizations_create_owner_hint),
+    )
 }
 
 @Composable
@@ -273,7 +342,7 @@ internal fun OrganizationIcon(iconUrl: String?, name: String, modifier: Modifier
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .organizationIconShape()
             .background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Text(
@@ -291,6 +360,8 @@ internal fun OrganizationIcon(iconUrl: String?, name: String, modifier: Modifier
         }
     }
 }
+
+internal fun Modifier.organizationIconShape(): Modifier = clip(RoundedCornerShape(12.dp))
 
 @Composable
 internal fun MemberAvatarStack(

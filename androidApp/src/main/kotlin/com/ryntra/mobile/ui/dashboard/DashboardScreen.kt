@@ -45,6 +45,8 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Package
 import com.composables.icons.lucide.UsersRound
 import com.ryntra.mobile.OrganizationDetailState
+import com.ryntra.mobile.OrganizationManagementModel
+import com.ryntra.mobile.OrganizationManagementState
 import com.ryntra.mobile.R
 import com.ryntra.mobile.MemberSearchState
 import com.ryntra.mobile.AnalyticsState
@@ -128,6 +130,9 @@ fun DashboardScreen(
     onCloseProject: () -> Unit = {},
     onOrganizationClick: (Organization) -> Unit = {},
     onCloseOrganization: () -> Unit = {},
+    // Null in previews; the screens then render read-only.
+    organizationManagement: OrganizationManagementModel? = null,
+    organizationManagementState: OrganizationManagementState = OrganizationManagementState(),
     profileUpdate: ProfileUpdateState = ProfileUpdateState(),
     onUpdateProfile: (String, String, String) -> Unit = { _, _, _ -> },
     onChangeAvatar: (String, ProjectFileUpload) -> Unit = { _, _ -> },
@@ -519,6 +524,23 @@ fun DashboardScreen(
                         onTransferOwnership = onTransferOwnership,
                         onClearProjectActionStatus = onClearProjectActionStatus,
                         onRetry = { onOrganizationClick(detail.organization) },
+                        management = organizationManagementState,
+                        onEditOrganization = { form ->
+                            organizationManagement?.edit(
+                                organization = detail.organization,
+                                name = form.name,
+                                slug = form.slug,
+                                summary = form.summary,
+                                icon = form.icon,
+                                removeIcon = form.removeIcon,
+                            )
+                        },
+                        onLoadTransferableProjects = { organizationManagement?.loadTransferableProjects() },
+                        onAddProjects = { ids -> organizationManagement?.addProjects(detail.organization, ids) },
+                        onRemoveProject = { id -> organizationManagement?.removeProject(detail.organization, id) },
+                        onLeave = { organizationManagement?.leave(detail.organization) },
+                        onDelete = { organizationManagement?.delete(detail.organization) },
+                        onClearManagementStatus = { organizationManagement?.clearStatus() },
                     )
                     }
                     DashboardLayer.Profile -> AccountScreen(
@@ -616,6 +638,10 @@ fun DashboardScreen(
                             DashboardDestination.Organizations -> OrganizationsScreen(
                                 organizations = dashboard.organizations,
                                 onOrganizationClick = onOrganizationClick,
+                                management = organizationManagementState,
+                                onLoadLimits = { organizationManagement?.loadLimits() },
+                                onCreate = { name, slug, summary -> organizationManagement?.create(name, slug, summary) },
+                                onClearManagementStatus = { organizationManagement?.clearStatus() },
                             )
                             DashboardDestination.Analytics -> AnalyticsScreen(
                                 dashboard = dashboard,

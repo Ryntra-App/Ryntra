@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.FolderOpen
+import com.composables.icons.lucide.FolderOutput
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Trash2
 import com.ryntra.mobile.R
@@ -52,6 +53,7 @@ internal fun ProjectActionsSheet(
     onOpen: () -> Unit,
     onOpenInBrowser: () -> Unit,
     onDeleteRequest: () -> Unit,
+    onRemoveFromOrganization: (() -> Unit)? = null,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -99,6 +101,14 @@ internal fun ProjectActionsSheet(
                 description = stringResource(R.string.project_action_open_browser_hint),
                 onClick = onOpenInBrowser,
             )
+            onRemoveFromOrganization?.let { onRemove ->
+                ProjectActionRow(
+                    icon = Lucide.FolderOutput,
+                    title = stringResource(R.string.organizations_project_remove),
+                    description = stringResource(R.string.organizations_project_remove_hint),
+                    onClick = onRemove,
+                )
+            }
             if (canDelete) {
                 ProjectActionRow(
                     icon = Lucide.Trash2,

@@ -24,6 +24,7 @@ fun RyntraApp(viewModel: RyntraViewModel) {
     val oauthError by viewModel.oauthError.collectAsStateWithLifecycle()
     val projectDetail by viewModel.projectDetail.collectAsStateWithLifecycle()
     val organizationDetail by viewModel.organizationDetail.collectAsStateWithLifecycle()
+    val organizationManagementState by viewModel.organizationManagement.state.collectAsStateWithLifecycle()
     val requestedScreen by viewModel.requestedScreen.collectAsStateWithLifecycle()
     val profileUpdate by viewModel.profileUpdate.collectAsStateWithLifecycle()
     val projectUpdate by viewModel.projectUpdate.collectAsStateWithLifecycle()
@@ -105,6 +106,8 @@ fun RyntraApp(viewModel: RyntraViewModel) {
                         onCloseProject = viewModel::closeProject,
                         onOrganizationClick = viewModel::openOrganization,
                         onCloseOrganization = viewModel::closeOrganization,
+                        organizationManagement = viewModel.organizationManagement,
+                        organizationManagementState = organizationManagementState,
                         onUpdateProfile = viewModel::updateProfile,
                         onChangeAvatar = viewModel::changeAvatar,
                         onDeleteAvatar = viewModel::deleteAvatar,
