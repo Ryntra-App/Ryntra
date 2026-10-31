@@ -180,7 +180,7 @@ struct DashboardView: View {
             }
         case .organization(let organizationID):
             if let organization = routedOrganizations[organizationID] {
-                OrganizationDetailView(organization: organization, onProjectTap: openProject)
+                OrganizationDetailView(organization: organization, onProjectTap: openProject, onClose: { pop() })
             }
         }
     }
@@ -386,7 +386,8 @@ struct DashboardView: View {
             if let organization = routedOrganizations[organizationID] {
                 OrganizationDetailView(
                     organization: organization,
-                    onProjectTap: { openProject($0, in: destination) }
+                    onProjectTap: { openProject($0, in: destination) },
+                    onClose: { pop(in: destination) }
                 )
                 .ryntraChrome(
                     title: organization.name,

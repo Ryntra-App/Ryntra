@@ -33,10 +33,14 @@ object OrganizationRules {
         .trim('-')
         .take(SLUG_LENGTH.last)
 
+    fun isNameValid(name: String): Boolean = name.trim().length in NAME_LENGTH
+
+    fun isSummaryValid(summary: String): Boolean = summary.trim().length in SUMMARY_LENGTH
+
     fun problems(name: String, slug: String, summary: String): List<OrganizationFieldProblem> = buildList {
-        if (name.trim().length !in NAME_LENGTH) add(OrganizationFieldProblem.Name)
+        if (!isNameValid(name)) add(OrganizationFieldProblem.Name)
         if (!isSlugValid(slug)) add(OrganizationFieldProblem.Slug)
-        if (summary.trim().length !in SUMMARY_LENGTH) add(OrganizationFieldProblem.Summary)
+        if (!isSummaryValid(summary)) add(OrganizationFieldProblem.Summary)
     }
 
     fun iconProblem(file: ProjectFileUpload): OrganizationFieldProblem? = when {

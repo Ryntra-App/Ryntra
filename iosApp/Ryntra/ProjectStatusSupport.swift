@@ -94,7 +94,8 @@ extension View {
         onCreateShareCard: (() -> Void)? = nil,
         canDelete: Bool = false,
         onDelete: (() -> Void)? = nil,
-        onRequestDelete: (() -> Void)? = nil
+        onRequestDelete: (() -> Void)? = nil,
+        onRemoveFromOrganization: (() -> Void)? = nil
     ) -> some View {
         contextMenu {
             if let onOpen {
@@ -128,6 +129,15 @@ extension View {
                     Label(
                         NSLocalizedString("Create share card", comment: "Project context action"),
                         systemImage: "square.and.arrow.up"
+                    )
+                }
+            }
+            if let onRemoveFromOrganization {
+                Divider()
+                Button(action: onRemoveFromOrganization) {
+                    Label(
+                        NSLocalizedString("Remove from organization", comment: "Project context action"),
+                        systemImage: "rectangle.portrait.and.arrow.right"
                     )
                 }
             }

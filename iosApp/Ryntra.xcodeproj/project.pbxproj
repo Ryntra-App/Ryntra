@@ -51,6 +51,7 @@
 		A041 /* ProjectShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B048 /* ProjectShareCard.swift */; };
 		A044 /* ProjectDisclosuresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051 /* ProjectDisclosuresView.swift */; };
 		A046 /* MarkdownEmbedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B053 /* MarkdownEmbedView.swift */; };
+		A047 /* OrganizationManagementViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B054 /* OrganizationManagementViews.swift */; };
 		A042 /* ProjectShareCardStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B049 /* ProjectShareCardStudio.swift */; };
 		A043 /* MarkdownProjectEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B050 /* MarkdownProjectEditor.swift */; };
 /* End PBXBuildFile section */
@@ -104,6 +105,7 @@
 		B048 /* ProjectShareCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectShareCard.swift; sourceTree = "<group>"; };
 		B051 /* ProjectDisclosuresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDisclosuresView.swift; sourceTree = "<group>"; };
 		B053 /* MarkdownEmbedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEmbedView.swift; sourceTree = "<group>"; };
+		B054 /* OrganizationManagementViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizationManagementViews.swift; sourceTree = "<group>"; };
 		B049 /* ProjectShareCardStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectShareCardStudio.swift; sourceTree = "<group>"; };
 		B050 /* MarkdownProjectEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownProjectEditor.swift; sourceTree = "<group>"; };
 		B044 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-macOS.plist"; sourceTree = "<group>"; };
@@ -163,6 +165,7 @@
 				B027 /* ProjectBannerCard.swift */,
 				D005 /* ProjectDetail */,
 				B008 /* OrganizationsView.swift */,
+				B054 /* OrganizationManagementViews.swift */,
 				B009 /* AccountView.swift */,
 				D006 /* Localizable.strings */,
 				B010 /* Assets.xcassets */,
@@ -367,6 +370,7 @@
 				A042 /* ProjectShareCardStudio.swift in Sources */,
 				A043 /* MarkdownProjectEditor.swift in Sources */,
 				A008 /* OrganizationsView.swift in Sources */,
+				A047 /* OrganizationManagementViews.swift in Sources */,
 				A009 /* AccountView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

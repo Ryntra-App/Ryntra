@@ -477,6 +477,57 @@ final class AppModel: ObservableObject {
         try await controller.loadOrganizationDetail(organization: organization)
     }
 
+    func loadOrganizationLimits() async throws -> OrganizationLimits {
+        try await controller.loadOrganizationLimits()
+    }
+
+    func createOrganization(name: String, slug: String, summary: String) async throws -> Organization {
+        try await controller.createOrganization(name: name, slug: slug, summary: summary)
+    }
+
+    /// Saves the fields, then the icon: a new `icon` replaces it, `removeIcon` clears it.
+    func updateOrganization(
+        _ organization: Organization,
+        name: String,
+        slug: String,
+        summary: String,
+        icon: ProjectFileUpload?,
+        removeIcon: Bool
+    ) async throws -> Organization {
+        var updated = try await controller.updateOrganization(
+            organization: organization,
+            name: name,
+            slug: slug,
+            summary: summary
+        )
+        if let icon {
+            updated = try await controller.changeOrganizationIcon(organization: updated, file: icon)
+        } else if removeIcon, updated.iconUrl != nil {
+            updated = try await controller.deleteOrganizationIcon(organization: updated)
+        }
+        return updated
+    }
+
+    func deleteOrganization(_ organization: Organization) async throws {
+        try await controller.deleteOrganization(organization: organization)
+    }
+
+    func leaveOrganization(_ organization: Organization) async throws {
+        try await controller.leaveOrganization(organization: organization)
+    }
+
+    func loadTransferableProjects() async throws -> [Project] {
+        try await controller.loadTransferableProjects()
+    }
+
+    func addProjects(_ projectIDs: [String], to organization: Organization) async throws {
+        try await controller.addProjectsToOrganization(organization: organization, projectIds: projectIDs)
+    }
+
+    func removeProject(_ project: Project, from organization: Organization) async throws {
+        try await controller.removeProjectFromOrganization(organization: organization, projectId: project.id)
+    }
+
     func updateProfile(userId: String, username: String, bio: String) async throws {
         try await controller.updateAccountProfile(
             userId: userId,

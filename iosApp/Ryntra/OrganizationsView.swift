@@ -8,6 +8,8 @@ struct OrganizationsView: View {
     let organizations: [Organization]
     let onOpenOrganization: (Organization) -> Void
     @State private var query = ""
+    @State private var limits: OrganizationLimits?
+    @State private var isCreating = false
 
     private var isPlatformNative: Bool {
         storedThemeStyle == RyntraThemeStyle.platform.rawValue
@@ -47,6 +49,10 @@ struct OrganizationsView: View {
             Section {
                 teamsSummary
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                createOrganizationRow
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
@@ -137,6 +143,44 @@ struct OrganizationsView: View {
             isEnabled: RyntraSearchPlacement.usesSystemSearchBar(themeStyle: storedThemeStyle)
         )
         .refreshable { model.refresh() }
+        .task { limits = try? await model.loadOrganizationLimits() }
+        .sheet(isPresented: $isCreating) {
+            OrganizationFormSheet(organization: nil, limits: limits) { created in
+                onOpenOrganization(created)
+                Task { limits = try? await model.loadOrganizationLimits() }
+            }
+            .environmentObject(model)
+        }
+    }
+
+    private var createOrganizationRow: some View {
+        VStack(spacing: 6) {
+            Button {
+                isCreating = true
+            } label: {
+                Label(NSLocalizedString("New organization", comment: "Organization create action"), systemImage: "plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(Color.ryntraGreen)
+            .disabled(limits?.isReached == true)
+
+            if let limits {
+                Text(limits.isReached
+                    ? String.localizedStringWithFormat(
+                        NSLocalizedString("You have reached Modrinth's limit of %d organizations.", comment: "Organization limit"),
+                        Int(limits.max)
+                    )
+                    : String.localizedStringWithFormat(
+                        NSLocalizedString("%d of %d organizations used", comment: "Organization limit"),
+                        Int(limits.current),
+                        Int(limits.max)
+                    ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
     }
 
 
@@ -278,6 +322,8 @@ struct OrganizationDetailView: View {
 
     let organization: Organization
     let onProjectTap: (Project) -> Void
+    /// Pops this screen once the user no longer belongs to the organization
+    var onClose: () -> Void = {}
     @State private var detail: Organization?
     @State private var projects: [Project] = []
     @State private var members: [ProjectMember] = []
@@ -288,6 +334,20 @@ struct OrganizationDetailView: View {
     @State private var localError: String?
     @State private var projectPendingDeletion: Project?
     @State private var projectPendingShareCard: Project?
+    @State private var isEditingOrganization = false
+    @State private var isAddingProjects = false
+    @State private var isDeletingOrganization = false
+    @State private var isConfirmingLeave = false
+    @State private var projectPendingRemoval: Project?
+    @State private var isManaging = false
+
+    private var access: OrganizationAccess {
+        OrganizationAccess.companion.of(members: displayMembers, userId: model.currentAccountID)
+    }
+
+    private var stats: OrganizationStats {
+        OrganizationStats.companion.of(projects: projects, members: displayMembers)
+    }
 
     private var displayOrganization: Organization {
         detail ?? organization
@@ -322,6 +382,20 @@ struct OrganizationDetailView: View {
 
     var body: some View {
         List {
+            if access.isPendingInvite {
+                Section {
+                    OrganizationInviteCard(
+                        organization: displayOrganization,
+                        isWorking: isManaging,
+                        onAccept: { Task { await join() } },
+                        onDecline: { Task { await leave() } }
+                    )
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+            }
+
             Section {
                 organizationHeader
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
@@ -434,23 +508,128 @@ struct OrganizationDetailView: View {
                             onOpen: { onProjectTap(project) },
                             onCreateShareCard: { projectPendingShareCard = project },
                             canDelete: canDeleteProjects,
-                            onDelete: { projectPendingDeletion = project }
+                            onDelete: { projectPendingDeletion = project },
+                            onRemoveFromOrganization: access.canRemoveProjects
+                                ? .some({ projectPendingRemoval = project })
+                                : nil
                         )
                     }
                 }
             } header: {
-                RyntraSectionLabel(
-                    text: String.localizedStringWithFormat(
-                        NSLocalizedString("%d projects", comment: "Project count"),
-                        projects.count
+                HStack {
+                    RyntraSectionLabel(
+                        text: String.localizedStringWithFormat(
+                            NSLocalizedString("%d projects", comment: "Project count"),
+                            projects.count
+                        )
                     )
-                )
+                    Spacer()
+                    if access.canAddProjects {
+                        Button {
+                            isAddingProjects = true
+                        } label: {
+                            Label(NSLocalizedString("Add projects", comment: "Organization add projects action"), systemImage: "plus")
+                        }
+                        .buttonStyle(.borderless)
+                        .tint(Color.ryntraGreen)
+                        .textCase(nil)
+                    }
+                }
+            }
+
+            if access.canLeave || access.canDelete {
+                Section {
+                    if access.canLeave {
+                        Button(role: .destructive) {
+                            isConfirmingLeave = true
+                        } label: {
+                            Label(
+                                NSLocalizedString("Leave organization", comment: "Organization danger action"),
+                                systemImage: "rectangle.portrait.and.arrow.right"
+                            )
+                        }
+                    }
+                    if access.canDelete {
+                        Button(role: .destructive) {
+                            isDeletingOrganization = true
+                        } label: {
+                            Label(
+                                NSLocalizedString("Delete organization", comment: "Organization danger action"),
+                                systemImage: "trash"
+                            )
+                        }
+                    }
+                } header: {
+                    RyntraSectionLabel(text: NSLocalizedString("Danger zone", comment: "Organization danger section"))
+                } footer: {
+                    Text(NSLocalizedString(
+                        "Deleting does not delete projects: they pass to the organization's owner.",
+                        comment: "Organization danger footer"
+                    ))
+                }
+                // AppKit gives every list button a bezel; these read as rows
+                .buttonStyle(.borderless)
+                .disabled(isManaging)
             }
         }
         .listStyle(.plain)
         .ryntraScreenBackdrop()
         .task(id: organization.id) {
             await loadDetail()
+        }
+        .sheet(isPresented: $isEditingOrganization) {
+            OrganizationFormSheet(organization: displayOrganization) { updated in
+                detail = updated
+            }
+            .environmentObject(model)
+        }
+        .sheet(isPresented: $isAddingProjects) {
+            OrganizationProjectPickerSheet(organization: displayOrganization) {
+                Task { await loadDetail() }
+            }
+            .environmentObject(model)
+        }
+        .sheet(isPresented: $isDeletingOrganization) {
+            OrganizationDeleteSheet(organization: displayOrganization, onDeleted: onClose)
+                .environmentObject(model)
+        }
+        .confirmationDialog(
+            String.localizedStringWithFormat(
+                NSLocalizedString("Leave %@?", comment: "Organization leave title"),
+                displayOrganization.name
+            ),
+            isPresented: $isConfirmingLeave,
+            titleVisibility: .visible
+        ) {
+            Button(NSLocalizedString("Leave", comment: "Organization leave action"), role: .destructive) {
+                Task { await leave() }
+            }
+        } message: {
+            Text(NSLocalizedString(
+                "You will lose access to the organization and its projects until someone invites you again.",
+                comment: "Organization leave message"
+            ))
+        }
+        .confirmationDialog(
+            String.localizedStringWithFormat(
+                NSLocalizedString("Remove %@ from the organization?", comment: "Organization project removal title"),
+                projectPendingRemoval?.title ?? ""
+            ),
+            isPresented: Binding(
+                get: { projectPendingRemoval != nil },
+                set: { if !$0 { projectPendingRemoval = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: projectPendingRemoval
+        ) { project in
+            Button(NSLocalizedString("Remove", comment: "Organization project removal action"), role: .destructive) {
+                Task { await removeFromOrganization(project) }
+            }
+        } message: { _ in
+            Text(NSLocalizedString(
+                "The organization will no longer manage this project and you will become its owner.",
+                comment: "Organization project removal message"
+            ))
         }
         .sheet(isPresented: $isInviting) {
             InviteMemberSheet(teamID: teamID) {
@@ -504,13 +683,7 @@ struct OrganizationDetailView: View {
     private var organizationHeader: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                RemoteImage(url: URL(string: displayOrganization.iconUrl ?? "")) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: 14).fill(.quaternary)
-                }
-                .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+                OrganizationIconView(iconURL: displayOrganization.iconUrl, name: displayOrganization.name, size: 72)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(displayOrganization.name).font(.title2.bold())
@@ -540,31 +713,60 @@ struct OrganizationDetailView: View {
             }
             .accessibilityElement(children: .combine)
 
-            HStack(spacing: 10) {
-                metricChip(
-                    value: "\(displayMembers.count)",
-                    label: NSLocalizedString("Members", comment: "Members"),
-                    symbol: "person.2.fill"
-                )
-                metricChip(
-                    value: isLoading && projects.isEmpty ? "—" : "\(projects.count)",
-                    label: NSLocalizedString("Projects", comment: "Projects"),
-                    symbol: "shippingbox.fill"
-                )
+            let isCounting = isLoading && projects.isEmpty
+            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                GridRow {
+                    metricChip(
+                        value: isCounting ? "—" : stats.downloads.formatted(.number),
+                        label: NSLocalizedString("Downloads", comment: "Organization total"),
+                        symbol: "arrow.down.circle.fill"
+                    )
+                    metricChip(
+                        value: isCounting ? "—" : stats.followers.formatted(.number),
+                        label: NSLocalizedString("Followers", comment: "Organization total"),
+                        symbol: "heart.fill"
+                    )
+                }
+                GridRow {
+                    metricChip(
+                        value: isCounting ? "—" : "\(stats.projectCount)",
+                        label: NSLocalizedString("Projects", comment: "Projects"),
+                        symbol: "shippingbox.fill"
+                    )
+                    metricChip(
+                        value: "\(stats.memberCount)",
+                        label: NSLocalizedString("Members", comment: "Members"),
+                        symbol: "person.2.fill"
+                    )
+                }
             }
 
-            if let organizationURL = URL(string: "https://modrinth.com/organization/\(displayOrganization.slug)") {
-                Link(destination: organizationURL) {
-                    Label(
-                        NSLocalizedString("Open on Modrinth", comment: "Open org page"),
-                        systemImage: "arrow.up.right.square"
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+            HStack(spacing: 10) {
+                if access.canEditDetails {
+                    Button {
+                        isEditingOrganization = true
+                    } label: {
+                        Label(NSLocalizedString("Edit", comment: "Organization edit action"), systemImage: "pencil")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.ryntraGreen)
                 }
-                .buttonStyle(.bordered)
-                .tint(Color.ryntraGreen)
+                if let organizationURL = URL(string: "https://modrinth.com/organization/\(displayOrganization.slug)") {
+                    Link(destination: organizationURL) {
+                        Label(
+                            NSLocalizedString("Open on Modrinth", comment: "Open org page"),
+                            systemImage: "arrow.up.right.square"
+                        )
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.ryntraGreen)
+                }
             }
+            .controlSize(.large)
         }
         .padding(16)
         .background(Color.ryntraSurface, in: RoundedRectangle(cornerRadius: 12))
@@ -709,12 +911,39 @@ struct OrganizationDetailView: View {
     @MainActor
     private func join() async {
         guard let teamID else { return }
+        isManaging = true
         do {
             try await model.joinTeam(teamID: teamID)
             await reloadMembers()
         } catch {
             localError = error.localizedDescription
         }
+        isManaging = false
+    }
+
+    /// Leaving and declining an invite are the same call: the user leaves the team.
+    @MainActor
+    private func leave() async {
+        isManaging = true
+        do {
+            try await model.leaveOrganization(displayOrganization)
+            onClose()
+        } catch {
+            localError = error.localizedDescription
+        }
+        isManaging = false
+    }
+
+    @MainActor
+    private func removeFromOrganization(_ project: Project) async {
+        isManaging = true
+        do {
+            try await model.removeProject(project, from: displayOrganization)
+            await loadDetail()
+        } catch {
+            localError = error.localizedDescription
+        }
+        isManaging = false
     }
 }
 
