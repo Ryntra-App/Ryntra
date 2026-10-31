@@ -26,8 +26,10 @@ internal fun ryntraSemanticColors(isDark: Boolean): RyntraSemanticColors = if (i
         isPlatformNative = false,
         isDark = true,
         background = Color.Black, // systemGroupedBackground
-        surface = Color(0xFF1C1C1E), // secondarySystemGroupedBackground
-        surfaceRaised = Color(0xFF2C2C2E), // systemGray5
+        // A step below UIKit's #1C1C1E and #2C2C2E: on an OLED black page the stock greys
+        // read as washed out, so cells and raised controls sit darker
+        surface = Color(0xFF141416),
+        surfaceRaised = Color(0xFF232326),
         labelPrimary = Color.White,
         labelSecondary = Color(0x99EBEBF5),
         accent = AccentDark,
@@ -36,9 +38,9 @@ internal fun ryntraSemanticColors(isDark: Boolean): RyntraSemanticColors = if (i
         chrome = Color(0xF0161618),
         chromeBorder = Color.White.copy(alpha = 0.14f),
         chromeHighlight = Color.White.copy(alpha = 0.06f),
-        separator = Color(0xFF38383A), // opaqueSeparator
-        fill = Color(0x3D767680), // tertiarySystemFill
-        sheet = Color(0xFF1C1C1E),
+        separator = Color(0xFF2C2C2F),
+        fill = Color(0x2B767680),
+        sheet = Color(0xFF161618),
         pressHighlight = Color.White.copy(alpha = 0.12f),
         positive = AccentDark,
         info = Color(0xFF0A84FF),

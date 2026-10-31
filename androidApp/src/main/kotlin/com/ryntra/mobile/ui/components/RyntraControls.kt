@@ -466,7 +466,7 @@ fun RyntraSwitch(
     }
 }
 
-private val SwitchOffDark = Color(0xFF39393D)
+private val SwitchOffDark = Color(0xFF303034)
 private val SwitchOffLight = Color(0xFFE9E9EA)
 
 // Material's own roles for a segmented button: a secondaryContainer active segment

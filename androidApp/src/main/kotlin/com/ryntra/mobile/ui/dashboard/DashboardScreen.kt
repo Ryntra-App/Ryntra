@@ -65,6 +65,8 @@ import com.ryntra.mobile.preferences.RyntraPreferences
 import com.ryntra.mobile.preferences.ThemeStyle
 import com.ryntra.mobile.ui.components.RyntraTab
 import com.ryntra.mobile.ui.components.RyntraTabBar
+import com.ryntra.mobile.ui.components.ryntraNavigationTransition
+import com.ryntra.mobile.ui.components.ryntraTabTransition
 import com.ryntra.mobile.ui.components.RyntraTopBar
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.mobile.ui.dashboard.account.AccountScreen
@@ -435,7 +437,11 @@ fun DashboardScreen(
                 AnimatedContent(
                     targetState = contentLayer,
                     transitionSpec = {
+                        val isPush = initialState == DashboardLayer.Tabs
+                        val isPop = targetState == DashboardLayer.Tabs
                         when {
+                            !isPlatformNative && (isPush || isPop) ->
+                                ryntraNavigationTransition(isPop = isPop, slide = slideSpec, dim = scaleSpec)
                             targetState == DashboardLayer.Tabs -> {
                                 fadeIn(fadeSpec) togetherWith
                                     slideOutOfContainer(
@@ -605,12 +611,16 @@ fun DashboardScreen(
                     DashboardLayer.Tabs -> AnimatedContent(
                         targetState = destination,
                         transitionSpec = {
-                            // Material's fade-through: the outgoing screen clears out
-                            // first, and the incoming one is lifted in on a slight scale
-                            // so the swap reads as new content rather than a dissolve of
-                            // two screens over each other.
-                            (fadeIn(fadeSpec) + scaleIn(initialScale = 0.92f, animationSpec = scaleSpec))
-                                .togetherWith(fadeOut(fadeSpec))
+                            if (!isPlatformNative) {
+                                ryntraTabTransition(fadeSpec)
+                            } else {
+                                // Material's fade-through: the outgoing screen clears out
+                                // first, and the incoming one is lifted in on a slight scale
+                                // so the swap reads as new content rather than a dissolve of
+                                // two screens over each other.
+                                (fadeIn(fadeSpec) + scaleIn(initialScale = 0.92f, animationSpec = scaleSpec))
+                                    .togetherWith(fadeOut(fadeSpec))
+                            }
                         },
                         label = "Dashboard destination",
                         modifier = Modifier.fillMaxSize(),

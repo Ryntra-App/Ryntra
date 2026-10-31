@@ -113,5 +113,6 @@ internal fun <T> RyntraSegmentedControl(
 private val TrackPadding = 2.dp
 private val SegmentHeight = 32.dp
 
-// The selected segment in dark mode: UIKit's systemGray3, raised over the fill.
-private val ThumbDark = Color(0xFF636366)
+// The selected segment in dark mode, raised over the fill; a step below UIKit's
+// systemGray3 to match the darker cells.
+private val ThumbDark = Color(0xFF48484C)

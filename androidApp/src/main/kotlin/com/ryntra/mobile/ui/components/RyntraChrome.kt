@@ -11,6 +11,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -299,19 +304,37 @@ fun RyntraTabBar(
             .navigationBarsPadding()
             .padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp)
                 .padding(horizontal = 5.dp, vertical = 5.dp),
         ) {
-            tabs.forEachIndexed { index, tab ->
-                RyntraTabItem(
-                    tab = tab,
-                    isSelected = selectedIndex == index,
-                    onClick = { onSelect(index) },
-                )
+            // iOS 26 moves one glass lens between tabs instead of lighting each in place,
+            // so the selection travels with the finger's intent.
+            val itemWidth = maxWidth / tabs.size.coerceAtLeast(1)
+            val lensOffset by animateDpAsState(
+                targetValue = itemWidth * selectedIndex,
+                animationSpec = RyntraDesign.spatialSpec(),
+                label = "Tab lens",
+            )
+            Box(
+                modifier = Modifier
+                    .offset(x = lensOffset)
+                    .width(itemWidth)
+                    .fillMaxHeight()
+                    .padding(horizontal = 2.dp)
+                    .clip(CircleShape)
+                    .background(if (RyntraDesign.colors.isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.06f)),
+            )
+            Row(modifier = Modifier.fillMaxSize()) {
+                tabs.forEachIndexed { index, tab ->
+                    RyntraTabItem(
+                        tab = tab,
+                        isSelected = selectedIndex == index,
+                        onClick = { onSelect(index) },
+                    )
+                }
             }
         }
     }
@@ -328,25 +351,16 @@ private fun RowScope.RyntraTabItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressedScale by animateFloatAsState(
-        targetValue = if (isPressed && !motion.isReduced) 0.95f else 1f,
-        animationSpec = tween(durationMillis = motion.duration(120)),
+        targetValue = if (isPressed && !motion.isReduced) 0.92f else 1f,
+        animationSpec = RyntraDesign.spatialSpec(),
         label = "Tab press",
     )
-    // iOS 26's tab bar: the chosen tab sits in a lighter glass lozenge and takes the
-    // accent; the others keep the label colour rather than fading to grey.
+    // The chosen tab takes the accent; the others keep the label colour rather than
+    // fading to grey, as on iOS 26. The lens behind it is drawn by the bar.
     val contentColor by animateColorAsState(
         targetValue = if (isSelected) colors.accent else colors.labelPrimary,
         animationSpec = RyntraDesign.effectsSpec(),
         label = "Tab content",
-    )
-    val selectionColor by animateColorAsState(
-        targetValue = when {
-            !isSelected -> Color.Transparent
-            colors.isDark -> Color.White.copy(alpha = 0.12f)
-            else -> Color.Black.copy(alpha = 0.06f)
-        },
-        animationSpec = RyntraDesign.effectsSpec(),
-        label = "Tab selection",
     )
     val itemShape = CircleShape
     Column(
@@ -361,7 +375,6 @@ private fun RowScope.RyntraTabItem(
                 scaleY = pressedScale
             }
             .clip(itemShape)
-            .background(selectionColor, itemShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
