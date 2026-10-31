@@ -24,6 +24,16 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.composables.icons.lucide.Globe
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -353,29 +363,21 @@ internal fun AppLanguagePicker(
     selected: AppLanguage,
     onSelect: (AppLanguage) -> Unit,
 ) {
+    if (RyntraDesign.isPlatformNative) {
+        PlatformLanguageMenu(selected = selected, onSelect = onSelect)
+        return
+    }
     var isExpanded by remember { mutableStateOf(false) }
-    val selectedLabel = selected.displayName()
-    val isPlatformNative = RyntraDesign.isPlatformNative
     Box(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = if (isPlatformNative) {
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .clickable { isExpanded = true }
-                    .padding(horizontal = 20.dp, vertical = 14.dp)
-            } else {
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { isExpanded = true }
-                    .padding(start = RyntraRowTextInset, end = 16.dp, top = 10.dp, bottom = 12.dp)
-            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { isExpanded = true }
+                .padding(start = RyntraRowTextInset, end = 16.dp, top = 10.dp, bottom = 12.dp),
         ) {
             Text(
-                text = selectedLabel,
+                text = selected.displayName(),
                 color = RyntraDesign.colors.labelPrimary,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
@@ -411,6 +413,77 @@ internal fun AppLanguagePicker(
                         }
                     } else {
                         null
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Material 3 Expressive's menu for a single choice: a tonal field that names the current
+ * language, opening a popup of rounded items where the chosen one takes the selected shape
+ * and colour. A plain dropdown of text rows was the 2021 menu and sat oddly next to the
+ * button groups above it. A menu rather than another button group because the language
+ * list grows with every translation.
+ */
+@Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private fun PlatformLanguageMenu(
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    var isExpanded by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = RyntraDesign.spatialSpec(),
+        label = "Language menu arrow",
+    )
+    val languages = AppLanguage.entries
+    Box(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+        Surface(
+            onClick = { isExpanded = true },
+            shape = MaterialTheme.shapes.large,
+            color = colors.surfaceContainerHighest,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { role = Role.DropdownList },
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+            ) {
+                Icon(Lucide.Globe, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
+                Text(
+                    text = selected.displayName(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurface,
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                )
+                Icon(
+                    Lucide.ChevronDown,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = arrowRotation },
+                )
+            }
+        }
+        DropdownMenuPopup(
+            expanded = isExpanded,
+            onDismissRequest = { isExpanded = false },
+        ) {
+            languages.forEachIndexed { index, language ->
+                SelectableDropdownMenuItem(
+                    selected = language == selected,
+                    onClick = {
+                        isExpanded = false
+                        onSelect(language)
+                    },
+                    text = { Text(language.displayName()) },
+                    shapes = MenuDefaults.itemShape(index, languages.size),
+                    selectedLeadingIcon = {
+                        Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(MenuDefaults.LeadingIconSize))
                     },
                 )
             }
