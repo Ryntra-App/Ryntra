@@ -48,6 +48,7 @@ internal data class OrganizationProjectDto(
     @SerialName("discord_url") val discordUrl: String? = null,
     val published: String? = null,
     val gallery: List<GalleryImage> = emptyList(),
+    val color: Int? = null,
 ) {
     fun toProject(): Project = Project(
         id = id,
@@ -85,5 +86,6 @@ internal data class OrganizationProjectDto(
         discordUrl = discordUrl,
         published = published,
         gallery = gallery,
+        color = color,
     )
 }

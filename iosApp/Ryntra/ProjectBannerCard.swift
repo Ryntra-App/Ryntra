@@ -43,56 +43,60 @@ struct ProjectBannerCard: View {
         .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.ryntraSeparator, lineWidth: 0.5) }
     }
 
-    @ViewBuilder
+    /// The banner as modrinth.com draws it on a project card: 2:1, the featured gallery image,
+    /// and without one the project-colour gradient under Modrinth's landing artwork
     private var banner: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .topTrailing) {
-                if let bannerURL = URL(string: project.bannerUrl ?? "") {
-                    RemoteImage(url: bannerURL) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: geometry.size.width, height: geometry.size.height)
-                            .clipped()
-                    } placeholder: {
-                        Color.ryntraSurfaceRaised
-                            .frame(width: geometry.size.width, height: geometry.size.height)
-                    }
-                } else {
-                    Color.ryntraSurfaceRaised
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .overlay {
-                            Text(String(project.title.prefix(1)).uppercased())
-                                .font(.largeTitle.bold())
-                                .foregroundStyle(.secondary.opacity(0.45))
-                        }
+        let style = ProjectBannerStyle.shared
+        let gradient = style.gradient(color: project.color)
+        return LinearGradient(
+            colors: [Color(packedRGB: gradient.start), Color(packedRGB: gradient.end)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .aspectRatio(CGFloat(style.ASPECT_RATIO), contentMode: .fit)
+        .overlay {
+            if let bannerURL = URL(string: project.bannerUrl ?? "") {
+                RemoteImage(url: bannerURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.clear
                 }
-
-                if let onFavoriteTap {
-                    Button(action: onFavoriteTap) {
-                        Image(systemName: "star")
-                            .symbolVariant(isFavorite ? .fill : .none)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(isFavorite ? Color.accentColor : Color.primary)
-                            .frame(width: 40, height: 40)
-                            .background(
-                                isFavorite ? Color.accentColor.opacity(0.18) : Color.clear,
-                                in: Circle()
-                            )
-                            .background(.regularMaterial, in: Circle())
-                            .scaleEffect(isFavorite ? 1.06 : 1)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(8)
-                    .accessibilityLabel(
-                        NSLocalizedString(isFavorite ? "Remove favorite" : "Add favorite", comment: "Project favorite action")
-                    )
+            } else if let placeholderURL = URL(string: style.PLACEHOLDER_URL) {
+                RemoteImage(url: placeholderURL) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Color.clear
                 }
+                .scaleEffect(CGFloat(style.PLACEHOLDER_SCALE))
+                .opacity(Double(style.PLACEHOLDER_ALPHA))
             }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .clipped()
         }
-        .frame(height: 92)
+        .clipped()
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.ryntraSeparator).frame(height: 1)
+        }
+        .overlay(alignment: .topTrailing) {
+            if let onFavoriteTap {
+                Button(action: onFavoriteTap) {
+                    Image(systemName: "star")
+                        .symbolVariant(isFavorite ? .fill : .none)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isFavorite ? Color.accentColor : Color.primary)
+                        .frame(width: 40, height: 40)
+                        .background(
+                            isFavorite ? Color.accentColor.opacity(0.18) : Color.clear,
+                            in: Circle()
+                        )
+                        .background(.regularMaterial, in: Circle())
+                        .scaleEffect(isFavorite ? 1.06 : 1)
+                }
+                .buttonStyle(.plain)
+                .padding(8)
+                .accessibilityLabel(
+                    NSLocalizedString(isFavorite ? "Remove favorite" : "Add favorite", comment: "Project favorite action")
+                )
+            }
+        }
     }
 
     private var statusLabel: some View {
@@ -118,5 +122,17 @@ struct ProjectBannerCard: View {
             Text(value).foregroundStyle(.secondary)
         }
         .font(.caption)
+    }
+}
+
+private extension Color {
+    /// A packed `0xRRGGBB`, as Modrinth stores a project colour
+    init(packedRGB: Int32) {
+        let value = Int(packedRGB)
+        self.init(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
     }
 }

@@ -43,10 +43,18 @@ data class Project(
     @SerialName("discord_url") val discordUrl: String? = null,
     val published: String? = null,
     val gallery: List<GalleryImage> = emptyList(),
+    /** Packed `0xRRGGBB` Modrinth derives from the icon; the banner gradient falls back to it. */
+    val color: Int? = null,
 ) {
+    /**
+     * The featured gallery image, as labrinth's `featured_gallery`: the first featured one by
+     * ordering, and nothing when none is featured. An unfeatured image is never a banner on
+     * Modrinth, which shows the project colour instead.
+     */
     val bannerUrl: String?
         get() = gallery
-            .minWithOrNull(compareByDescending<GalleryImage> { it.featured }.thenBy { it.ordering })
+            .filter { it.featured }
+            .minByOrNull { it.ordering }
             ?.url
 
     /**

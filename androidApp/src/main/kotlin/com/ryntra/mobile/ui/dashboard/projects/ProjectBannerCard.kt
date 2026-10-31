@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,9 +27,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -44,6 +49,8 @@ import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.Star
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.theme.RyntraDesign
+import com.ryntra.shared.model.Project
+import com.ryntra.shared.model.ProjectBannerStyle
 
 @Composable
 internal fun ProjectBannerCard(
@@ -105,30 +112,7 @@ internal fun ProjectBannerCard(
                     },
                 ),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(92.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            ) {
-                val bannerUrl = project.bannerUrl
-                if (bannerUrl != null) {
-                    AsyncImage(
-                        model = bannerUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    Text(
-                        text = project.title.take(1).uppercase(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.34f),
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                }
-            }
+            ProjectBanner(project)
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -216,6 +200,54 @@ internal fun ProjectBannerCard(
                 )
             }
         }
+    }
+}
+
+/**
+ * The banner as modrinth.com draws it on a project card: 2:1, the featured gallery image,
+ * and without one the project-colour gradient under Modrinth's landing artwork.
+ */
+@Composable
+private fun ProjectBanner(project: Project) {
+    val gradient = remember(project.color) { ProjectBannerStyle.gradient(project.color) }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(ProjectBannerStyle.ASPECT_RATIO)
+            .clipToBounds()
+            .background(
+                Brush.linearGradient(listOf(Color(0xFF000000.toInt() or gradient.start), Color(0xFF000000.toInt() or gradient.end))),
+            ),
+    ) {
+        val bannerUrl = project.bannerUrl
+        if (bannerUrl != null) {
+            AsyncImage(
+                model = bannerUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            AsyncImage(
+                model = ProjectBannerStyle.PLACEHOLDER_URL,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = ProjectBannerStyle.PLACEHOLDER_ALPHA
+                        scaleX = ProjectBannerStyle.PLACEHOLDER_SCALE
+                        scaleY = ProjectBannerStyle.PLACEHOLDER_SCALE
+                    },
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(RyntraDesign.colors.separator),
+        )
     }
 }
 

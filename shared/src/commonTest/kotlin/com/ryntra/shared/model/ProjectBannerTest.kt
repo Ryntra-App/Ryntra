@@ -2,6 +2,7 @@ package com.ryntra.shared.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ProjectBannerTest {
     @Test
@@ -15,13 +16,26 @@ class ProjectBannerTest {
     }
 
     @Test
-    fun bannerFallsBackToFirstOrderedGalleryImage() {
+    fun noFeaturedImageMeansNoBannerAsOnModrinth() {
         val project = projectWithGallery(
             GalleryImage(url = "second", ordering = 2),
             GalleryImage(url = "first", ordering = 1),
         )
 
-        assertEquals("first", project.bannerUrl)
+        assertNull(project.bannerUrl)
+    }
+
+    @Test
+    fun missingColourGivesModrinthsBlackGradient() {
+        assertEquals(BannerGradient(0, 0), ProjectBannerStyle.gradient(null))
+    }
+
+    @Test
+    fun gradientEndHalvesOklabLightness() {
+        val end = ProjectBannerStyle.gradient(0xFFFFFF).end
+        val channels = listOf(end shr 16 and 0xFF, end shr 8 and 0xFF, end and 0xFF)
+        // White has OKLab lightness 1; half of it is sRGB grey 99.
+        channels.forEach { assertEquals(99.0, it.toDouble(), absoluteTolerance = 2.0) }
     }
 
     private fun projectWithGallery(vararg images: GalleryImage) = Project(
