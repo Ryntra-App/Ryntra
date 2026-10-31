@@ -24,12 +24,12 @@ import com.ryntra.mobile.ui.components.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -214,8 +214,8 @@ internal fun ProfileHeader(
                 )
                 AnimatedVisibility(
                     visible = isEditing,
-                    enter = fadeIn(tween(motion.duration(180))),
-                    exit = fadeOut(tween(motion.duration(130))),
+                    enter = profileEditorEnter(),
+                    exit = profileEditorExit(),
                 ) {
                     Text(
                         text = stringResource(R.string.profile_avatar_hint),
@@ -247,8 +247,8 @@ internal fun ProfileHeader(
     }
     AnimatedVisibility(
         visible = isEditing && !account.avatarUrl.isNullOrBlank(),
-        enter = fadeIn(tween(motion.duration(180))),
-        exit = fadeOut(tween(motion.duration(130))),
+        enter = profileEditorEnter(),
+        exit = profileEditorExit(),
     ) {
         RyntraSecondaryButton(
             text = stringResource(R.string.profile_avatar_remove),
@@ -259,15 +259,18 @@ internal fun ProfileHeader(
             modifier = Modifier.padding(top = 12.dp),
         )
     }
-    if (!isEditing) {
-        account.bio?.takeIf(String::isNotBlank)?.let { bio ->
-            Text(
-                text = bio,
-                color = RyntraDesign.colors.labelSecondary,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 17.dp),
-            )
-        }
+    val bio = account.bio?.takeIf(String::isNotBlank)
+    AnimatedVisibility(
+        visible = !isEditing && bio != null,
+        enter = profileEditorEnter(),
+        exit = profileEditorExit(),
+    ) {
+        Text(
+            text = bio.orEmpty(),
+            color = RyntraDesign.colors.labelSecondary,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(top = 17.dp),
+        )
     }
 }
 
@@ -411,7 +414,6 @@ private fun PlatformProfileHero(
     onEditClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val motion = RyntraDesign.motion
     val avatarShape = MaterialShapes.Cookie9Sided.toShape()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -487,8 +489,8 @@ private fun PlatformProfileHero(
         )
         AnimatedVisibility(
             visible = isEditing,
-            enter = fadeIn(tween(motion.duration(180))),
-            exit = fadeOut(tween(motion.duration(130))),
+            enter = profileEditorEnter(),
+            exit = profileEditorExit(),
         ) {
             Text(
                 text = stringResource(R.string.profile_avatar_hint),

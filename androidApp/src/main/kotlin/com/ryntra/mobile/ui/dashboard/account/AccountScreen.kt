@@ -20,13 +20,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -168,10 +168,8 @@ fun AccountScreen(
             )
             AnimatedVisibility(
                 visible = isEditorVisible,
-                enter = fadeIn(tween(motion.duration(180))) +
-                    slideInVertically(tween(motion.duration(180))) { -it / 8 },
-                exit = fadeOut(tween(motion.duration(130))) +
-                    slideOutVertically(tween(motion.duration(130))) { -it / 8 },
+                enter = profileEditorEnter(),
+                exit = profileEditorExit(),
             ) {
                 ProfileEditor(
                     account = account,
