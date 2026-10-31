@@ -251,10 +251,13 @@ fun DashboardScreen(
     }
 
     // A screen swapped in under a collapsed bar could be too short to scroll the
-    // headline back out, leaving it stuck shut.
-    LaunchedEffect(contentLayer, destination) {
+    // headline back out, leaving it stuck shut. The pinned bar is shared by every
+    // pushed screen too, so without its own reset a new project opened with the
+    // scroll offset the previous one was left at, its bar already tinted as scrolled.
+    LaunchedEffect(contentLayer, destination, projectDetail?.project?.id, organizationDetail?.organization?.id) {
         collapsingTopBarBehavior.state.heightOffset = 0f
         collapsingTopBarBehavior.state.contentOffset = 0f
+        pinnedTopBarBehavior.state.contentOffset = 0f
     }
 
     // A widget tap names a screen; it opens over whatever tab was last shown.
