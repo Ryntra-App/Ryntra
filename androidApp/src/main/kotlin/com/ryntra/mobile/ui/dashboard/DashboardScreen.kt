@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -229,6 +230,11 @@ fun DashboardScreen(
     val slideSpec = RyntraDesign.spatialSpec<IntOffset>()
     val scaleSpec = RyntraDesign.spatialSpec<Float>()
     val fadeSpec = RyntraDesign.effectsSpec<Float>()
+    val isReducedMotion = RyntraDesign.motion.isReduced
+    // Screens inside a transition must be opaque: they are laid over each other while they
+    // move, and transparent ones showed the old screen through the new one. Material's
+    // fade-through clears the old screen first, so only the Ryntra style needs this.
+    val screenBackdrop = if (RyntraDesign.isPlatformNative) Modifier else Modifier.background(RyntraDesign.colors.background)
     val retryLabel = stringResource(R.string.common_retry)
     val isPlatformNative = RyntraDesign.isPlatformNative
     val detailTitle = projectDetail?.project?.title ?: organizationDetail?.organization?.name
@@ -461,6 +467,7 @@ fun DashboardScreen(
                     label = "Dashboard layer",
                     modifier = Modifier.fillMaxSize(),
                 ) { layer ->
+                    Box(modifier = Modifier.fillMaxSize().then(screenBackdrop)) {
                     when (layer) {
                     DashboardLayer.Project -> (projectDetail ?: retainedProjectDetail)?.let { detail ->
                         ProjectDetailScreen(
@@ -612,7 +619,7 @@ fun DashboardScreen(
                         targetState = destination,
                         transitionSpec = {
                             if (!isPlatformNative) {
-                                ryntraTabTransition(fadeSpec)
+                                ryntraTabTransition(isReducedMotion)
                             } else {
                                 // Material's fade-through: the outgoing screen clears out
                                 // first, and the incoming one is lifted in on a slight scale
@@ -625,6 +632,7 @@ fun DashboardScreen(
                         label = "Dashboard destination",
                         modifier = Modifier.fillMaxSize(),
                     ) { targetDestination ->
+                        Box(modifier = Modifier.fillMaxSize().then(screenBackdrop)) {
                         tabStateHolder.SaveableStateProvider(targetDestination) {
                             when (targetDestination) {
                             DashboardDestination.Overview -> OverviewScreen(
@@ -666,6 +674,8 @@ fun DashboardScreen(
                             )
                             }
                         }
+                        }
+                    }
                     }
                     }
                 }
