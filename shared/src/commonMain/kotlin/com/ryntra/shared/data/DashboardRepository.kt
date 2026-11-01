@@ -39,6 +39,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.ExperimentalTime
 
 class DashboardRepository(
@@ -189,6 +190,26 @@ class DashboardRepository(
             coreStatus = coreResponses.firstFailedStatusOrSuccess(),
             revenueStatus = revenueResponses.firstFailedStatusOrSuccess(),
         )
+    }
+
+    suspend fun loadUserProjects(userId: String, token: String): List<Project> = api.getProjects(userId, token)
+
+    /**
+     * Downloads over the last [hours], one point per hour, without the revenue and previous
+     * period a full report fetches. The live counter only needs the recent rate.
+     */
+    @OptIn(ExperimentalTime::class)
+    suspend fun loadHourlyDownloads(projectIds: List<String>, hours: Int, token: String): AnalyticsReport {
+        val end = Clock.System.now()
+        val query = AnalyticsQuery(
+            startTime = (end - hours.hours).toString(),
+            endTime = end.toString(),
+            slices = hours,
+            projectIds = projectIds,
+            periodDays = 1,
+        )
+        val response = fetchAnalytics(query, includeRevenue = false, token)
+        return AnalyticsReport(points = response.points, coreStatus = listOf(response).firstFailedStatusOrSuccess())
     }
 
     private suspend fun fetchAnalytics(

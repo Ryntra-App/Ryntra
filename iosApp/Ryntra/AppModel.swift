@@ -477,6 +477,14 @@ final class AppModel: ObservableObject {
         try await controller.loadOrganizationDetail(organization: organization)
     }
 
+    func loadLiveTotals(projectID: String?) async throws -> LiveTotals {
+        try await controller.loadLiveTotals(projectId: projectID)
+    }
+
+    func loadLiveDownloadRate(projectID: String?) async throws -> Double {
+        try await controller.loadLiveDownloadRate(projectId: projectID).doubleValue
+    }
+
     func loadOrganizationLimits() async throws -> OrganizationLimits {
         try await controller.loadOrganizationLimits()
     }

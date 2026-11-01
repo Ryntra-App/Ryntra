@@ -893,3 +893,12 @@
 "%@ just passed %@ followers." = "У %@ теперь больше %@ подписчиков.";
 "%@ downloads" = "%@ загрузок";
 "%@ just passed %@ downloads." = "%@ только что набрал %@ загрузок.";
+
+/* Live download counter */
+"downloads" = "загрузок";
+"+%@ this session" = "+%@ за сессию";
+"LIVE" = "LIVE";
+"Reconnecting" = "Переподключение";
+"Close live counter" = "Закрыть счётчик";
+"Modrinth recounts downloads in batches; in between, the count ticks on from your recent download rate and corrects itself on each recount." = "Modrinth пересчитывает загрузки пачками; между пересчётами счётчик идёт по вашей недавней скорости загрузок и сверяется при каждом пересчёте.";
+"Live downloads" = "Загрузки вживую";

@@ -33,6 +33,7 @@ import com.ryntra.mobile.security.SecureTokenStore
 import com.ryntra.shared.app.AppController
 import com.ryntra.shared.app.AppState
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.LiveTotals
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModerationThread
 import com.ryntra.shared.model.Account
@@ -1126,6 +1127,10 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
             }
             .sortedByDescending { it.downloads }
     }
+
+    suspend fun loadLiveTotals(projectId: String?): LiveTotals = controller.loadLiveTotals(projectId)
+
+    suspend fun loadLiveDownloadRate(projectId: String?): Double = controller.loadLiveDownloadRate(projectId)
 
     fun closeOrganization() {
         organizationLoadJob?.cancel()

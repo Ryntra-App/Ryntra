@@ -52,6 +52,7 @@
 		A044 /* ProjectDisclosuresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051 /* ProjectDisclosuresView.swift */; };
 		A046 /* MarkdownEmbedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B053 /* MarkdownEmbedView.swift */; };
 		A047 /* OrganizationManagementViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B054 /* OrganizationManagementViews.swift */; };
+		A048 /* LiveDownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055 /* LiveDownloadsView.swift */; };
 		A042 /* ProjectShareCardStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B049 /* ProjectShareCardStudio.swift */; };
 		A043 /* MarkdownProjectEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B050 /* MarkdownProjectEditor.swift */; };
 /* End PBXBuildFile section */
@@ -106,6 +107,7 @@
 		B051 /* ProjectDisclosuresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDisclosuresView.swift; sourceTree = "<group>"; };
 		B053 /* MarkdownEmbedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEmbedView.swift; sourceTree = "<group>"; };
 		B054 /* OrganizationManagementViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizationManagementViews.swift; sourceTree = "<group>"; };
+		B055 /* LiveDownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDownloadsView.swift; sourceTree = "<group>"; };
 		B049 /* ProjectShareCardStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectShareCardStudio.swift; sourceTree = "<group>"; };
 		B050 /* MarkdownProjectEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownProjectEditor.swift; sourceTree = "<group>"; };
 		B044 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-macOS.plist"; sourceTree = "<group>"; };
@@ -157,6 +159,7 @@
 				B006 /* DashboardView.swift */,
 				B016 /* RyntraChrome.swift */,
 				B015 /* OverviewView.swift */,
+				B055 /* LiveDownloadsView.swift */,
 				B017 /* AnalyticsView.swift */,
 				B025 /* AnalyticsTrendView.swift */,
 				B026 /* AnalyticsBreakdownView.swift */,
@@ -349,6 +352,7 @@
 				A006 /* DashboardView.swift in Sources */,
 				A014 /* RyntraChrome.swift in Sources */,
 				A013 /* OverviewView.swift in Sources */,
+				A048 /* LiveDownloadsView.swift in Sources */,
 				A015 /* AnalyticsView.swift in Sources */,
 				A023 /* AnalyticsTrendView.swift in Sources */,
 				A024 /* AnalyticsBreakdownView.swift in Sources */,

@@ -1063,4 +1063,13 @@
     <string name="creator_alert_downloads_body">%1$s только что набрал %2$s загрузок.</string>
     <string name="creator_alert_followers_title">%1$s подписчиков</string>
     <string name="creator_alert_followers_body">У %1$s теперь больше %2$s подписчиков.</string>
+    <string name="live_open">Загрузки вживую</string>
+    <string name="live_downloads_label">загрузок</string>
+    <string name="live_badge">LIVE</string>
+    <string name="live_reconnecting">Переподключение</string>
+    <string name="live_session_gain">+%1$s за сессию</string>
+    <string name="live_followers">Подписчиков: %1$s</string>
+    <string name="live_all_projects">Все проекты</string>
+    <string name="live_close">Закрыть счётчик</string>
+    <string name="live_estimate_hint">Modrinth пересчитывает загрузки пачками; между пересчётами счётчик идёт по вашей недавней скорости загрузок и сверяется при каждом пересчёте.</string>
 </resources>

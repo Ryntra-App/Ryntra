@@ -17,6 +17,8 @@ import com.ryntra.shared.model.ProjectDisclosureDraft
 import com.ryntra.shared.model.ProjectSearchPage
 import com.ryntra.shared.model.ProjectSearchQuery
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.LiveDownloadCounter
+import com.ryntra.shared.model.LiveTotals
 import com.ryntra.shared.model.OrganizationRules
 import com.ryntra.shared.model.OrganizationLimits
 import com.ryntra.shared.model.OrganizationEdit
@@ -228,6 +230,26 @@ class AppController internal constructor(
             token = token,
             knownProjects = knownProjects,
         )
+    }
+
+    /**
+     * Fresh totals for the live download screen, all projects or just [projectId]. Read from
+     * the projects themselves rather than the dashboard, which may be minutes old.
+     */
+    suspend fun loadLiveTotals(projectId: String?): LiveTotals {
+        val userId = requireNotNull(currentDashboard()?.account?.id) { "Sign in before opening the live counter." }
+        val projects = repository.loadUserProjects(userId, requireToken("loading live totals"))
+            .filter { projectId == null || it.id == projectId }
+        return LiveTotals(downloads = projects.sumOf { it.downloads }, followers = projects.sumOf { it.followers })
+    }
+
+    /** Downloads per second for the live counter's estimate, from the last day of hourly analytics. */
+    suspend fun loadLiveDownloadRate(projectId: String?): Double {
+        val projectIds = projectId?.let(::listOf) ?: currentDashboard()?.projects?.map { it.id }.orEmpty()
+        if (projectIds.isEmpty()) return 0.0
+        val report = repository.loadHourlyDownloads(projectIds, LIVE_RATE_HOURS, requireToken("loading the download rate"))
+        if (!report.isCoreAvailable) return 0.0
+        return LiveDownloadCounter.rateFrom(report, projectId)
     }
 
     suspend fun loadOrganizationLimits(): OrganizationLimits =
@@ -648,6 +670,7 @@ class AppController internal constructor(
 
     private companion object {
         const val MAX_MODERATION_REPLY_LENGTH = 10_000
+        const val LIVE_RATE_HOURS = 24
     }
 
     private fun Dashboard.withUpdatedAccount(username: String, bio: String): Dashboard =

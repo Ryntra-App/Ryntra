@@ -1057,4 +1057,13 @@
     <string name="creator_alert_downloads_body">%1$s just passed %2$s downloads.</string>
     <string name="creator_alert_followers_title">%1$s followers</string>
     <string name="creator_alert_followers_body">%1$s just passed %2$s followers.</string>
+    <string name="live_open">Live downloads</string>
+    <string name="live_downloads_label">downloads</string>
+    <string name="live_badge">LIVE</string>
+    <string name="live_reconnecting">Reconnecting</string>
+    <string name="live_session_gain">+%1$s this session</string>
+    <string name="live_followers">%1$s followers</string>
+    <string name="live_all_projects">All projects</string>
+    <string name="live_close">Close live counter</string>
+    <string name="live_estimate_hint">Modrinth recounts downloads in batches; in between, the count ticks on from your recent download rate and corrects itself on each recount.</string>
 </resources>

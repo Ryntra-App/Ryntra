@@ -78,12 +78,14 @@ import com.ryntra.mobile.ui.dashboard.wallet.WalletScreen
 import com.ryntra.mobile.ui.dashboard.analytics.AnalyticsScreen
 import com.ryntra.mobile.ui.dashboard.organizations.OrganizationDetailScreen
 import com.ryntra.mobile.ui.dashboard.organizations.OrganizationsScreen
+import com.ryntra.mobile.ui.dashboard.live.LiveDownloadsScreen
 import com.ryntra.mobile.ui.dashboard.overview.OverviewScreen
 import com.ryntra.mobile.ui.dashboard.project.ProjectDetailScreen
 import com.ryntra.mobile.ui.dashboard.projects.ProjectsScreen
 import com.ryntra.mobile.ui.dashboard.project.create.CreateProjectDialog
 import com.ryntra.shared.model.Dashboard
 import com.ryntra.shared.model.Organization
+import com.ryntra.shared.model.LiveTotals
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.Project
 import com.ryntra.shared.model.CreateVersionRequest
@@ -136,6 +138,8 @@ fun DashboardScreen(
     // Null in previews; the screens then render read-only.
     organizationManagement: OrganizationManagementModel? = null,
     organizationManagementState: OrganizationManagementState = OrganizationManagementState(),
+    onLoadLiveTotals: (suspend (String?) -> LiveTotals)? = null,
+    onLoadLiveDownloadRate: suspend (String?) -> Double = { 0.0 },
     profileUpdate: ProfileUpdateState = ProfileUpdateState(),
     onUpdateProfile: (String, String, String) -> Unit = { _, _, _ -> },
     onChangeAvatar: (String, ProjectFileUpload) -> Unit = { _, _ -> },
@@ -218,6 +222,7 @@ fun DashboardScreen(
     var isBrowseVisible by rememberSaveable { mutableStateOf(false) }
     var isWalletVisible by rememberSaveable { mutableStateOf(false) }
     var isCreatingProject by rememberSaveable { mutableStateOf(false) }
+    var isLiveCounterOpen by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     var retainedProjectDetail by remember { mutableStateOf<ProjectDetailState?>(null) }
     var retainedOrganizationDetail by remember { mutableStateOf<OrganizationDetailState?>(null) }
@@ -255,6 +260,14 @@ fun DashboardScreen(
     val collapsingTopBarBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pinnedTopBarBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val topBarScrollBehavior = if (isDetailVisible) pinnedTopBarBehavior else collapsingTopBarBehavior
+    if (isLiveCounterOpen && onLoadLiveTotals != null) {
+        LiveDownloadsScreen(
+            projects = dashboard.projects,
+            loadTotals = onLoadLiveTotals,
+            loadRate = onLoadLiveDownloadRate,
+            onClose = { isLiveCounterOpen = false },
+        )
+    }
     val requestCloseProject = {
         if (hasUnsavedProjectChanges) {
             isConfirmingProjectClose = true
@@ -638,6 +651,11 @@ fun DashboardScreen(
                             DashboardDestination.Overview -> OverviewScreen(
                                 dashboard = dashboard,
                                 onProjectClick = onProjectClick,
+                                onOpenLiveCounter = if (onLoadLiveTotals != null) {
+                                    { isLiveCounterOpen = true }
+                                } else {
+                                    null
+                                },
                             )
                             DashboardDestination.Projects -> ProjectsScreen(
                                 projects = dashboard.projects,

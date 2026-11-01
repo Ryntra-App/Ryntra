@@ -7,6 +7,7 @@ struct OverviewView: View {
 
     let dashboard: Dashboard
     var onProjectTap: (Project) -> Void = { _ in }
+    @State private var isLiveCounterOpen = false
 
     private var totalDownloads: Int64 {
         dashboard.projects.reduce(0) { $0 + $1.downloads }
@@ -79,6 +80,17 @@ struct OverviewView: View {
 
                 portfolioSummary
 
+                Button {
+                    isLiveCounterOpen = true
+                } label: {
+                    Label(NSLocalizedString("Live downloads", comment: "Overview action"), systemImage: "waveform.path.ecg")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .tint(Color.ryntraGreen)
+                .padding(.top, 12)
+
                 sectionHeader(
                     NSLocalizedString("Needs attention", comment: "Overview section"),
                     detail: attentionCount == 0
@@ -138,6 +150,15 @@ struct OverviewView: View {
         }
         .ryntraScreenBackdrop()
         .refreshable { model.refresh() }
+#if os(macOS)
+        .sheet(isPresented: $isLiveCounterOpen) {
+            LiveDownloadsView(projects: dashboard.projects).environmentObject(model)
+        }
+#else
+        .fullScreenCover(isPresented: $isLiveCounterOpen) {
+            LiveDownloadsView(projects: dashboard.projects).environmentObject(model)
+        }
+#endif
     }
 
     private var isPlatformNative: Bool {

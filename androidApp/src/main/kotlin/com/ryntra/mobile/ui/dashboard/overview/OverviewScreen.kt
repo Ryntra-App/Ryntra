@@ -5,7 +5,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import com.composables.icons.lucide.Activity
+import com.composables.icons.lucide.Lucide
+import com.ryntra.mobile.ui.components.RyntraSecondaryButton
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -20,6 +25,7 @@ import com.ryntra.shared.model.Project
 fun OverviewScreen(
     dashboard: Dashboard,
     onProjectClick: (Project) -> Unit = {},
+    onOpenLiveCounter: (() -> Unit)? = null,
 ) {
     val snapshot = remember(dashboard.projects) { dashboard.createOverviewSnapshot() }
 
@@ -38,6 +44,14 @@ fun OverviewScreen(
                 organizationCount = dashboard.organizations.size,
                 snapshot = snapshot,
             )
+            onOpenLiveCounter?.let { open ->
+                RyntraSecondaryButton(
+                    text = stringResource(R.string.live_open),
+                    icon = Lucide.Activity,
+                    onClick = open,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
         }
         item(key = "overview-attention-heading", contentType = "heading") {
             OverviewSectionHeader(
