@@ -17,4 +17,5 @@ dependencyResolutionManagement {
 rootProject.name = "Ryntra"
 
 include(":androidApp")
+include(":desktopApp")
 include(":shared")
