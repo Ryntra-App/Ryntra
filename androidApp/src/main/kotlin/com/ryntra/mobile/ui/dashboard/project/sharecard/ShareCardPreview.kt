@@ -1,11 +1,14 @@
 package com.ryntra.mobile.ui.dashboard.project.sharecard
 
+import android.icu.text.CompactDecimalFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -22,25 +23,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import com.ryntra.mobile.R
 import com.ryntra.shared.model.Project
+import com.ryntra.shared.model.ProjectBannerStyle
 import com.ryntra.shared.model.ProjectVersion
+import com.ryntra.shared.model.ShareCardFacts
 import com.ryntra.shared.model.modrinthPath
 import java.text.NumberFormat
+import java.util.Locale
 
 internal enum class ShareCardFormat(
     val ratio: Float,
@@ -66,9 +75,35 @@ internal data class ShareCardPalette(
     val secondary: Color,
     val accent: Color,
     val chip: Color,
+    // The project palette lays the project's featured image under its colours.
+    val showsBanner: Boolean = false,
 )
 
-internal val shareCardPalettes = listOf(
+/**
+ * The project's own look first, built from the colour Modrinth derives from its icon with the
+ * same gradient its banners use, then the fixed styles.
+ */
+internal fun shareCardPalettes(project: Project): List<ShareCardPalette> {
+    val gradient = ProjectBannerStyle.gradient(project.color)
+    val projectPalette = ShareCardPalette(
+        id = PROJECT_PALETTE_ID,
+        labelRes = R.string.share_card_style_project,
+        backgroundStart = opaque(gradient.start),
+        backgroundEnd = opaque(gradient.end),
+        foreground = Color.White,
+        secondary = Color.White.copy(alpha = 0.76f),
+        accent = opaque(ProjectBannerStyle.accent(project.color)),
+        chip = Color.White.copy(alpha = 0.16f),
+        showsBanner = true,
+    )
+    return listOf(projectPalette) + fixedShareCardPalettes
+}
+
+internal const val PROJECT_PALETTE_ID = "project"
+
+private fun opaque(rgb: Int) = Color(0xFF000000.toInt() or rgb)
+
+private val fixedShareCardPalettes = listOf(
     ShareCardPalette(
         id = "midnight",
         labelRes = R.string.share_card_style_midnight,
@@ -101,6 +136,11 @@ internal val shareCardPalettes = listOf(
     ),
 )
 
+/**
+ * The card itself. Every size is a fraction of the card's shorter side, so the same card
+ * lays out identically in the narrow on-screen preview and in the full-width copy that is
+ * exported: sizes in fixed dp made the story preview wrap differently from the image.
+ */
 @Composable
 internal fun ShareCardPreview(
     project: Project,
@@ -116,185 +156,264 @@ internal fun ShareCardPreview(
     CompositionLocalProvider(
         LocalDensity provides Density(density = deviceDensity.density, fontScale = 1f),
     ) {
-        Box(
-            modifier = modifier
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(palette.backgroundStart, palette.backgroundEnd))),
-        ) {
+        BoxWithConstraints(modifier = modifier) {
+            val unit = minOf(maxWidth, maxHeight) / 100f
+            val scale = CardScale(unit)
             val isWide = format == ShareCardFormat.Post
             val isStory = format == ShareCardFormat.Story
-            val padding = when {
-                isStory -> 28.dp
-                isWide -> 16.dp
-                else -> 26.dp
-            }
-            val iconSize = when {
-                isStory -> 74.dp
-                isWide -> 42.dp
-                else -> 56.dp
-            }
-
-            Canvas(Modifier.fillMaxSize()) {
-                drawCircle(
-                    color = palette.accent.copy(alpha = 0.12f),
-                    radius = size.minDimension * 0.42f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.92f, size.height * 0.08f),
-                )
-                drawCircle(
-                    color = palette.foreground.copy(alpha = 0.045f),
-                    radius = size.minDimension * 0.26f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.06f, size.height * 0.96f),
-                )
-            }
-
-            Column(
-                verticalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxSize().padding(padding),
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(unit * 6))
+                    .background(Brush.linearGradient(listOf(palette.backgroundStart, palette.backgroundEnd))),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    ProjectMark(project = project, palette = palette, size = iconSize)
-                    Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
-                        Text(
-                            text = stringResource(template.eyebrowRes()),
-                            color = palette.accent,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = project.title,
-                            color = palette.foreground,
-                            style = if (isWide) {
-                                MaterialTheme.typography.titleSmall
-                            } else {
-                                MaterialTheme.typography.titleMedium
-                            },
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = if (isStory) 2 else 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                }
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = headline,
-                        color = palette.foreground,
-                        style = when {
-                            isStory -> MaterialTheme.typography.headlineLarge
-                            isWide -> MaterialTheme.typography.headlineSmall
-                            else -> MaterialTheme.typography.headlineMedium
-                        },
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Black,
-                        maxLines = if (isWide) 2 else 3,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (description.isNotBlank()) {
-                        Text(
-                            text = description,
-                            color = palette.secondary,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = FontFamily.SansSerif,
-                            maxLines = when {
-                                isStory -> 7
-                                isWide -> 2
-                                else -> 4
-                            },
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = if (isWide) 5.dp else 12.dp),
-                        )
-                    }
-                }
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    val tags = buildList {
-                        version?.versionNumber?.takeIf(String::isNotBlank)?.let(::add)
-                        version?.loaders?.firstOrNull()?.let { add(it.replaceFirstChar(Char::uppercase)) }
-                        version?.gameVersions?.firstOrNull()?.let(::add)
-                        if (template == ShareCardTemplate.Milestone) {
-                            add(NumberFormat.getIntegerInstance().format(project.downloads))
-                        }
-                    }.take(if (isWide) 2 else 3)
-                    if (tags.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            tags.forEach { tag -> ShareCardTag(tag, palette) }
-                        }
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(top = if (tags.isEmpty()) 0.dp else 10.dp),
-                    ) {
-                        Text(
-                            text = "modrinth.com${project.modrinthPath()}",
-                            color = palette.secondary,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.SansSerif,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            text = "RYNTRA",
-                            color = palette.secondary,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 10.dp),
-                        )
-                    }
+                CardBackdrop(project, palette)
+                Column(
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxSize().padding(unit * if (isStory) 8 else 7),
+                ) {
+                    CardHeader(project, template, palette, scale, iconSize = unit * if (isStory) 18 else 15)
+                    CardMessage(project, template, palette, scale, headline, description, isWide, isStory)
+                    CardFooter(project, version, template, palette, scale, isWide)
                 }
             }
         }
     }
 }
 
+/** Sizes as fractions of the card's shorter side; `sp` equals `dp` here, font scale is pinned to 1. */
+private class CardScale(private val unit: Dp) {
+    fun text(percent: Float): TextUnit = (unit.value * percent).sp
+    fun space(percent: Float): Dp = unit * percent
+}
+
 @Composable
-private fun ProjectMark(project: Project, palette: ShareCardPalette, size: androidx.compose.ui.unit.Dp) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(palette.chip),
-    ) {
-        Text(
-            text = project.title.take(1).uppercase(),
-            color = palette.foreground,
-            style = MaterialTheme.typography.headlineMedium,
-            fontFamily = FontFamily.SansSerif,
-            fontWeight = FontWeight.Black,
+private fun CardBackdrop(project: Project, palette: ShareCardPalette) {
+    val bannerUrl = project.bannerUrl
+    if (palette.showsBanner && bannerUrl != null) {
+        SoftwareImage(url = bannerUrl, modifier = Modifier.fillMaxSize())
+        // Darken towards the text so any artwork stays readable, keeping the art visible up top.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to palette.backgroundEnd.copy(alpha = 0.45f),
+                        0.45f to palette.backgroundEnd.copy(alpha = 0.72f),
+                        1f to palette.backgroundEnd.copy(alpha = 0.96f),
+                    ),
+                ),
         )
-        project.iconUrl?.let { url ->
-            val context = LocalContext.current
-            val softwareImageRequest = remember(context, url) {
-                ImageRequest.Builder(context)
-                    .data(url)
-                    .allowHardware(false)
-                    .build()
-            }
-            AsyncImage(
-                model = softwareImageRequest,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+    } else {
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(
+                color = palette.accent.copy(alpha = 0.14f),
+                radius = size.minDimension * 0.42f,
+                center = Offset(size.width * 0.92f, size.height * 0.08f),
+            )
+            drawCircle(
+                color = palette.foreground.copy(alpha = 0.05f),
+                radius = size.minDimension * 0.26f,
+                center = Offset(size.width * 0.06f, size.height * 0.96f),
             )
         }
     }
 }
 
 @Composable
-private fun ShareCardTag(text: String, palette: ShareCardPalette) {
-    Surface(color = palette.chip, shape = CircleShape) {
-        Text(
-            text = text,
-            color = palette.foreground,
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = FontFamily.SansSerif,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-        )
+private fun CardHeader(
+    project: Project,
+    template: ShareCardTemplate,
+    palette: ShareCardPalette,
+    scale: CardScale,
+    iconSize: Dp,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        ProjectMark(project = project, palette = palette, size = iconSize)
+        Column(modifier = Modifier.padding(start = scale.space(3.5f)).weight(1f)) {
+            Text(
+                text = stringResource(template.eyebrowRes()),
+                style = cardText(scale.text(3.2f), FontWeight.Bold, palette.accent, letterSpacing = 0.08f),
+            )
+            Text(
+                text = project.title,
+                style = cardText(scale.text(5.4f), FontWeight.Bold, palette.foreground),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = scale.space(0.6f)),
+            )
+        }
     }
 }
+
+@Composable
+private fun CardMessage(
+    project: Project,
+    template: ShareCardTemplate,
+    palette: ShareCardPalette,
+    scale: CardScale,
+    headline: String,
+    description: String,
+    isWide: Boolean,
+    isStory: Boolean,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (template == ShareCardTemplate.Milestone) {
+            // A milestone leads with the number itself, the way a celebration post would.
+            Text(
+                text = NumberFormat.getIntegerInstance().format(project.downloads),
+                style = cardText(scale.text(if (isStory) 19f else 17f), FontWeight.Black, palette.accent),
+                maxLines = 1,
+            )
+            Text(
+                text = stringResource(R.string.share_card_milestone_unit),
+                style = cardText(scale.text(4.2f), FontWeight.SemiBold, palette.secondary),
+                modifier = Modifier.padding(bottom = scale.space(3f)),
+            )
+        }
+        Text(
+            text = headline,
+            style = cardText(
+                scale.text(if (template == ShareCardTemplate.Milestone) 6.4f else if (isStory) 9.6f else 8.4f),
+                FontWeight.Black,
+                palette.foreground,
+                lineHeight = 1.08f,
+            ),
+            maxLines = if (isWide) 2 else 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (description.isNotBlank()) {
+            Text(
+                text = description,
+                style = cardText(scale.text(if (isStory) 4.0f else 3.6f), FontWeight.Normal, palette.secondary, lineHeight = 1.35f),
+                maxLines = when {
+                    isStory -> 8
+                    isWide -> 2
+                    else -> 4
+                },
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = scale.space(3f)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardFooter(
+    project: Project,
+    version: ProjectVersion?,
+    template: ShareCardTemplate,
+    palette: ShareCardPalette,
+    scale: CardScale,
+    isWide: Boolean,
+) {
+    val prereleaseLabel = when (version?.versionType) {
+        "beta" -> stringResource(R.string.share_card_beta)
+        "alpha" -> stringResource(R.string.share_card_alpha)
+        else -> null
+    }
+    val tags = buildList {
+        if (template != ShareCardTemplate.Milestone) {
+            version?.versionNumber?.takeIf(String::isNotBlank)?.let(::add)
+            prereleaseLabel?.let(::add)
+        }
+        version?.let { addAll(ShareCardFacts.loaderLabels(it.loaders)) }
+        version?.let { ShareCardFacts.gameVersionSpan(it.gameVersions) }?.let(::add)
+    }.take(if (isWide) 3 else 5)
+    val compact = remember { CompactDecimalFormat.getInstance(Locale.getDefault(), CompactDecimalFormat.CompactStyle.SHORT) }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (tags.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(scale.space(1.6f)),
+                verticalArrangement = Arrangement.spacedBy(scale.space(1.6f)),
+                maxLines = 2,
+            ) {
+                tags.forEach { tag -> ShareCardTag(tag, palette, scale) }
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(top = scale.space(if (tags.isEmpty()) 0f else 3f)),
+        ) {
+            if (template != ShareCardTemplate.Milestone) {
+                Text(
+                    text = stringResource(
+                        R.string.share_card_stats,
+                        compact.format(project.downloads),
+                        compact.format(project.followers),
+                    ),
+                    style = cardText(scale.text(3.1f), FontWeight.SemiBold, palette.foreground),
+                    maxLines = 1,
+                    modifier = Modifier.padding(end = scale.space(3f)),
+                )
+            }
+            Text(
+                text = "modrinth.com${project.modrinthPath()}",
+                style = cardText(scale.text(3.1f), FontWeight.Normal, palette.secondary),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "RYNTRA",
+                style = cardText(scale.text(3.1f), FontWeight.Bold, palette.secondary, letterSpacing = 0.12f),
+                modifier = Modifier.padding(start = scale.space(2.5f)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProjectMark(project: Project, palette: ShareCardPalette, size: Dp) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(palette.chip),
+    ) {
+        Text(
+            text = project.title.take(1).uppercase(),
+            style = cardText((size.value * 0.46f).sp, FontWeight.Black, palette.foreground),
+        )
+        project.iconUrl?.let { url -> SoftwareImage(url = url, modifier = Modifier.fillMaxSize()) }
+    }
+}
+
+/** Hardware bitmaps cannot be read back when the card is exported, so images load in software. */
+@Composable
+private fun SoftwareImage(url: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val request = remember(context, url) {
+        ImageRequest.Builder(context).data(url).allowHardware(false).build()
+    }
+    AsyncImage(model = request, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+}
+
+@Composable
+private fun ShareCardTag(text: String, palette: ShareCardPalette, scale: CardScale) {
+    Text(
+        text = text,
+        style = cardText(scale.text(3.1f), FontWeight.SemiBold, palette.foreground),
+        maxLines = 1,
+        modifier = Modifier
+            .background(palette.chip, CircleShape)
+            .padding(horizontal = scale.space(2.6f), vertical = scale.space(1.3f)),
+    )
+}
+
+private fun cardText(
+    size: TextUnit,
+    weight: FontWeight,
+    color: Color,
+    letterSpacing: Float = 0f,
+    lineHeight: Float = 1.2f,
+) = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontSize = size,
+    fontWeight = weight,
+    color = color,
+    letterSpacing = (size.value * letterSpacing).sp,
+    lineHeight = (size.value * lineHeight).sp,
+)
 
 internal fun shareCardHighlights(changelog: String): List<String> = changelog
     .lineSequence()

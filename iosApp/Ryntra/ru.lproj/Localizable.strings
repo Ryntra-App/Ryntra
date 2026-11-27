@@ -902,3 +902,6 @@
 "Close live counter" = "Закрыть счётчик";
 "Modrinth recounts downloads in batches; in between, the count ticks on from your recent download rate and corrects itself on each recount." = "Modrinth пересчитывает загрузки пачками; между пересчётами счётчик идёт по вашей недавней скорости загрузок и сверяется при каждом пересчёте.";
 "Live downloads" = "Загрузки вживую";
+
+/* Share cards */
+"%@ downloads · %@ followers" = "%@ загрузок · %@ подписчиков";

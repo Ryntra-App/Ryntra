@@ -1072,4 +1072,9 @@
     <string name="live_all_projects">Все проекты</string>
     <string name="live_close">Закрыть счётчик</string>
     <string name="live_estimate_hint">Modrinth пересчитывает загрузки пачками; между пересчётами счётчик идёт по вашей недавней скорости загрузок и сверяется при каждом пересчёте.</string>
+    <string name="share_card_style_project">Проект</string>
+    <string name="share_card_milestone_unit">загрузок</string>
+    <string name="share_card_beta">Бета</string>
+    <string name="share_card_alpha">Альфа</string>
+    <string name="share_card_stats">%1$s загрузок · %2$s подписчиков</string>
 </resources>

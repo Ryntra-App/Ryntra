@@ -1066,4 +1066,9 @@
     <string name="live_all_projects">All projects</string>
     <string name="live_close">Close live counter</string>
     <string name="live_estimate_hint">Modrinth recounts downloads in batches; in between, the count ticks on from your recent download rate and corrects itself on each recount.</string>
+    <string name="share_card_style_project">Project</string>
+    <string name="share_card_milestone_unit">downloads</string>
+    <string name="share_card_beta">Beta</string>
+    <string name="share_card_alpha">Alpha</string>
+    <string name="share_card_stats">%1$s downloads · %2$s followers</string>
 </resources>

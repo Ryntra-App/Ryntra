@@ -35,6 +35,20 @@ object ProjectBannerStyle {
         )
     }
 
+    /**
+     * A light tint of the project colour that reads on its own dark gradient, for accents
+     * drawn over the banner. Modrinth's brand green stands in when the project has no colour.
+     */
+    fun accent(color: Int?): Int {
+        val (l, a, b) = toOklab(color ?: MODRINTH_GREEN)
+        val c = sqrt(a * a + b * b)
+        val h = atan2(b, a)
+        val chroma = c.coerceIn(0.06, 0.16)
+        return fromOklab(l.coerceAtLeast(0.82), chroma * cos(h), chroma * sin(h))
+    }
+
+    private const val MODRINTH_GREEN = 0x1BD96A
+
     private fun adjust(rgb: Int, lightness: Double, chroma: Double, hueShift: Double): Int {
         val (l, a, b) = toOklab(rgb)
         val c = sqrt(a * a + b * b) * chroma

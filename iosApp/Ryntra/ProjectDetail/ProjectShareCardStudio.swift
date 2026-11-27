@@ -20,11 +20,12 @@ struct ProjectShareCardStudio: View {
 
     @State private var format = ProjectShareCardFormat.square
     @State private var message = ProjectShareCardMessage.release
-    @State private var paletteID = ProjectShareCardPalette.all[0].id
+    @State private var paletteID = ProjectShareCardPalette.projectID
     @State private var selectedVersionID: String?
     @State private var headline = ""
     @State private var description = ""
     @State private var iconData: Data?
+    @State private var bannerData: Data?
     @State private var loadedVersions: [ProjectVersion] = []
     @State private var renderedCard: ProjectShareCardPayload?
     @State private var isRendering = false
@@ -38,12 +39,16 @@ struct ProjectShareCardStudio: View {
         loadedVersions.isEmpty ? versions : loadedVersions
     }
 
+    private var palettes: [ProjectShareCardPalette] {
+        ProjectShareCardPalette.all(for: project)
+    }
+
     private var palette: ProjectShareCardPalette {
-        ProjectShareCardPalette.all.first { $0.id == paletteID } ?? ProjectShareCardPalette.all[0]
+        palettes.first { $0.id == paletteID } ?? palettes[0]
     }
 
     private var renderIdentity: String {
-        [format.rawValue, message.rawValue, paletteID, selectedVersionID ?? "", headline, description, String(iconData?.count ?? 0)]
+        [format.rawValue, message.rawValue, paletteID, selectedVersionID ?? "", headline, description, String(iconData?.count ?? 0), String(bannerData?.count ?? 0)]
             .joined(separator: "|")
     }
 
@@ -59,7 +64,8 @@ struct ProjectShareCardStudio: View {
                         palette: palette,
                         headline: headline,
                         description: description,
-                        iconData: iconData
+                        iconData: iconData,
+                        bannerData: bannerData
                     )
                     .frame(maxWidth: 620)
                     .frame(maxWidth: .infinity)
@@ -89,7 +95,7 @@ struct ProjectShareCardStudio: View {
                             ? AnyLayout(VStackLayout(spacing: 10))
                             : AnyLayout(HStackLayout(spacing: 10))
                         layout {
-                            ForEach(ProjectShareCardPalette.all) { option in
+                            ForEach(palettes) { option in
                                 paletteButton(option)
                             }
                         }
@@ -248,18 +254,22 @@ struct ProjectShareCardStudio: View {
         }
         selectedVersionID = cardVersions.first?.id
         resetCopy()
-        guard let value = project.iconUrl, let url = URL(string: value) else { return }
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            if let response = response as? HTTPURLResponse,
-               !(200..<300).contains(response.statusCode) {
-                return
-            }
-            guard data.count <= 4 * 1024 * 1024 else { return }
-            iconData = data
-        } catch {
-            // The project initial remains as a truthful fallback if the icon is unavailable.
+        // ImageRenderer draws synchronously, so the images it needs are fetched up front.
+        // Without them the project initial and the plain gradient remain as fallbacks
+        async let icon = cardImageData(project.iconUrl)
+        async let banner = cardImageData(project.bannerUrl)
+        iconData = await icon
+        bannerData = await banner
+    }
+
+    private func cardImageData(_ value: String?) async -> Data? {
+        guard let value, let url = URL(string: value),
+              let result = try? await URLSession.shared.data(from: url) else { return nil }
+        let (data, response) = result
+        if let response = response as? HTTPURLResponse, !(200..<300).contains(response.statusCode) {
+            return nil
         }
+        return data.count <= 8 * 1024 * 1024 ? data : nil
     }
 
     @MainActor
@@ -310,7 +320,7 @@ struct ProjectShareCardStudio: View {
         }
         guard !Task.isCancelled else { return }
 
-        let width: CGFloat = 600
+        let width = format.exportWidth
         let height = width / format.aspectRatio
         let exportScale: CGFloat = 2
         let canvas = ProjectShareCardCanvas(
@@ -321,7 +331,8 @@ struct ProjectShareCardStudio: View {
             palette: palette,
             headline: headline,
             description: description,
-            iconData: iconData
+            iconData: iconData,
+            bannerData: bannerData
         )
         .frame(width: width, height: height)
 

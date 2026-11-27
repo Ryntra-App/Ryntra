@@ -23,6 +23,15 @@ enum ProjectShareCardFormat: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Point size rendered at 2x: 1080×1080, 1200×628 and 1080×1920, the sizes the
+    /// feeds and stories these cards are posted to expect
+    var exportWidth: CGFloat {
+        switch self {
+        case .square, .story: return 540
+        case .post: return 600
+        }
+    }
+
     var localizedName: String {
         switch self {
         case .square: return String(localized: "Square")
@@ -57,6 +66,8 @@ enum ProjectShareCardMessage: String, CaseIterable, Identifiable {
 }
 
 struct ProjectShareCardPalette: Identifiable {
+    static let projectID = "project"
+
     let id: String
     let name: String
     let backgroundStart: Color
@@ -65,8 +76,29 @@ struct ProjectShareCardPalette: Identifiable {
     let secondary: Color
     let accent: Color
     let chip: Color
+    /// The project palette lays the project's featured image under its colours
+    var showsBanner = false
 
-    static let all: [Self] = [
+    /// The project's own look first, from the colour Modrinth derives from its icon with
+    /// the gradient its banners use, then the fixed styles
+    static func all(for project: Project) -> [Self] {
+        let style = ProjectBannerStyle.shared
+        let gradient = style.gradient(color: project.color)
+        let projectPalette = Self(
+            id: projectID,
+            name: String(localized: "Project"),
+            backgroundStart: Color(shareCardRGB: gradient.start),
+            backgroundEnd: Color(shareCardRGB: gradient.end),
+            foreground: .white,
+            secondary: .white.opacity(0.76),
+            accent: Color(shareCardRGB: style.accent(color: project.color)),
+            chip: .white.opacity(0.16),
+            showsBanner: true
+        )
+        return [projectPalette] + fixed
+    }
+
+    private static let fixed: [Self] = [
         .init(
             id: "midnight",
             name: String(localized: "Midnight"),
@@ -100,6 +132,8 @@ struct ProjectShareCardPalette: Identifiable {
     ]
 }
 
+/// The card itself. Every size is a fraction of the card's shorter side, so the preview and
+/// the rendered image lay out the same at any size, as on Android.
 struct ProjectShareCardCanvas: View {
     let project: Project
     let version: ProjectVersion?
@@ -109,14 +143,13 @@ struct ProjectShareCardCanvas: View {
     let headline: String
     let description: String
     let iconData: Data?
+    var bannerData: Data?
 
     var body: some View {
         GeometryReader { geometry in
-            let size = geometry.size
+            let unit = min(geometry.size.width, geometry.size.height) / 100
             let isWide = format == .post
             let isStory = format == .story
-            let padding = isStory ? size.width * 0.075 : (isWide ? size.height * 0.075 : size.width * 0.065)
-            let iconSize = isStory ? size.width * 0.20 : (isWide ? size.height * 0.26 : size.width * 0.14)
 
             ZStack {
                 LinearGradient(
@@ -124,78 +157,18 @@ struct ProjectShareCardCanvas: View {
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
-
-                Circle()
-                    .fill(palette.accent.opacity(0.12))
-                    .frame(width: min(size.width, size.height) * 0.84)
-                    .position(x: size.width * 0.92, y: size.height * 0.08)
-                Circle()
-                    .fill(palette.foreground.opacity(0.045))
-                    .frame(width: min(size.width, size.height) * 0.52)
-                    .position(x: size.width * 0.06, y: size.height * 0.96)
+                backdrop(size: geometry.size)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: max(8, padding * 0.45)) {
-                        projectMark(size: iconSize)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(message.eyebrow)
-                                .font(.system(size: max(9, iconSize * 0.20), weight: .bold))
-                                .tracking(0.6)
-                                .foregroundStyle(palette.accent)
-                            Text(project.title)
-                                .font(.system(size: max(13, iconSize * 0.31), weight: .bold))
-                                .foregroundStyle(palette.foreground)
-                                .lineLimit(isStory ? 2 : 1)
-                        }
-                    }
-
-                    Spacer(minLength: 8)
-
-                    VStack(alignment: .leading, spacing: isWide ? 5 : 12) {
-                        Text(headline)
-                            .font(.system(size: headlineSize(in: size), weight: .black, design: .rounded))
-                            .foregroundStyle(palette.foreground)
-                            .lineLimit(isWide ? 2 : 3)
-                            .minimumScaleFactor(0.72)
-                        if !description.isEmpty {
-                            Text(description)
-                                .font(.system(size: descriptionSize(in: size), weight: .regular))
-                                .foregroundStyle(palette.secondary)
-                                .lineLimit(isStory ? 7 : (isWide ? 2 : 4))
-                                .minimumScaleFactor(0.78)
-                        }
-                    }
-
-                    Spacer(minLength: 8)
-
-                    VStack(alignment: .leading, spacing: 9) {
-                        let tags = cardTags(isWide: isWide)
-                        if !tags.isEmpty {
-                            HStack(spacing: 6) {
-                                ForEach(tags, id: \.self) { tag in
-                                    Text(tag)
-                                        .font(.system(size: max(8, min(size.width, size.height) * 0.026), weight: .medium))
-                                        .foregroundStyle(palette.foreground)
-                                        .lineLimit(1)
-                                        .padding(.horizontal, 9)
-                                        .padding(.vertical, 5)
-                                        .background(palette.chip, in: Capsule())
-                                }
-                            }
-                        }
-                        HStack(alignment: .lastTextBaseline, spacing: 8) {
-                            Text("modrinth.com\(project.modrinthDisplayPath)")
-                                .lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text(verbatim: "RYNTRA").fontWeight(.bold)
-                        }
-                        .font(.system(size: max(8, min(size.width, size.height) * 0.024)))
-                        .foregroundStyle(palette.secondary)
-                    }
+                    header(unit: unit, iconSize: unit * (isStory ? 18 : 15))
+                    Spacer(minLength: unit * 3)
+                    messageBlock(unit: unit, isWide: isWide, isStory: isStory)
+                    Spacer(minLength: unit * 3)
+                    footer(unit: unit, isWide: isWide)
                 }
-                .padding(padding)
+                .padding(unit * (isStory ? 8 : 7))
             }
-            .clipShape(RoundedRectangle(cornerRadius: max(14, min(size.width, size.height) * 0.05), style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: unit * 6, style: .continuous))
         }
         .aspectRatio(format.aspectRatio, contentMode: .fit)
         .dynamicTypeSize(.medium)
@@ -207,6 +180,128 @@ struct ProjectShareCardCanvas: View {
                 headline
             )
         )
+    }
+
+    @ViewBuilder
+    private func backdrop(size: CGSize) -> some View {
+        if palette.showsBanner, let bannerData, let banner = ryntraImage(data: bannerData) {
+            banner
+                .resizable()
+                .scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .clipped()
+            // Darken towards the text so any artwork stays readable, keeping the art visible up top
+            LinearGradient(
+                stops: [
+                    .init(color: palette.backgroundEnd.opacity(0.45), location: 0),
+                    .init(color: palette.backgroundEnd.opacity(0.72), location: 0.45),
+                    .init(color: palette.backgroundEnd.opacity(0.96), location: 1),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        } else {
+            Circle()
+                .fill(palette.accent.opacity(0.14))
+                .frame(width: min(size.width, size.height) * 0.84)
+                .position(x: size.width * 0.92, y: size.height * 0.08)
+            Circle()
+                .fill(palette.foreground.opacity(0.05))
+                .frame(width: min(size.width, size.height) * 0.52)
+                .position(x: size.width * 0.06, y: size.height * 0.96)
+        }
+    }
+
+    private func header(unit: CGFloat, iconSize: CGFloat) -> some View {
+        HStack(spacing: unit * 3.5) {
+            projectMark(size: iconSize)
+            VStack(alignment: .leading, spacing: unit * 0.6) {
+                Text(message.eyebrow)
+                    .font(.system(size: unit * 3.2, weight: .bold))
+                    .tracking(unit * 3.2 * 0.08)
+                    .foregroundStyle(palette.accent)
+                Text(project.title)
+                    .font(.system(size: unit * 5.4, weight: .bold))
+                    .foregroundStyle(palette.foreground)
+                    .lineLimit(2)
+            }
+        }
+    }
+
+    private func messageBlock(unit: CGFloat, isWide: Bool, isStory: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if message == .milestone {
+                // A milestone leads with the number itself, the way a celebration post would
+                Text(project.downloads.formatted(.number))
+                    .font(.system(size: unit * (isStory ? 19 : 17), weight: .black, design: .rounded))
+                    .foregroundStyle(palette.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(NSLocalizedString("downloads", comment: "Share card milestone unit"))
+                    .font(.system(size: unit * 4.2, weight: .semibold))
+                    .foregroundStyle(palette.secondary)
+                    .padding(.bottom, unit * 3)
+            }
+            Text(headline)
+                .font(.system(size: unit * headlinePercent(isStory: isStory), weight: .black, design: .rounded))
+                .foregroundStyle(palette.foreground)
+                .lineLimit(isWide ? 2 : 3)
+                .minimumScaleFactor(0.72)
+            if !description.isEmpty {
+                Text(description)
+                    .font(.system(size: unit * (isStory ? 4.0 : 3.6)))
+                    .foregroundStyle(palette.secondary)
+                    .lineSpacing(unit * 0.8)
+                    .lineLimit(isStory ? 8 : (isWide ? 2 : 4))
+                    .minimumScaleFactor(0.78)
+                    .padding(.top, unit * 3)
+            }
+        }
+    }
+
+    private func headlinePercent(isStory: Bool) -> CGFloat {
+        if message == .milestone { return 6.4 }
+        return isStory ? 9.6 : 8.4
+    }
+
+    private func footer(unit: CGFloat, isWide: Bool) -> some View {
+        VStack(alignment: .leading, spacing: unit * 3) {
+            let tags = cardTags(isWide: isWide)
+            if !tags.isEmpty {
+                HStack(spacing: unit * 1.6) {
+                    ForEach(tags, id: \.self) { tag in
+                        Text(tag)
+                            .font(.system(size: unit * 3.1, weight: .semibold))
+                            .foregroundStyle(palette.foreground)
+                            .lineLimit(1)
+                            .padding(.horizontal, unit * 2.6)
+                            .padding(.vertical, unit * 1.3)
+                            .background(palette.chip, in: Capsule())
+                    }
+                }
+            }
+            HStack(alignment: .lastTextBaseline, spacing: unit * 2.5) {
+                if message != .milestone {
+                    Text(String.localizedStringWithFormat(
+                        NSLocalizedString("%@ downloads · %@ followers", comment: "Share card stats"),
+                        project.downloads.formatted(.number.notation(.compactName)),
+                        project.followers.formatted(.number.notation(.compactName))
+                    ))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(palette.foreground)
+                    .lineLimit(1)
+                }
+                Text("modrinth.com\(project.modrinthDisplayPath)")
+                    .foregroundStyle(palette.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: unit)
+                Text(verbatim: "RYNTRA")
+                    .fontWeight(.bold)
+                    .tracking(unit * 3.1 * 0.12)
+                    .foregroundStyle(palette.secondary)
+            }
+            .font(.system(size: unit * 3.1))
+        }
     }
 
     @ViewBuilder
@@ -227,23 +322,34 @@ struct ProjectShareCardCanvas: View {
         .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
     }
 
-    private func headlineSize(in size: CGSize) -> CGFloat {
-        if format == .story { return size.width * 0.092 }
-        if format == .post { return size.height * 0.115 }
-        return size.width * 0.072
-    }
-
-    private func descriptionSize(in size: CGSize) -> CGFloat {
-        format == .post ? size.height * 0.052 : size.width * 0.032
-    }
-
     private func cardTags(isWide: Bool) -> [String] {
+        let facts = ShareCardFacts.shared
         var tags: [String] = []
-        if let number = version?.versionNumber, !number.isEmpty { tags.append(number) }
-        if let loader = version?.loaders.first { tags.append(loader.capitalized) }
-        if let gameVersion = version?.gameVersions.first { tags.append(gameVersion) }
-        if message == .milestone { tags.append(project.downloads.formatted()) }
-        return Array(tags.prefix(isWide ? 2 : 3))
+        if message != .milestone {
+            if let number = version?.versionNumber, !number.isEmpty { tags.append(number) }
+            switch version?.versionType {
+            case "beta": tags.append(String(localized: "Beta"))
+            case "alpha": tags.append(String(localized: "Alpha"))
+            default: break
+            }
+        }
+        if let version {
+            tags.append(contentsOf: facts.loaderLabels(loaders: version.loaders, limit: 2))
+            if let span = facts.gameVersionSpan(gameVersions: version.gameVersions) { tags.append(span) }
+        }
+        return Array(tags.prefix(isWide ? 3 : 5))
+    }
+}
+
+private extension Color {
+    /// A packed `0xRRGGBB` from the shared colour maths
+    init(shareCardRGB value: Int32) {
+        let rgb = Int(value)
+        self.init(
+            red: Double((rgb >> 16) & 0xFF) / 255,
+            green: Double((rgb >> 8) & 0xFF) / 255,
+            blue: Double(rgb & 0xFF) / 255
+        )
     }
 }
 

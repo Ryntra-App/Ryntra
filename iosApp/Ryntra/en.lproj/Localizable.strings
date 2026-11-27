@@ -890,3 +890,6 @@
 "Close live counter" = "Close live counter";
 "Modrinth recounts downloads in batches; in between, the count ticks on from your recent download rate and corrects itself on each recount." = "Modrinth recounts downloads in batches; in between, the count ticks on from your recent download rate and corrects itself on each recount.";
 "Live downloads" = "Live downloads";
+
+/* Share cards */
+"%@ downloads · %@ followers" = "%@ downloads · %@ followers";

@@ -95,7 +95,8 @@ internal fun ShareCardStudio(
     val scope = rememberCoroutineScope()
     var format by rememberSaveable(project.id) { mutableStateOf(ShareCardFormat.Square) }
     var template by rememberSaveable(project.id) { mutableStateOf(ShareCardTemplate.Release) }
-    var paletteId by rememberSaveable(project.id) { mutableStateOf(shareCardPalettes.first().id) }
+    val palettes = remember(project.id, project.color) { shareCardPalettes(project) }
+    var paletteId by rememberSaveable(project.id) { mutableStateOf(PROJECT_PALETTE_ID) }
     var selectedVersionId by rememberSaveable(project.id) { mutableStateOf(versions.firstOrNull()?.id) }
     var headline by rememberSaveable(project.id) {
         mutableStateOf(defaultShareCardHeadline(context, ShareCardTemplate.Release, versions.firstOrNull()))
@@ -108,7 +109,7 @@ internal fun ShareCardStudio(
     var isExporting by remember { mutableStateOf(false) }
     var exportError by remember { mutableStateOf<String?>(null) }
     val selectedVersion = versions.firstOrNull { it.id == selectedVersionId } ?: versions.firstOrNull()
-    val palette = shareCardPalettes.first { it.id == paletteId }
+    val palette = palettes.firstOrNull { it.id == paletteId } ?: palettes.first()
 
     Dialog(
         onDismissRequest = { if (!isExporting) onDismiss() },
@@ -321,8 +322,8 @@ internal fun ShareCardStudio(
                     }
                     item(key = "style") {
                         StudioChoiceSection(stringResource(R.string.share_card_style)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                shareCardPalettes.forEach { option ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                palettes.forEach { option ->
                                     PaletteChoice(
                                         palette = option,
                                         selected = option.id == paletteId,
