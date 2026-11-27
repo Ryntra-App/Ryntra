@@ -23,12 +23,20 @@ enum ProjectShareCardFormat: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Point size rendered at 2x: 1080×1080, 1200×628 and 1080×1920, the sizes the
-    /// feeds and stories these cards are posted to expect
+    /// Point width the card is laid out at for export
     var exportWidth: CGFloat {
         switch self {
         case .square, .story: return 540
         case .post: return 600
+        }
+    }
+
+    /// Twice the sizes feeds and stories display (2160×2160, 2400×1257, 1440×2560), so the
+    /// image stays sharp after the platforms recompress it
+    var exportScale: CGFloat {
+        switch self {
+        case .square, .post: return 4
+        case .story: return 8.0 / 3.0
         }
     }
 

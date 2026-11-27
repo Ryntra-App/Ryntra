@@ -51,13 +51,19 @@ import com.ryntra.shared.model.modrinthPath
 import java.text.NumberFormat
 import java.util.Locale
 
+/**
+ * [exportWidthPx] is the width of the image that is shared, whatever the screen: twice the
+ * sizes feeds and stories display (1080, 1200x628, 1080x1920), so they stay sharp after the
+ * platforms recompress them.
+ */
 internal enum class ShareCardFormat(
     val ratio: Float,
     @StringRes val labelRes: Int,
+    val exportWidthPx: Int,
 ) {
-    Square(1f, R.string.share_card_format_square),
-    Post(1.91f, R.string.share_card_format_post),
-    Story(9f / 16f, R.string.share_card_format_story),
+    Square(1f, R.string.share_card_format_square, 2160),
+    Post(1.91f, R.string.share_card_format_post, 2400),
+    Story(9f / 16f, R.string.share_card_format_story, 1440),
 }
 
 internal enum class ShareCardTemplate(@StringRes val labelRes: Int) {

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -66,6 +67,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -221,13 +223,16 @@ internal fun ShareCardStudio(
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                 // LazyColumn disposes off-screen items, so export from a persistent sibling renderer.
+                // It is laid out at the export size, wider than the screen if need be, so the
+                // image is not the phone's width: a post exported at ~1000px looked mushy.
+                val exportWidth = with(LocalDensity.current) { format.exportWidthPx.toDp() }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .clearAndSetSemantics { }
                         .verticalScroll(rememberScrollState()),
                 ) {
-                    Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         ShareCardPreview(
                             project = project,
                             version = selectedVersion,
@@ -237,8 +242,7 @@ internal fun ShareCardStudio(
                             headline = headline,
                             description = description,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(format.ratio)
+                                .requiredSize(exportWidth, exportWidth / format.ratio)
                                 .onSizeChanged {
                                     isPreviewReady = it.width > 1 && it.height > 1
                                 }

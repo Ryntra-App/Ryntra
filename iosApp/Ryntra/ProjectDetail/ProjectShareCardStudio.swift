@@ -322,7 +322,7 @@ struct ProjectShareCardStudio: View {
 
         let width = format.exportWidth
         let height = width / format.aspectRatio
-        let exportScale: CGFloat = 2
+        let exportScale = format.exportScale
         let canvas = ProjectShareCardCanvas(
             project: project,
             version: selectedVersion,
