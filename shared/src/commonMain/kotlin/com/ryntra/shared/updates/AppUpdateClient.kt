@@ -54,7 +54,7 @@ class AppUpdateClient internal constructor(
     }
 
     companion object {
-        const val CURRENT_VERSION = "3.3.0"
+        const val CURRENT_VERSION = "3.4.0"
         const val RELEASES_URL = "https://github.com/Ryntra-App/Ryntra/releases"
         private const val LATEST_RELEASE_URL = "https://api.github.com/repos/Ryntra-App/Ryntra/releases/latest"
 
@@ -75,10 +75,11 @@ class AppUpdateClient internal constructor(
 
         private fun isSupportedAsset(name: String, assetExtension: String?): Boolean {
             val lower = name.lowercase()
-            return when (assetExtension?.lowercase()) {
-                "apk" -> lower.endsWith(".apk")
-                "ipa" -> lower.endsWith(".ipa")
-                else -> lower.endsWith(".apk") || lower.endsWith(".ipa")
+            val extension = assetExtension?.lowercase()?.removePrefix(".")
+            return if (extension == null) {
+                lower.endsWith(".apk") || lower.endsWith(".ipa")
+            } else {
+                lower.endsWith(".$extension")
             }
         }
     }
