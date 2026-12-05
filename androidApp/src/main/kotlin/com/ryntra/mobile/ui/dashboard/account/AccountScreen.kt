@@ -70,6 +70,7 @@ fun AccountScreen(
     onAppLanguageChange: (AppLanguage) -> Unit,
     onShowFavoriteProjectsChange: (Boolean) -> Unit,
     onShowProjectBannersChange: (Boolean) -> Unit,
+    onShowLiveDownloadsButtonChange: (Boolean) -> Unit,
     onReduceMotionChange: (Boolean) -> Unit,
     onGlassQualityChange: (GlassQuality) -> Unit,
     onLocalNotificationsChange: (Boolean) -> Unit,
@@ -215,6 +216,7 @@ fun AccountScreen(
                 onAppLanguageChange = onAppLanguageChange,
                 onShowFavoriteProjectsChange = onShowFavoriteProjectsChange,
                 onShowProjectBannersChange = onShowProjectBannersChange,
+                onShowLiveDownloadsButtonChange = onShowLiveDownloadsButtonChange,
                 onReduceMotionChange = onReduceMotionChange,
                 onGlassQualityChange = onGlassQualityChange,
                 onResetAppearance = {

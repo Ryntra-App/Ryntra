@@ -6,6 +6,7 @@ struct AccountView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("showFavoriteProjects") private var showFavoriteProjects = true
     @AppStorage("showProjectBanners") private var showProjectBanners = true
+    @AppStorage("showLiveDownloadsButton") private var showLiveDownloadsButton = false
     @AppStorage("reduceMotion") private var reduceMotion = false
     @AppStorage("themeStyle") private var storedThemeStyle = RyntraThemeStyle.platform.rawValue
     @AppStorage("appearanceMode") private var storedAppearanceMode = RyntraAppearanceMode.system.rawValue
@@ -154,6 +155,10 @@ struct AccountView: View {
                     Label(NSLocalizedString("Show project banners", comment: "Settings"), systemImage: "photo")
                 }
                 .tint(Color.ryntraGreen)
+                Toggle(isOn: $showLiveDownloadsButton) {
+                    Label(NSLocalizedString("Live downloads button", comment: "Settings"), systemImage: "waveform.path.ecg")
+                }
+                .tint(Color.ryntraGreen)
                 Toggle(isOn: $reduceMotion) {
                     Label(
                         NSLocalizedString("Reduce motion", comment: "Settings"),
@@ -166,6 +171,7 @@ struct AccountView: View {
                     storedAppearanceMode = RyntraAppearanceMode.system.rawValue
                     showFavoriteProjects = true
                     showProjectBanners = true
+                    showLiveDownloadsButton = false
                     reduceMotion = false
                     UserDefaults.standard.removeObject(forKey: "projectSortMode")
                 } label: {
@@ -382,7 +388,7 @@ struct AccountView: View {
     }
 
     private var appVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.3.0"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "3.4.0"
     }
 
     private func resetDraft() {

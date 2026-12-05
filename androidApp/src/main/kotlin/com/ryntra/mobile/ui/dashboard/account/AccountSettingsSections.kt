@@ -14,6 +14,7 @@ import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.LogOut
+import com.composables.icons.lucide.Activity
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Monitor
 import com.composables.icons.lucide.MessageSquareText
@@ -81,6 +82,7 @@ internal fun AppearanceSettingsSection(
     onAppLanguageChange: (AppLanguage) -> Unit,
     onShowFavoriteProjectsChange: (Boolean) -> Unit,
     onShowProjectBannersChange: (Boolean) -> Unit,
+    onShowLiveDownloadsButtonChange: (Boolean) -> Unit,
     onReduceMotionChange: (Boolean) -> Unit,
     onGlassQualityChange: (GlassQuality) -> Unit,
     onResetAppearance: () -> Unit,
@@ -134,6 +136,19 @@ internal fun AppearanceSettingsSection(
                     checked = preferences.showFavoriteProjects,
                     onCheckedChange = onShowFavoriteProjectsChange,
                     contentDescription = stringResource(R.string.settings_favorites),
+                )
+            },
+        )
+        SettingsDivider()
+        SettingsRow(
+            icon = Lucide.Activity,
+            title = stringResource(R.string.settings_live_downloads),
+            subtitle = stringResource(R.string.settings_live_downloads_hint),
+            trailing = {
+                RyntraSwitch(
+                    checked = preferences.showLiveDownloadsButton,
+                    onCheckedChange = onShowLiveDownloadsButtonChange,
+                    contentDescription = stringResource(R.string.settings_live_downloads),
                 )
             },
         )

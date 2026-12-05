@@ -807,6 +807,7 @@
 "Dark" = "Тёмная";
 "OK" = "ОК";
 "Show project banners" = "Показывать баннеры проектов";
+"Live downloads button" = "Кнопка живых скачиваний";
 "No members yet. Invite collaborators to this organization." = "Участников пока нет. Пригласите соавторов в эту организацию.";
 
 /* Analytics ranges */

@@ -16,6 +16,7 @@ data class RyntraPreferences(
     val appLanguage: AppLanguage = AppLanguage.System,
     val showFavoriteProjects: Boolean = true,
     val showProjectBanners: Boolean = true,
+    val showLiveDownloadsButton: Boolean = false,
     val reduceMotion: Boolean = false,
     val glassQuality: GlassQuality = GlassQuality.Balanced,
     val projectSortMode: ProjectSortMode = ProjectSortMode.Popularity,
@@ -63,6 +64,7 @@ class RyntraPreferencesStore(context: Context) {
     fun setShowFavoriteProjects(isEnabled: Boolean) = update { copy(showFavoriteProjects = isEnabled) }
 
     fun setShowProjectBanners(isEnabled: Boolean) = update { copy(showProjectBanners = isEnabled) }
+    fun setShowLiveDownloadsButton(isEnabled: Boolean) = update { copy(showLiveDownloadsButton = isEnabled) }
 
     fun setReduceMotion(isEnabled: Boolean) = update { copy(reduceMotion = isEnabled) }
 
@@ -92,6 +94,7 @@ class RyntraPreferencesStore(context: Context) {
             appearanceMode = AppearanceMode.System,
             showFavoriteProjects = true,
             showProjectBanners = true,
+            showLiveDownloadsButton = false,
             reduceMotion = false,
             glassQuality = GlassQuality.Balanced,
         )
@@ -107,6 +110,7 @@ class RyntraPreferencesStore(context: Context) {
             .put("accentColor", "#30D158")
             .put(KEY_SHOW_FAVORITES, current.showFavoriteProjects)
             .put(KEY_SHOW_PROJECT_BANNERS, current.showProjectBanners)
+            .put(KEY_SHOW_LIVE_DOWNLOADS, current.showLiveDownloadsButton)
             .put(KEY_REDUCE_MOTION, current.reduceMotion)
             .put(KEY_GLASS_QUALITY, current.glassQuality.name.lowercase())
             .put("projectSortMode", current.projectSortMode.name.lowercase())
@@ -137,6 +141,7 @@ class RyntraPreferencesStore(context: Context) {
             appLanguage = imported.optionalEnum<AppLanguage>(KEY_APP_LANGUAGE) ?: current.appLanguage,
             showFavoriteProjects = imported.optionalBoolean(KEY_SHOW_FAVORITES) ?: current.showFavoriteProjects,
             showProjectBanners = imported.optionalBoolean(KEY_SHOW_PROJECT_BANNERS) ?: current.showProjectBanners,
+            showLiveDownloadsButton = imported.optionalBoolean(KEY_SHOW_LIVE_DOWNLOADS) ?: current.showLiveDownloadsButton,
             reduceMotion = imported.optionalBoolean(KEY_REDUCE_MOTION) ?: current.reduceMotion,
             glassQuality = imported.optionalEnum<GlassQuality>(KEY_GLASS_QUALITY) ?: current.glassQuality,
             projectSortMode = imported.optionalEnum<ProjectSortMode>("projectSortMode") ?: current.projectSortMode,
@@ -160,6 +165,7 @@ class RyntraPreferencesStore(context: Context) {
             .putString(KEY_APP_LANGUAGE, value.appLanguage.name)
             .putBoolean(KEY_SHOW_FAVORITES, value.showFavoriteProjects)
             .putBoolean(KEY_SHOW_PROJECT_BANNERS, value.showProjectBanners)
+            .putBoolean(KEY_SHOW_LIVE_DOWNLOADS, value.showLiveDownloadsButton)
             .putBoolean(KEY_REDUCE_MOTION, value.reduceMotion)
             .putString(KEY_GLASS_QUALITY, value.glassQuality.name)
             .putString(KEY_PROJECT_SORT_MODE, value.projectSortMode.name)
@@ -176,6 +182,7 @@ class RyntraPreferencesStore(context: Context) {
         appLanguage = storage.enumValue(KEY_APP_LANGUAGE, AppLanguage.System),
         showFavoriteProjects = storage.getBoolean(KEY_SHOW_FAVORITES, true),
         showProjectBanners = storage.getBoolean(KEY_SHOW_PROJECT_BANNERS, true),
+        showLiveDownloadsButton = storage.getBoolean(KEY_SHOW_LIVE_DOWNLOADS, false),
         reduceMotion = storage.getBoolean(KEY_REDUCE_MOTION, false),
         glassQuality = storage.enumValue(KEY_GLASS_QUALITY, GlassQuality.Balanced),
         projectSortMode = storage.enumValue(KEY_PROJECT_SORT_MODE, ProjectSortMode.Popularity),
@@ -221,6 +228,7 @@ class RyntraPreferencesStore(context: Context) {
         const val KEY_APP_LANGUAGE = "appLanguage"
         const val KEY_SHOW_FAVORITES = "showFavoriteProjects"
         const val KEY_SHOW_PROJECT_BANNERS = "showProjectBanners"
+        const val KEY_SHOW_LIVE_DOWNLOADS = "showLiveDownloadsButton"
         const val KEY_REDUCE_MOTION = "reduceMotion"
         const val KEY_GLASS_QUALITY = "glassQuality"
         const val KEY_PROJECT_SORT_MODE = "projectSortMode"

@@ -71,7 +71,12 @@ class AppController internal constructor(
         DashboardRepository(ModrinthApi(createPlatformHttpClient())),
     )
 
-    fun signIn(token: String) {
+    /**
+     * [cachedDashboard] is what this account looked like at the end of the last session.
+     * It is shown at once, marked as refreshing, while the fresh copy loads, so a restart
+     * opens on real content instead of a spinner.
+     */
+    fun signIn(token: String, cachedDashboard: Dashboard? = null) {
         val normalizedToken = token.trim()
         if (normalizedToken.isEmpty()) {
             mutableState.value = AppState.Failed("Enter a Modrinth access token.")
@@ -79,7 +84,7 @@ class AppController internal constructor(
         }
         accessToken = normalizedToken
         discardCachedAnalytics()
-        load(previousDashboard = null)
+        load(previousDashboard = cachedDashboard)
     }
 
     fun refresh() {

@@ -201,6 +201,7 @@ fun DashboardScreen(
     onAppLanguageChange: (AppLanguage) -> Unit = {},
     onShowFavoriteProjectsChange: (Boolean) -> Unit = {},
     onShowProjectBannersChange: (Boolean) -> Unit = {},
+    onShowLiveDownloadsButtonChange: (Boolean) -> Unit = {},
     onReduceMotionChange: (Boolean) -> Unit = {},
     onGlassQualityChange: (GlassQuality) -> Unit = {},
     onSortModeChange: (ProjectSortMode) -> Unit = {},
@@ -584,6 +585,7 @@ fun DashboardScreen(
                         onAppLanguageChange = onAppLanguageChange,
                         onShowFavoriteProjectsChange = onShowFavoriteProjectsChange,
                         onShowProjectBannersChange = onShowProjectBannersChange,
+                        onShowLiveDownloadsButtonChange = onShowLiveDownloadsButtonChange,
                         onReduceMotionChange = onReduceMotionChange,
                         onGlassQualityChange = onGlassQualityChange,
                         onLocalNotificationsChange = onLocalNotificationsChange,
@@ -651,7 +653,7 @@ fun DashboardScreen(
                             DashboardDestination.Overview -> OverviewScreen(
                                 dashboard = dashboard,
                                 onProjectClick = onProjectClick,
-                                onOpenLiveCounter = if (onLoadLiveTotals != null) {
+                                onOpenLiveCounter = if (onLoadLiveTotals != null && preferences.showLiveDownloadsButton) {
                                     { isLiveCounterOpen = true }
                                 } else {
                                     null

@@ -52,6 +52,7 @@ final class AppModel: ObservableObject {
 
     private let controller = AppController()
     private let keychain = KeychainTokenStore()
+    private let dashboardCache = DashboardCacheStore()
     private let oauthCoordinator = OAuthCoordinator()
     private let instantNotificationCoordinator = InstantNotificationCoordinator()
     private let updateClient = AppUpdateClient()
@@ -90,14 +91,15 @@ final class AppModel: ObservableObject {
         }
         if let token = keychain.read() {
             pendingToken = token
-            controller.signIn(token: token)
+            controller.signIn(token: token, cachedDashboard: dashboardCache.read())
         }
     }
 
     func signIn(token: String) {
         oauthError = nil
         pendingToken = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        controller.signIn(token: token)
+        dashboardCache.clear()
+        controller.signIn(token: token, cachedDashboard: nil)
     }
 
     func startOAuth() -> URL? {
@@ -740,6 +742,7 @@ final class AppModel: ObservableObject {
         notificationAccountID = nil
         pendingNotificationProjectReference = nil
         keychain.clear()
+        dashboardCache.clear()
         controller.signOut()
     }
 
@@ -755,7 +758,7 @@ final class AppModel: ObservableObject {
             guard !parts.isEmpty, parts.count <= 3 else { return nil }
             return parts.map(String.init).compactMap(Int.init)
         }
-        guard let candidate = components(candidate), let current = components("3.3.0") else { return false }
+        guard let candidate = components(candidate), let current = components("3.4.0") else { return false }
         let left = candidate + Array(repeating: 0, count: max(0, 3 - candidate.count))
         let right = current + Array(repeating: 0, count: max(0, 3 - current.count))
         return zip(left, right).first { $0 != $1 }.map { $0.0 > $0.1 } ?? false
@@ -790,6 +793,7 @@ final class AppModel: ObservableObject {
                 pendingToken = nil
             }
             state = .ready(ready.dashboard)
+            dashboardCache.write(ready.dashboard)
             if notificationAccountID != ready.dashboard.account.id {
                 notificationAccountID = ready.dashboard.account.id
                 Task { await refreshNotifications() }
@@ -803,6 +807,7 @@ final class AppModel: ObservableObject {
         case let failed as AppStateFailed:
             if failed.isAuthenticationFailure {
                 keychain.clear()
+                dashboardCache.clear()
                 pendingToken = nil
             }
             state = .failed(failed.message, failed.previousDashboard)
@@ -814,5 +819,43 @@ final class AppModel: ObservableObject {
     deinit {
         observation?.cancel()
         controller.close()
+    }
+}
+
+/// The last dashboard this account saw, so a relaunch opens on real content while the
+/// fresh copy loads. It is a head start only: a missing or unreadable file means no cache.
+/// On iOS the file stays encrypted until the first unlock, like the keychain token.
+private final class DashboardCacheStore {
+    private let queue = DispatchQueue(label: "com.ryntra.dashboard-cache", qos: .utility)
+    private let url: URL? = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)
+        .first?
+        .appendingPathComponent("dashboard-cache.json")
+
+    func read() -> Dashboard? {
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+        return DashboardCacheCodec.shared.decode(text: String(decoding: data, as: UTF8.self))
+    }
+
+    func write(_ dashboard: Dashboard) {
+        guard let url else { return }
+        let text = DashboardCacheCodec.shared.encode(dashboard: dashboard)
+        queue.async {
+            try? FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+#if os(iOS)
+            let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+#else
+            let options: Data.WritingOptions = [.atomic]
+#endif
+            try? Data(text.utf8).write(to: url, options: options)
+        }
+    }
+
+    func clear() {
+        guard let url else { return }
+        queue.async { try? FileManager.default.removeItem(at: url) }
     }
 }

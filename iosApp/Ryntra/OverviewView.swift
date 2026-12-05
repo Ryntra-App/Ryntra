@@ -4,6 +4,7 @@ import SwiftUI
 struct OverviewView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("themeStyle") private var storedThemeStyle = RyntraThemeStyle.platform.rawValue
+    @AppStorage("showLiveDownloadsButton") private var showLiveDownloadsButton = false
 
     let dashboard: Dashboard
     var onProjectTap: (Project) -> Void = { _ in }
@@ -80,16 +81,18 @@ struct OverviewView: View {
 
                 portfolioSummary
 
-                Button {
-                    isLiveCounterOpen = true
-                } label: {
-                    Label(NSLocalizedString("Live downloads", comment: "Overview action"), systemImage: "waveform.path.ecg")
-                        .frame(maxWidth: .infinity)
+                if showLiveDownloadsButton {
+                    Button {
+                        isLiveCounterOpen = true
+                    } label: {
+                        Label(NSLocalizedString("Live downloads", comment: "Overview action"), systemImage: "waveform.path.ecg")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(Color.ryntraGreen)
+                    .padding(.top, 12)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .tint(Color.ryntraGreen)
-                .padding(.top, 12)
 
                 sectionHeader(
                     NSLocalizedString("Needs attention", comment: "Overview section"),

@@ -1,5 +1,8 @@
 package com.ryntra.shared.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Dashboard(
     val account: Account,
     val projects: List<Project>,

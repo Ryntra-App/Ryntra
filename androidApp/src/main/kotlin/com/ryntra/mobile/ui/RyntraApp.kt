@@ -170,6 +170,7 @@ fun RyntraApp(viewModel: RyntraViewModel) {
                         onAppLanguageChange = viewModel::setAppLanguage,
                         onShowFavoriteProjectsChange = viewModel::setShowFavoriteProjects,
                         onShowProjectBannersChange = viewModel::setShowProjectBanners,
+                        onShowLiveDownloadsButtonChange = viewModel::setShowLiveDownloadsButton,
                         onReduceMotionChange = viewModel::setReduceMotion,
                         onGlassQualityChange = viewModel::setGlassQuality,
                         onSortModeChange = viewModel::setProjectSortMode,
