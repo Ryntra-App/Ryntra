@@ -133,7 +133,8 @@ struct LiveDownloadsView: View {
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
+                // A capsule on a square frame is a circle; .circle itself needs iOS 17.
+                .buttonBorderShape(.capsule)
                 .keyboardShortcut(.cancelAction)
                 .accessibilityLabel(NSLocalizedString("Close live counter", comment: "Live counter close"))
             }
