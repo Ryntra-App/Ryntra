@@ -152,7 +152,12 @@ final class AppModel: ObservableObject {
 
     func checkForUpdates() {
         Task {
-            guard let update = try? await updateClient.latestRelease(assetExtension: "ipa"),
+#if os(macOS)
+            let assetExtension = "dmg"
+#else
+            let assetExtension = "ipa"
+#endif
+            guard let update = try? await updateClient.latestRelease(assetExtension: assetExtension),
                   isNewerVersion(update.version) else { return }
             appUpdate = update
         }

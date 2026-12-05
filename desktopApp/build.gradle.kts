@@ -52,9 +52,21 @@ nucleus.application {
     // pre-loaded and pre-linked, which removes the stalls the first visit to each
     // screen otherwise has while the JIT warms up. Gradle finds the JDK through its
     // toolchain lookup (IntelliJ's ~/.jdks included), so no path is written here.
-    javaHome = javaToolchains.launcherFor {
-        languageVersion.set(JavaLanguageVersion.of(25))
-    }.get().metadata.installationPath.asFile.absolutePath
+    //
+    // The lookup runs while Gradle configures the build, and every build configures
+    // this project, the Xcode framework build on a Mac included. A machine without
+    // JDK 25 keeps the running JVM instead of failing there; packaging the desktop
+    // app still needs JDK 25 for the AOT cache.
+    val jdk25Home = runCatching {
+        javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(25))
+        }.get().metadata.installationPath.asFile.absolutePath
+    }.getOrNull()
+    if (jdk25Home != null) {
+        javaHome = jdk25Home
+    } else {
+        logger.warn("JDK 25 not found: desktop packaging uses the running JVM and cannot build the AOT cache")
+    }
 
     // Memory: the JVM otherwise sizes the heap from total RAM (an 8 GB ceiling and a
     // 512 MB start here) and hands little back to Windows. The live heap of a
