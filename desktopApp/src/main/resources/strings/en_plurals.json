@@ -1,0 +1,38 @@
+{
+  "overview_in_review_count": {
+    "one": "%1$d project awaiting moderation",
+    "other": "%1$d projects awaiting moderation"
+  },
+  "overview_project_count": {
+    "one": "%1$d project",
+    "other": "%1$d projects"
+  },
+  "overview_team_count": {
+    "one": "%1$d team",
+    "other": "%1$d teams"
+  },
+  "overview_approved_count": {
+    "one": "%1$d approved",
+    "other": "%1$d approved"
+  },
+  "overview_action_count": {
+    "one": "%1$d open action",
+    "other": "%1$d open actions"
+  },
+  "organizations_member_count": {
+    "one": "%1$d member",
+    "other": "%1$d members"
+  },
+  "version_filter_matches": {
+    "one": "%1$d of %2$d version",
+    "other": "%1$d of %2$d versions"
+  },
+  "wallet_transaction_count": {
+    "one": "%1$d",
+    "other": "%1$d"
+  },
+  "organizations_add_projects_action": {
+    "one": "Add %d project",
+    "other": "Add %d projects"
+  }
+}

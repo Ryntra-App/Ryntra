@@ -1,0 +1,1239 @@
+{
+  "reflection": [
+    {
+      "type": "com.ryntra.shared.model.Account",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Account$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Account$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.AccountProfileUpdate",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.AccountProfileUpdate$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.AccountProfileUpdate$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.CreatorActivitySnapshot",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.CreatorActivitySnapshot$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.CreatorActivitySnapshot$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Dashboard",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Dashboard$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Dashboard$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.GalleryImage",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.GalleryImage$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.GalleryImage$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownBlock",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownBlock$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownBlock$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownEmbed",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownEmbed$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownEmbed$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownImage",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownImage$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownImage$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownSpan",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownSpan$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownSpan$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownTable",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownTable$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownTable$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownTableRow",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownTableRow$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.MarkdownTableRow$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationMessage",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationMessage$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationMessage$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationMessageBody",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationMessageBody$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationMessageBody$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationThread",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationThread$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModerationThread$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModeratorMessage",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModeratorMessage$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModeratorMessage$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModrinthNotification",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModrinthNotification$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModrinthNotification$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModrinthNotificationAction",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModrinthNotificationAction$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ModrinthNotificationAction$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.NewOrganization",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.NewOrganization$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.NewOrganization$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Organization",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Organization$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Organization$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationEdit",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationEdit$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationEdit$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationLimits",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationLimits$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationLimits$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationProjectAdd",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationProjectAdd$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationProjectAdd$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationProjectRemoval",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationProjectRemoval$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.OrganizationProjectRemoval$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.PayoutData",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.PayoutData$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.PayoutData$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Project",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Project$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.Project$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectCategory",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectCategory$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectCategory$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectDependency",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectDependency$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectDependency$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectLicense",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectLicense$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectLicense$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectMember",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectMember$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectMember$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectMemberUpdate",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectMemberUpdate$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectMemberUpdate$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectUpdate",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectUpdate$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectUpdate$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectVersion",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectVersion$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectVersion$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectVersionFile",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectVersionFile$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.ProjectVersionFile$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.VersionUpdate",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.VersionUpdate$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.VersionUpdate$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetPayout",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetPayout$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetPayout$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetProject",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetProject$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetProject$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetSnapshot",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetSnapshot$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.model.WidgetSnapshot$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.EnrollmentRequest",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.EnrollmentRequest$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.EnrollmentRequest$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.InstallationRequest",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.InstallationRequest$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.InstallationRequest$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RegisterInstallationRequest",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RegisterInstallationRequest$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RegisterInstallationRequest$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayEnrollment",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayEnrollment$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayEnrollment$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayErrorResponse",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayErrorResponse$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayErrorResponse$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayRegistration",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayRegistration$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayRegistration$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayStatus",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayStatus$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.RelayStatus$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsMetricRequest",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsMetricRequest$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsMetricRequest$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsRequest",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsRequest$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsRequest$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsResolution",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsResolution$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsResolution$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsReturnMetrics",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsReturnMetrics$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsReturnMetrics$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsTimeRange",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsTimeRange$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.AnalyticsTimeRange$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.CreateProjectPayload",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.CreateProjectPayload$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.CreateProjectPayload$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.CreateVersionPayload",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.CreateVersionPayload$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.CreateVersionPayload$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DerivativeSourceDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DerivativeSourceDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DerivativeSourceDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DisclosureDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DisclosureDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DisclosureDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DisclosuresResponse",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DisclosuresResponse$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.DisclosuresResponse$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.ErrorResponse",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.ErrorResponse$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.ErrorResponse$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.GameVersionTagDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.GameVersionTagDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.GameVersionTagDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.LicenseTagDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.LicenseTagDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.LicenseTagDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.LoaderTagDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.LoaderTagDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.LoaderTagDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.OrganizationProjectDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.OrganizationProjectDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.OrganizationProjectDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.SearchHitDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.SearchHitDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.SearchHitDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.SearchResponseDto",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.SearchResponseDto$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.SearchResponseDto$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.TeamUserRequest",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.TeamUserRequest$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.TeamUserRequest$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.ThreadReply",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.ThreadReply$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.network.modrinth.ThreadReply$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.updates.GitHubReleaseAsset",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.updates.GitHubReleaseAsset$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.updates.GitHubReleaseAsset$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.updates.GitHubReleaseResponse",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ],
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.updates.GitHubReleaseResponse$Companion",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.ryntra.shared.updates.GitHubReleaseResponse$$serializer",
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    }
+  ]
+}

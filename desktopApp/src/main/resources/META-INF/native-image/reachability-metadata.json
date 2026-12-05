@@ -1,0 +1,2554 @@
+{
+    "reflection": [
+        {
+            "type": "android.os.Build"
+        },
+        {
+            "type": "android.os.Build$VERSION"
+        },
+        {
+            "type": "androidx.compose.ui.platform.GlobalSnapshotManager$Registration"
+        },
+        {
+            "type": "coil3.RealImageLoader"
+        },
+        {
+            "type": "coil3.compose.internal.DeferredDispatchCoroutineDispatcher"
+        },
+        {
+            "type": "coil3.network.ktor3.internal.KtorNetworkFetcherServiceLoaderTarget"
+        },
+        {
+            "type": "coil3.svg.internal.SvgDecoderServiceLoaderTarget"
+        },
+        {
+            "type": "com.aayushatharva.brotli4j.Brotli4jLoader"
+        },
+        {
+            "type": "com.github.luben.zstd.Zstd"
+        },
+        {
+            "type": "com.ryntra.shared.model.Account",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.Account$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.ModrinthNotification",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.ModrinthNotification$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.Organization",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.Organization$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.Project",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.Project$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.ProjectVersion",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.model.ProjectVersion$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.network.modrinth.AnalyticsRequest",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.network.modrinth.AnalyticsRequest$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.updates.GitHubReleaseResponse",
+            "fields": [
+                {
+                    "name": "Companion"
+                }
+            ]
+        },
+        {
+            "type": "com.ryntra.shared.updates.GitHubReleaseResponse$Companion",
+            "methods": [
+                {
+                    "name": "serializer",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.AESCipher$General",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.ARCFOURCipher",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.ChaCha20Cipher$ChaCha20Poly1305",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.DESCipher",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.DESedeCipher",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.DHParameters",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.GaloisCounterMode$AESGCM",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.HKDFKeyDerivation$HKDFSHA256",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "javax.crypto.KDFParameters"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.HKDFKeyDerivation$HKDFSHA384",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "javax.crypto.KDFParameters"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.HmacCore$HmacSHA256",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.HmacCore$HmacSHA384",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.ML_KEM_Impls$K",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.ML_KEM_Impls$KF3",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.ML_KEM_Impls$KF5",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.ML_KEM_Impls$KPG3",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.crypto.provider.TlsMasterSecretGenerator",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.Callback",
+            "jniAccessible": true
+        },
+        {
+            "type": "com.sun.jna.CallbackProxy"
+        },
+        {
+            "type": "com.sun.jna.CallbackReference",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "getCallback",
+                    "parameterTypes": [
+                        "java.lang.Class",
+                        "com.sun.jna.Pointer",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "getFunctionPointer",
+                    "parameterTypes": [
+                        "com.sun.jna.Callback",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "getNativeString",
+                    "parameterTypes": [
+                        "java.lang.Object",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "initializeThread",
+                    "parameterTypes": [
+                        "com.sun.jna.Callback",
+                        "com.sun.jna.CallbackReference$AttachOptions"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.CallbackReference$AttachOptions",
+            "jniAccessible": true
+        },
+        {
+            "type": "com.sun.jna.FromNativeConverter",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "nativeType",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.IntegerType",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "value"
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.JNIEnv",
+            "jniAccessible": true
+        },
+        {
+            "type": "com.sun.jna.Native",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "dispose",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "fromNative",
+                    "parameterTypes": [
+                        "com.sun.jna.FromNativeConverter",
+                        "java.lang.Object",
+                        "java.lang.reflect.Method"
+                    ]
+                },
+                {
+                    "name": "fromNative",
+                    "parameterTypes": [
+                        "java.lang.Class",
+                        "java.lang.Object"
+                    ]
+                },
+                {
+                    "name": "fromNative",
+                    "parameterTypes": [
+                        "java.lang.reflect.Method",
+                        "java.lang.Object"
+                    ]
+                },
+                {
+                    "name": "nativeType",
+                    "parameterTypes": [
+                        "java.lang.Class"
+                    ]
+                },
+                {
+                    "name": "toNative",
+                    "parameterTypes": [
+                        "com.sun.jna.ToNativeConverter",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.Native$ffi_callback",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "invoke",
+                    "parameterTypes": [
+                        "long",
+                        "long",
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.NativeMapped",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "toNative",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.Pointer",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "peer"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.PointerType",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "pointer"
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.Structure",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "memory"
+                },
+                {
+                    "name": "typeInfo"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "autoRead",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "autoWrite",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "getTypeInfo",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "newInstance",
+                    "parameterTypes": [
+                        "java.lang.Class",
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.Structure$ByValue",
+            "jniAccessible": true
+        },
+        {
+            "type": "com.sun.jna.Structure$FFIType$FFITypes",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "ffi_type_double"
+                },
+                {
+                    "name": "ffi_type_float"
+                },
+                {
+                    "name": "ffi_type_longdouble"
+                },
+                {
+                    "name": "ffi_type_pointer"
+                },
+                {
+                    "name": "ffi_type_sint16"
+                },
+                {
+                    "name": "ffi_type_sint32"
+                },
+                {
+                    "name": "ffi_type_sint64"
+                },
+                {
+                    "name": "ffi_type_sint8"
+                },
+                {
+                    "name": "ffi_type_uint16"
+                },
+                {
+                    "name": "ffi_type_uint32"
+                },
+                {
+                    "name": "ffi_type_uint64"
+                },
+                {
+                    "name": "ffi_type_uint8"
+                },
+                {
+                    "name": "ffi_type_void"
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.WString",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.String"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.platform.win32.WinCrypt$DATA_BLOB",
+            "fields": [
+                {
+                    "name": "cbData"
+                },
+                {
+                    "name": "pbData"
+                }
+            ]
+        },
+        {
+            "type": "com.sun.jna.win32.DLLCallback"
+        },
+        {
+            "type": "dev.nucleusframework.autolaunch.AutoLaunch"
+        },
+        {
+            "type": "dev.nucleusframework.launcher.windows.WindowsJumpListManager"
+        },
+        {
+            "type": "dev.nucleusframework.window.tao.event.TaoSyntheticKeyKt$SyntheticAwtKeyEventSource$1"
+        },
+        {
+            "type": "dev.nucleusframework.window.tao.event.TaoSyntheticMouseWheelEvent$source$1"
+        },
+        {
+            "type": "io.ktor.client.HttpClient"
+        },
+        {
+            "type": "io.ktor.client.call.HttpClientCall"
+        },
+        {
+            "type": "io.ktor.client.engine.HttpClientEngineBase"
+        },
+        {
+            "type": "io.ktor.client.engine.apache5.ApacheRequestEntityProducer"
+        },
+        {
+            "type": "io.ktor.client.engine.apache5.ApacheResponseConsumer"
+        },
+        {
+            "type": "io.ktor.serialization.kotlinx.json.KotlinxSerializationJsonExtensionProvider"
+        },
+        {
+            "type": "io.ktor.util.collections.CopyOnWriteHashMap"
+        },
+        {
+            "type": "io.ktor.utils.io.ByteChannel"
+        },
+        {
+            "type": "java.awt.image.ColorModel",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "colorSpace"
+                },
+                {
+                    "name": "colorSpaceType"
+                },
+                {
+                    "name": "isAlphaPremultiplied"
+                },
+                {
+                    "name": "is_sRGB"
+                },
+                {
+                    "name": "nBits"
+                },
+                {
+                    "name": "numComponents"
+                },
+                {
+                    "name": "supportsAlpha"
+                },
+                {
+                    "name": "transparency"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "getRGBdefault",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.io.OutputStream",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "flush",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "write",
+                    "parameterTypes": [
+                        "byte[]",
+                        "int",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Boolean",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "booleanValue",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Byte",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "byte"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Character",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "char"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Class",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "getComponentType",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.ClassValue"
+        },
+        {
+            "type": "java.lang.Double",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "double"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Float",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Integer",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Long",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Object",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "toString",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.RuntimeException",
+            "jniAccessible": true
+        },
+        {
+            "type": "java.lang.Short",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "short"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.String",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "byte[]"
+                    ]
+                },
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "byte[]",
+                        "java.lang.String"
+                    ]
+                },
+                {
+                    "name": "getBytes",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "getBytes",
+                    "parameterTypes": [
+                        "java.lang.String"
+                    ]
+                },
+                {
+                    "name": "toCharArray",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Throwable",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "printStackTrace",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.UnsatisfiedLinkError",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.String"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.lang.Void",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "TYPE"
+                }
+            ]
+        },
+        {
+            "type": "java.lang.invoke.MethodHandle"
+        },
+        {
+            "type": "java.lang.invoke.MethodHandles"
+        },
+        {
+            "type": "java.lang.invoke.MethodHandles$Lookup"
+        },
+        {
+            "type": "java.lang.invoke.MethodType"
+        },
+        {
+            "type": "java.lang.reflect.Method",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "getParameterTypes",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "getReturnType",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "isDefault",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.Buffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "position",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.ByteBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.CharBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.DoubleBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.FloatBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.IntBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.LongBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.ShortBuffer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "array",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "arrayOffset",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "java.nio.file.Files"
+        },
+        {
+            "type": "java.security.AlgorithmParametersSpi"
+        },
+        {
+            "type": "java.security.KeyStoreSpi"
+        },
+        {
+            "type": "java.security.interfaces.ECPrivateKey"
+        },
+        {
+            "type": "java.security.interfaces.ECPublicKey"
+        },
+        {
+            "type": "java.util.Iterator",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "hasNext",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "next",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "javax.net.ssl.SSLParameters",
+            "methods": [
+                {
+                    "name": "setEnableRetransmissions",
+                    "parameterTypes": [
+                        "boolean"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "kotlin.SafePublicationLazyImpl"
+        },
+        {
+            "type": "kotlin.coroutines.SafeContinuation"
+        },
+        {
+            "type": "kotlin.jvm.functions.Function0",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "invoke",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "kotlin.reflect.jvm.internal.ReflectionFactoryImpl"
+        },
+        {
+            "type": "kotlinx.atomicfu.AtomicInt"
+        },
+        {
+            "type": "kotlinx.coroutines.AwaitAll"
+        },
+        {
+            "type": "kotlinx.coroutines.AwaitAll$AwaitAllNode"
+        },
+        {
+            "type": "kotlinx.coroutines.CancellableContinuationImpl"
+        },
+        {
+            "type": "kotlinx.coroutines.CancelledContinuation"
+        },
+        {
+            "type": "kotlinx.coroutines.CompletedExceptionally"
+        },
+        {
+            "type": "kotlinx.coroutines.DispatchedCoroutine"
+        },
+        {
+            "type": "kotlinx.coroutines.EventLoopImplBase"
+        },
+        {
+            "type": "kotlinx.coroutines.InvokeOnCancelling"
+        },
+        {
+            "type": "kotlinx.coroutines.JobSupport"
+        },
+        {
+            "type": "kotlinx.coroutines.JobSupport$Finishing"
+        },
+        {
+            "type": "kotlinx.coroutines.channels.BufferedChannel"
+        },
+        {
+            "type": "kotlinx.coroutines.flow.ChannelAsFlow"
+        },
+        {
+            "type": "kotlinx.coroutines.flow.StateFlowImpl"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.ConcurrentLinkedListNode"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.DispatchedContinuation"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.LimitedDispatcher"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.LockFreeLinkedListNode"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.LockFreeTaskQueue"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.LockFreeTaskQueueCore"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.Segment"
+        },
+        {
+            "type": "kotlinx.coroutines.internal.ThreadSafeHeap"
+        },
+        {
+            "type": "kotlinx.coroutines.scheduling.CoroutineScheduler"
+        },
+        {
+            "type": "kotlinx.coroutines.scheduling.CoroutineScheduler$Worker"
+        },
+        {
+            "type": "kotlinx.coroutines.scheduling.WorkQueue"
+        },
+        {
+            "type": "kotlinx.coroutines.swing.SwingDispatcherFactory",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "kotlinx.coroutines.sync.MutexImpl"
+        },
+        {
+            "type": "kotlinx.coroutines.sync.SemaphoreAndMutexImpl"
+        },
+        {
+            "type": "org.jetbrains.skia.AnimationFrameInfo",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "int",
+                        "boolean",
+                        "int",
+                        "boolean",
+                        "int",
+                        "int",
+                        "org.jetbrains.skia.IRect"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.Color4f",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.Drawable",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "_onDraw",
+                    "parameterTypes": [
+                        "long"
+                    ]
+                },
+                {
+                    "name": "onGetBounds",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.FontFamilyName",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.String",
+                        "java.lang.String"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.FontFeature",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "_tag"
+                },
+                {
+                    "name": "end"
+                },
+                {
+                    "name": "start"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.String",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.FontVariation",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "_tag"
+                },
+                {
+                    "name": "value"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.FontVariationAxis",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "float",
+                        "float",
+                        "float",
+                        "boolean"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.IPoint",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.IRect",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "bottom"
+                },
+                {
+                    "name": "left"
+                },
+                {
+                    "name": "right"
+                },
+                {
+                    "name": "top"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "makeLTRB",
+                    "parameterTypes": [
+                        "int",
+                        "int",
+                        "int",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.ImageInfo",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "int",
+                        "int",
+                        "int",
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.PaintFilterCanvas",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "onFilter",
+                    "parameterTypes": [
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.Path",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.PathSegment",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "boolean",
+                        "boolean"
+                    ]
+                },
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "float",
+                        "float",
+                        "boolean"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.Point",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "x"
+                },
+                {
+                    "name": "y"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.RRect",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "radii"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "makeComplexLTRB",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float[]"
+                    ]
+                },
+                {
+                    "name": "makeLTRB",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                },
+                {
+                    "name": "makeLTRB",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                },
+                {
+                    "name": "makeLTRB",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                },
+                {
+                    "name": "makeNinePatchLTRB",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.RSXform",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.Rect",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "bottom"
+                },
+                {
+                    "name": "left"
+                },
+                {
+                    "name": "right"
+                },
+                {
+                    "name": "top"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "makeLTRB",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.impl.Native",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "_ptr"
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.paragraph.DecorationStyle",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "boolean",
+                        "boolean",
+                        "boolean",
+                        "boolean",
+                        "int",
+                        "int",
+                        "float"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.paragraph.LineMetrics",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "int",
+                        "int",
+                        "int",
+                        "boolean",
+                        "double",
+                        "double",
+                        "double",
+                        "double",
+                        "double",
+                        "double",
+                        "double",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.paragraph.LineMetrics[]"
+        },
+        {
+            "type": "org.jetbrains.skia.paragraph.Shadow",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "float",
+                        "float",
+                        "double"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.paragraph.TextBox",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "float",
+                        "float",
+                        "float",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.paragraph.TextBox[]"
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.BidiRun",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "end"
+                },
+                {
+                    "name": "level"
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.FontMgrRunIterator",
+            "jniAccessible": true
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.FontRun",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "end"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "_getFontPtr",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.HbIcuScriptRunIterator",
+            "jniAccessible": true
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.IcuBidiRunIterator",
+            "jniAccessible": true
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.LanguageRun",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "end"
+                },
+                {
+                    "name": "language"
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.RunHandler",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "beginLine",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "commitLine",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "commitRun",
+                    "parameterTypes": [
+                        "org.jetbrains.skia.shaper.RunInfo",
+                        "short[]",
+                        "org.jetbrains.skia.Point[]",
+                        "int[]"
+                    ]
+                },
+                {
+                    "name": "commitRunInfo",
+                    "parameterTypes": [
+                        
+                    ]
+                },
+                {
+                    "name": "runInfo",
+                    "parameterTypes": [
+                        "org.jetbrains.skia.shaper.RunInfo"
+                    ]
+                },
+                {
+                    "name": "runOffset",
+                    "parameterTypes": [
+                        "org.jetbrains.skia.shaper.RunInfo"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.RunInfo",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "_fontPtr"
+                }
+            ],
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "long",
+                        "int",
+                        "float",
+                        "float",
+                        "int",
+                        "int",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.ScriptRun",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "end"
+                },
+                {
+                    "name": "scriptTag"
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.ShapingOptions",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "features"
+                },
+                {
+                    "name": "fontMgr"
+                },
+                {
+                    "name": "isApproximatePunctuation"
+                },
+                {
+                    "name": "isApproximateSpaces"
+                },
+                {
+                    "name": "isLeftToRight"
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.shaper.TextBlobBuilderRunHandler",
+            "jniAccessible": true
+        },
+        {
+            "type": "org.jetbrains.skia.svg.SVGLength",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "float",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "org.jetbrains.skia.svg.SVGPreserveAspectRatio",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "int",
+                        "int"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.java2d.Disposer",
+            "jniAccessible": true,
+            "methods": [
+                {
+                    "name": "addRecord",
+                    "parameterTypes": [
+                        "java.lang.Object",
+                        "long",
+                        "long"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.java2d.InvalidPipeException",
+            "jniAccessible": true
+        },
+        {
+            "type": "sun.java2d.NullSurfaceData",
+            "jniAccessible": true
+        },
+        {
+            "type": "sun.java2d.SurfaceData",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "pData"
+                },
+                {
+                    "name": "valid"
+                }
+            ]
+        },
+        {
+            "type": "sun.java2d.marlin.DMarlinRenderingEngine",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.java2d.pipe.Region",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "bands"
+                },
+                {
+                    "name": "endIndex"
+                },
+                {
+                    "name": "hix"
+                },
+                {
+                    "name": "hiy"
+                },
+                {
+                    "name": "lox"
+                },
+                {
+                    "name": "loy"
+                }
+            ]
+        },
+        {
+            "type": "sun.java2d.pipe.RegionIterator",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "curIndex"
+                },
+                {
+                    "name": "numXbands"
+                },
+                {
+                    "name": "region"
+                }
+            ]
+        },
+        {
+            "type": "sun.management.VMManagementImpl",
+            "jniAccessible": true,
+            "fields": [
+                {
+                    "name": "compTimeMonitoringSupport"
+                },
+                {
+                    "name": "currentThreadCpuTimeSupport"
+                },
+                {
+                    "name": "objectMonitorUsageSupport"
+                },
+                {
+                    "name": "otherThreadCpuTimeSupport"
+                },
+                {
+                    "name": "remoteDiagnosticCommandsSupport"
+                },
+                {
+                    "name": "synchronizerUsageSupport"
+                },
+                {
+                    "name": "threadAllocatedMemorySupport"
+                },
+                {
+                    "name": "threadContentionMonitoringSupport"
+                }
+            ]
+        },
+        {
+            "type": "sun.net.www.protocol.http.Handler",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.pkcs12.PKCS12KeyStore",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.pkcs12.PKCS12KeyStore$DualFormatPKCS12",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.DSA$SHA224withDSA",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.DSA$SHA256withDSA",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.JavaKeyStore$DualFormatJKS",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.JavaKeyStore$JKS",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.SHA",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.SHA2$SHA224",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.SHA3$SHA256",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.SHA3$SHA512",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.SHA5$SHA384",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.SHA5$SHA512",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.X509Factory",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.provider.certpath.PKIXCertPathValidator",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.rsa.PSSParameters",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.rsa.RSAKeyFactory$Legacy",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.rsa.RSAPSSSignature",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.rsa.RSASignature$SHA224withRSA",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.ssl.DHasKEM",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.ssl.KeyManagerFactoryImpl$SunX509",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.ssl.SSLContextImpl$DefaultSSLContext",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.ssl.TrustManagerFactoryImpl$PKIXFactory",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.AuthorityInfoAccessExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.AuthorityKeyIdentifierExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.BasicConstraintsExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.CRLDistributionPointsExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.CertificatePoliciesExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.ExtendedKeyUsageExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.KeyUsageExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.NetscapeCertTypeExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.PrivateKeyUsageExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.SubjectAlternativeNameExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.security.x509.SubjectKeyIdentifierExtension",
+            "methods": [
+                {
+                    "name": "<init>",
+                    "parameterTypes": [
+                        "java.lang.Boolean",
+                        "java.lang.Object"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "sun.text.resources.FormatData"
+        },
+        {
+            "type": "sun.text.resources.JavaTimeSupplementary"
+        },
+        {
+            "type": "sun.text.resources.cldr.FormatData"
+        }
+    ],
+    "resources": [
+        {
+            "glob": "com/sun/jna/win32-x86-64/jnidispatch.dll"
+        },
+        {
+            "glob": "org/apache/hc/client5/version.properties"
+        },
+        {
+            "glob": "org/slf4j/impl/StaticLoggerBinder.class"
+        },
+        {
+            "glob": "skiko-windows-x64.dll.sha256"
+        },
+        {
+            "glob": "strings/en.json"
+        },
+        {
+            "glob": "strings/en_plurals.json"
+        },
+        {
+            "module": "java.base",
+            "glob": "jdk/internal/icu/impl/data/icudt76b/nfkc.nrm"
+        },
+        {
+            "module": "java.base",
+            "glob": "jdk/internal/icu/impl/data/icudt76b/uprops.icu"
+        },
+        {
+            "module": "java.base",
+            "glob": "sun/net/idn/uidna.spp"
+        },
+        {
+            "module": "java.desktop",
+            "glob": "sun/awt/resources/awt_ru.properties"
+        },
+        {
+            "module": "java.desktop",
+            "glob": "sun/awt/resources/awt_ru_RU.properties"
+        },
+        {
+            "bundle": "sun.awt.resources.awt"
+        }
+    ]
+}

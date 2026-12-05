@@ -1,0 +1,56 @@
+{
+  "overview_in_review_count": {
+    "one": "%1$d проект ждёт модерации",
+    "few": "%1$d проекта ждут модерации",
+    "many": "%1$d проектов ждут модерации",
+    "other": "%1$d проекта ждут модерации"
+  },
+  "overview_project_count": {
+    "one": "%1$d проект",
+    "few": "%1$d проекта",
+    "many": "%1$d проектов",
+    "other": "%1$d проекта"
+  },
+  "overview_team_count": {
+    "one": "%1$d команда",
+    "few": "%1$d команды",
+    "many": "%1$d команд",
+    "other": "%1$d команды"
+  },
+  "overview_approved_count": {
+    "one": "%1$d одобрен",
+    "few": "%1$d одобрены",
+    "many": "%1$d одобрено",
+    "other": "%1$d одобрено"
+  },
+  "overview_action_count": {
+    "one": "%1$d действие",
+    "few": "%1$d действия",
+    "many": "%1$d действий",
+    "other": "%1$d действия"
+  },
+  "organizations_member_count": {
+    "one": "%1$d участник",
+    "few": "%1$d участника",
+    "many": "%1$d участников",
+    "other": "%1$d участника"
+  },
+  "version_filter_matches": {
+    "one": "%1$d из %2$d версии",
+    "few": "%1$d из %2$d версий",
+    "many": "%1$d из %2$d версий",
+    "other": "%1$d из %2$d версий"
+  },
+  "wallet_transaction_count": {
+    "one": "%1$d",
+    "few": "%1$d",
+    "many": "%1$d",
+    "other": "%1$d"
+  },
+  "organizations_add_projects_action": {
+    "one": "Добавить %d проект",
+    "few": "Добавить %d проекта",
+    "many": "Добавить %d проектов",
+    "other": "Добавить %d проекта"
+  }
+}

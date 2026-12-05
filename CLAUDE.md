@@ -6,11 +6,19 @@ Unofficial Modrinth dashboard. Kotlin Multiplatform core with native UI per plat
 shared/      Kotlin: models, Modrinth API, repositories, app controller
 androidApp/  Android, Jetpack Compose
 iosApp/      iOS + macOS, SwiftUI, single Xcode target
+desktopApp/  Windows and Linux, Compose Desktop + Nucleus (native Tao windowing)
 ```
 
 `shared` is the only place business logic lives. The Swift and Compose layers
 render it and nothing more — if a rule about Modrinth data is being written in
 Swift, it probably belongs in `commonMain` instead.
+
+The desktop client reuses the Android UI layer (`com.ryntra.mobile.ui.*`, ported
+by `tools/port-ui-to-desktop.ps1`) with platform shims in
+`com.ryntra.mobile.platform` and string tables converted from the Android
+`strings.xml` by `tools/strings-to-desktop.ps1`. Re-run those scripts after
+changing Android resources or screens, then fix the handful of files that use
+Android-only APIs by hand.
 
 ## Platforms
 
@@ -19,6 +27,8 @@ Swift, it probably belongs in `commonMain` instead.
 | Android | native | minSdk 26 |
 | iOS / iPadOS | native | 16.0+ |
 | macOS | native | 14.0+, **arm64 only** |
+| Windows | desktop | Compose Desktop + [Nucleus](https://nucleusframework.dev), `:desktopApp`, MSI |
+| Linux | desktop | same `:desktopApp`, deb / rpm / AppImage, built in Docker or on Linux |
 | visionOS | compatibility | runs the iPad build, no native target |
 
 macOS and visionOS both have hard limits imposed by Kotlin/Native — see
