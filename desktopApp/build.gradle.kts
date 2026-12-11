@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose)
-    id("dev.nucleusframework") version "3.0.2"
+    id("dev.nucleusframework") version "3.0.6"
 }
 
 dependencies {
