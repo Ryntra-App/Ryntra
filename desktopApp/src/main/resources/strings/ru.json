@@ -39,6 +39,7 @@
   "analytics_projects": "Проекты",
   "analytics_active": "Активные",
   "analytics_project_health": "Состояние проектов",
+  "analytics_vs_last_week": "%1$+.1f%% к прошлой неделе",
   "analytics_vs_previous": "%1$+.1f%% к прошлому периоду",
   "analytics_change_share": "%1$+.1f%% · доля %2$.0f%%",
   "analytics_top": "Лидеры",

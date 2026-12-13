@@ -143,6 +143,14 @@ data class AnalyticsReport(
     val previousTotals: AnalyticsMetrics
         get() = previousPoints.fold(AnalyticsMetrics()) { total, point -> total + point.metrics }
     val revenueTotal: Double get() = revenuePoints.sumOf { it.metrics.revenue }
+
+    /**
+     * Revenue to draw. Modrinth books a day only once it is over, so the slice holding
+     * today always read zero and pulled the end of the line to the floor; a zero last
+     * slice is left off the chart. Totals still count every slice.
+     */
+    val chartRevenuePoints: List<AnalyticsPoint>
+        get() = if (revenuePoints.lastOrNull()?.metrics?.revenue == 0.0) revenuePoints.dropLast(1) else revenuePoints
     val previousRevenueTotal: Double get() = previousRevenuePoints.sumOf { it.metrics.revenue }
     val periodTotals: AnalyticsMetrics get() = totals.copy(revenue = revenueTotal)
     val previousPeriodTotals: AnalyticsMetrics get() = previousTotals.copy(revenue = previousRevenueTotal)

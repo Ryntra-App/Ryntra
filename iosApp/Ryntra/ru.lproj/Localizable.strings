@@ -956,3 +956,5 @@
 "less than over the same dates in %d" = "меньше, чем за те же даты в %d";
 "Hide earnings" = "Скрыть доход";
 "Show earnings" = "Показать доход";
+"vs last week" = "к прошлой неделе";
+"vs previous" = "к прошлому периоду";

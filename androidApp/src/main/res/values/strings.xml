@@ -41,6 +41,7 @@
     <string name="analytics_projects">Projects</string>
     <string name="analytics_active">Active</string>
     <string name="analytics_project_health">Project health</string>
+    <string name="analytics_vs_last_week">%1$+.1f%% vs last week</string>
     <string name="analytics_vs_previous">%1$+.1f%% vs previous</string>
     <string name="analytics_change_share">%1$+.1f%% · %2$.0f%% share</string>
     <string name="analytics_top">Top</string>

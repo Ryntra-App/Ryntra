@@ -38,7 +38,7 @@ struct AnalyticsTrendView: View {
     @State private var selectedIndex: Int?
 
     private var points: [AnalyticsPoint] {
-        metric == .revenue ? report?.revenuePoints ?? [] : report?.points ?? []
+        metric == .revenue ? report?.chartRevenuePoints ?? [] : report?.points ?? []
     }
 
     private var visibleProjects: [Project] {

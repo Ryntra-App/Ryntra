@@ -3,6 +3,7 @@ package com.ryntra.mobile.ui.dashboard.analytics
 import androidx.compose.foundation.layout.fillMaxSize
 import com.ryntra.mobile.ui.components.DesktopScrollPage
 import androidx.compose.foundation.lazy.rememberLazyListState
+import com.ryntra.shared.model.AnalyticsRange
 import com.ryntra.shared.model.AnalyticsStatus
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -183,6 +184,7 @@ fun AnalyticsScreen(
                     ),
                     selectedMetric = selectedMetric,
                     onMetricSelect = { selectedMetricName = it.name },
+                    comparesWithLastWeek = AnalyticsRange.isHourly(state.rangeDays),
                 )
                 AnalyticsMetricRow(
                     first = MetricValue(
@@ -215,6 +217,7 @@ fun AnalyticsScreen(
                     modifier = Modifier.padding(top = 10.dp),
                     selectedMetric = selectedMetric,
                     onMetricSelect = { selectedMetricName = it.name },
+                    comparesWithLastWeek = AnalyticsRange.isHourly(state.rangeDays),
                 )
             }
             item(key = "analytics-trend-title", contentType = "heading") {

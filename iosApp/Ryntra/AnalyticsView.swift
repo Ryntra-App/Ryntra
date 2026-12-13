@@ -442,7 +442,11 @@ struct AnalyticsView: View {
                 }
                 Text(item.value).font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
                 if let change = item.change {
-                    Text("\(change.formatted(.number.sign(strategy: .always()).precision(.fractionLength(1))))% vs previous")
+                    // The last 24 hours are measured against the same hours a week back
+                    let comparison = AnalyticsRange.shared.isHourly(rangeDays: Int32(rangeDays))
+                        ? NSLocalizedString("vs last week", comment: "Analytics comparison")
+                        : NSLocalizedString("vs previous", comment: "Analytics comparison")
+                    Text(verbatim: "\(change.formatted(.number.sign(strategy: .always()).precision(.fractionLength(1))))% \(comparison)")
                         .font(.caption2)
                         .foregroundStyle(change >= 0 ? Color.ryntraGreen : Color.red)
                         .lineLimit(1)

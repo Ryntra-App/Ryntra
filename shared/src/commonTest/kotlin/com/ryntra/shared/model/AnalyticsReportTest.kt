@@ -5,6 +5,21 @@ import kotlin.test.assertEquals
 
 class AnalyticsReportTest {
     @Test
+    fun todaysUnbookedRevenueIsLeftOffTheChart() {
+        val revenue = listOf(4.0, 6.0, 0.0).map { AnalyticsPoint(startTime = "", metrics = AnalyticsMetrics(revenue = it)) }
+        val report = AnalyticsReport(revenuePoints = revenue)
+
+        assertEquals(listOf(4.0, 6.0), report.chartRevenuePoints.map { it.metrics.revenue })
+        assertEquals(10.0, report.revenueTotal)
+    }
+
+    @Test
+    fun aBookedLastDayStaysOnTheChart() {
+        val revenue = listOf(4.0, 6.0).map { AnalyticsPoint(startTime = "", metrics = AnalyticsMetrics(revenue = it)) }
+        assertEquals(2, AnalyticsReport(revenuePoints = revenue).chartRevenuePoints.size)
+    }
+
+    @Test
     fun totalsAndComparisonIncludeRevenueFromItsScopedRequest() {
         val report = AnalyticsReport(
             points = listOf(point(downloads = 20.0, views = 40.0)),

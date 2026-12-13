@@ -41,6 +41,7 @@
     <string name="analytics_projects">Проекты</string>
     <string name="analytics_active">Активные</string>
     <string name="analytics_project_health">Состояние проектов</string>
+    <string name="analytics_vs_last_week">%1$+.1f%% к прошлой неделе</string>
     <string name="analytics_vs_previous">%1$+.1f%% к прошлому периоду</string>
     <string name="analytics_change_share">%1$+.1f%% · доля %2$.0f%%</string>
     <string name="analytics_top">Лидеры</string>

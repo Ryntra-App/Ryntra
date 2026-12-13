@@ -55,10 +55,11 @@ internal fun AnalyticsMetricRow(
     modifier: Modifier = Modifier,
     selectedMetric: AnalyticsMetric? = null,
     onMetricSelect: ((AnalyticsMetric) -> Unit)? = null,
+    comparesWithLastWeek: Boolean = false,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier.fillMaxWidth()) {
-        AnalyticsMetricCard(first, Modifier.weight(1f), selectedMetric, onMetricSelect)
-        AnalyticsMetricCard(second, Modifier.weight(1f), selectedMetric, onMetricSelect)
+        AnalyticsMetricCard(first, Modifier.weight(1f), selectedMetric, onMetricSelect, comparesWithLastWeek)
+        AnalyticsMetricCard(second, Modifier.weight(1f), selectedMetric, onMetricSelect, comparesWithLastWeek)
     }
 }
 
@@ -68,6 +69,7 @@ private fun AnalyticsMetricCard(
     modifier: Modifier,
     selectedMetric: AnalyticsMetric?,
     onMetricSelect: ((AnalyticsMetric) -> Unit)?,
+    comparesWithLastWeek: Boolean,
 ) {
     val metricType = metric.metric
     val isSelected = metricType != null && selectedMetric == metricType
@@ -111,7 +113,7 @@ private fun AnalyticsMetricCard(
                 else -> RyntraDesign.colors.labelSecondary
             }
             Text(
-                text = stringResource(R.string.analytics_vs_previous, change),
+                text = stringResource(if (comparesWithLastWeek) R.string.analytics_vs_last_week else R.string.analytics_vs_previous, change),
                 color = color,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,

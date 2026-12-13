@@ -169,12 +169,16 @@ class DashboardRepository(
     suspend fun loadAnalytics(query: AnalyticsQuery, token: String): AnalyticsReport = coroutineScope {
         val current = query.copy(startTime = query.currentStartTime, slices = query.currentSlices)
         val previousSlices = (query.slices - query.currentSlices).coerceAtLeast(0)
-        val previous = query.takeIf { previousSlices > 0 }?.copy(
-            endTime = query.currentStartTime,
-            currentStartTime = query.startTime,
-            slices = previousSlices,
-            currentSlices = previousSlices,
-        )
+        val previous = when {
+            previousSlices == 0 -> null
+            AnalyticsRange.isHourly(query.periodDays) -> current.weekEarlier()
+            else -> query.copy(
+                endTime = query.currentStartTime,
+                currentStartTime = query.startTime,
+                slices = previousSlices,
+                currentSlices = previousSlices,
+            )
+        }
 
         // Revenue is booked daily, so an hourly range would only ever get zeros back.
         val hasRevenue = !AnalyticsRange.isHourly(query.periodDays)
@@ -203,6 +207,21 @@ class DashboardRepository(
     }
 
     suspend fun loadUserProjects(userId: String, token: String): List<Project> = api.getProjects(userId, token)
+
+    /**
+     * The same hours a week back. Downloads follow the day of the week, so the last 24
+     * hours compared with the 24 before them mostly showed a weekend against a weekday;
+     * against the same day last week the shape matches and only real growth stands out.
+     */
+    @OptIn(ExperimentalTime::class)
+    private fun AnalyticsQuery.weekEarlier(): AnalyticsQuery {
+        val start = (Instant.parse(startTime) - 7.days).toString()
+        return copy(
+            startTime = start,
+            endTime = (Instant.parse(endTime) - 7.days).toString(),
+            currentStartTime = start,
+        )
+    }
 
     /**
      * Downloads over the last [hours], one point per hour, without the revenue and previous

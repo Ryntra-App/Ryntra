@@ -91,7 +91,7 @@ internal fun AnalyticsTrend(
     rangeDays: Int,
     modifier: Modifier = Modifier,
 ) {
-    val points = if (metric == AnalyticsMetric.Revenue) report?.revenuePoints.orEmpty() else report?.points.orEmpty()
+    val points = if (metric == AnalyticsMetric.Revenue) report?.chartRevenuePoints.orEmpty() else report?.points.orEmpty()
     val projectOptions = remember(projects, report, metric, selectedProjectId) {
         projects
             .filter { selectedProjectId == null || it.id == selectedProjectId }
