@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Search
+import com.composables.icons.lucide.Compass
 import com.composables.icons.lucide.X
 import com.ryntra.mobile.ui.theme.RyntraDesign
 
@@ -82,7 +82,11 @@ data class PaneAccount(
     val onClick: () -> Unit,
 )
 
-/** The pane's search box types straight into the Modrinth browser's query. */
+/**
+ * The pane's way into the Modrinth catalogue. It reads as "Browse Modrinth" with a compass so
+ * it is not mistaken for a search of the current screen, and typing goes straight into the
+ * catalogue's query.
+ */
 data class PaneSearch(
     val text: String,
     val placeholder: String,
@@ -130,7 +134,7 @@ fun DesktopNavigationPane(
             SearchBox(search, style)
         } else {
             PaneItem(
-                PaneDestination(search.placeholder, Lucide.Search, isSelected = false, onClick = search.onFocus),
+                PaneDestination(search.placeholder, Lucide.Compass, isSelected = false, onClick = search.onFocus),
                 isExpanded = false,
                 style = style,
             )
@@ -302,7 +306,7 @@ private fun SearchBox(search: PaneSearch, style: PaneStyle) {
                     .padding(start = 14.dp, end = 6.dp),
             ) {
                 Icon(
-                    imageVector = Lucide.Search,
+                    imageVector = Lucide.Compass,
                     contentDescription = null,
                     tint = if (isFocused) style.accent else style.secondaryContent,
                     modifier = Modifier.size(18.dp),

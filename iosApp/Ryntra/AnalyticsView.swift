@@ -67,6 +67,8 @@ private struct AnalyticsMetricDisplay: Identifiable {
     let value: String
     let symbol: String
     let change: Double?
+    /// A plain note shown where the change would be, for a value with no comparison.
+    var caption: String? = nil
 
     var id: String { label }
 }
@@ -226,6 +228,7 @@ struct AnalyticsView: View {
                 Spacer()
             }
             Picker("Range", selection: $rangeDays) {
+                Text("24H").tag(Int(AnalyticsRange.shared.LAST_24_HOURS))
                 Text("7D").tag(7)
                 Text("30D").tag(30)
                 Text("90D").tag(90)
@@ -267,8 +270,41 @@ struct AnalyticsView: View {
             display(.downloads, available: isCoreAvailable),
             display(.views, available: isCoreAvailable),
             display(.playtime, available: isCoreAvailable),
-            display(.revenue, available: report?.isRevenueAvailable == true),
+            revenueDisplay,
         ])
+    }
+
+    /// Revenue is booked daily, so the hourly range shows the last booked day, or says
+    /// "Daily only" when the past week has none.
+    private var revenueDisplay: AnalyticsMetricDisplay {
+        if report?.isRevenueAvailable != true, let booked = report?.latestBookedRevenue {
+            return AnalyticsMetricDisplay(
+                metric: .revenue,
+                label: AnalyticsMetric.revenue.localizedLabel,
+                value: AnalyticsMetric.revenue.formatted(booked.revenueFor(projectId: selectedProjectID)),
+                symbol: AnalyticsMetric.revenue.symbol,
+                change: nil,
+                caption: String(
+                    format: NSLocalizedString("Booked %@", comment: "Analytics revenue day on the hourly range"),
+                    bookedDayLabel(booked.startTime)
+                )
+            )
+        }
+        return display(
+            .revenue,
+            available: report?.isRevenueAvailable == true,
+            unavailableText: report?.revenueStatus == AnalyticsStatus.shared.DAILY_ONLY
+                ? NSLocalizedString("Daily only", comment: "Analytics revenue on the hourly range")
+                : "Unavailable"
+        )
+    }
+
+    private func bookedDayLabel(_ startTime: String) -> String {
+        // Modrinth's timestamps come with or without fractional seconds.
+        let precise = ISO8601DateFormatter()
+        precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let date = precise.date(from: startTime) ?? ISO8601DateFormatter().date(from: startTime) else { return "" }
+        return date.formatted(.dateTime.day().month(.abbreviated))
     }
 
     private var lifetimeMetrics: some View {
@@ -339,13 +375,17 @@ struct AnalyticsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func display(_ metric: AnalyticsMetric, available: Bool = true) -> AnalyticsMetricDisplay {
+    private func display(
+        _ metric: AnalyticsMetric,
+        available: Bool = true,
+        unavailableText: String = "Unavailable"
+    ) -> AnalyticsMetricDisplay {
         let current = metric.value(currentMetrics)
         let previous = metric.value(previousMetrics)
         return AnalyticsMetricDisplay(
             metric: metric,
             label: metric.localizedLabel,
-            value: available ? metric.formatted(current) : "Unavailable",
+            value: available ? metric.formatted(current) : unavailableText,
             symbol: metric.symbol,
             change: available ? report?.percentageChange(current: current, previous: previous) : nil
         )
@@ -367,6 +407,8 @@ struct AnalyticsView: View {
             return NSLocalizedString("Could not reach Modrinth. Check your connection.", comment: "Analytics status")
         case 0:
             return NSLocalizedString("Modrinth sent analytics Ryntra could not read.", comment: "Analytics status")
+        case AnalyticsStatus.shared.NO_DATA:
+            return NSLocalizedString("Modrinth answered without any figures. Its analytics are probably catching up; try again in a moment.", comment: "Analytics status")
         default:
             return String(
                 format: NSLocalizedString("Modrinth could not load analytics (error %d).", comment: "Analytics status"),
@@ -404,9 +446,14 @@ struct AnalyticsView: View {
                         .font(.caption2)
                         .foregroundStyle(change >= 0 ? Color.ryntraGreen : Color.red)
                         .lineLimit(1)
+                } else if let caption = item.caption {
+                    Text(caption)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: item.change == nil ? 54 : 76, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: item.change == nil && item.caption == nil ? 54 : 76, alignment: .leading)
             .padding(12)
             .background(selectedMetric == item.metric ? Color.ryntraSurfaceRaised : Color.ryntraSurface, in: RoundedRectangle(cornerRadius: 8))
             .overlay {

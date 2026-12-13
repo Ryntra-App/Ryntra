@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import dev.nucleusframework.window.DecoratedWindowScope
+import dev.nucleusframework.window.LocalIsDarkTheme
 import dev.nucleusframework.window.WindowControls
 import dev.nucleusframework.window.windowDragArea
 import org.jetbrains.compose.resources.painterResource
@@ -58,7 +60,11 @@ fun DecoratedWindowScope.DesktopTitleBar(title: String) {
                 modifier = Modifier.padding(start = 12.dp),
             )
         }
-        WindowControls(Modifier.align(Alignment.CenterEnd))
+        // Nucleus draws the caption glyphs for a dark title bar unless told otherwise,
+        // which left them pale grey on the light theme.
+        CompositionLocalProvider(LocalIsDarkTheme provides colors.isDark) {
+            WindowControls(Modifier.align(Alignment.CenterEnd))
+        }
     }
 }
 

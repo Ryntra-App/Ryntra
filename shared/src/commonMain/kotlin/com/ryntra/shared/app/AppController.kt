@@ -6,6 +6,7 @@ import com.ryntra.shared.model.AccountProfileUpdate
 import com.ryntra.shared.model.Account
 import com.ryntra.shared.model.AnalyticsQuery
 import com.ryntra.shared.model.AnalyticsReport
+import com.ryntra.shared.model.AnalyticsStatus
 import com.ryntra.shared.model.CreateVersionRequest
 import com.ryntra.shared.model.CreateProjectRequest
 import com.ryntra.shared.model.ProjectCreationMetadata
@@ -35,10 +36,12 @@ import com.ryntra.shared.model.ProjectTeamRoster
 import com.ryntra.shared.model.ProjectVersion
 import com.ryntra.shared.model.VersionUpdate
 import com.ryntra.shared.model.WalletReport
+import com.ryntra.shared.model.YearInReview
 import com.ryntra.shared.model.AffiliateReport
 import com.ryntra.shared.network.ModrinthApi
 import com.ryntra.shared.network.ApiException
 import com.ryntra.shared.network.createPlatformHttpClient
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +52,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class AppController internal constructor(
@@ -60,6 +64,10 @@ class AppController internal constructor(
     private var loadJob: Job? = null
 
     private val analyticsCache = AnalyticsCache()
+    private val yearInReviewLoader = YearInReviewLoader(repository)
+
+    // About forty requests go into one story, so the finished one is kept for the session.
+    private var yearInReview: YearInReview? = null
 
     // Bumped on every sign-in and sign-out so entries written by a request still in
     // flight when the account changed can never be read back by the next account.
@@ -115,7 +123,28 @@ class AppController internal constructor(
     suspend fun loadAnalytics(query: AnalyticsQuery): AnalyticsReport {
         val token = requireToken("loading analytics")
         val key = query.analyticsCacheKey(analyticsGeneration)
-        return analyticsCache.getOrLoad(key, scope) { repository.loadAnalytics(query, token) }
+        return analyticsCache.getOrLoad(key, scope) { loadCheckedAnalytics(query, token) }
+    }
+
+    /**
+     * Modrinth sometimes answers an analytics request with success and nothing in it,
+     * which looked like a real zero and then sat in the cache. Such an answer is asked
+     * for once more; if it is still empty it is marked [AnalyticsStatus.NO_DATA], which
+     * keeps it out of the cache and lets the screen offer a retry.
+     */
+    private suspend fun loadCheckedAnalytics(query: AnalyticsQuery, token: String): AnalyticsReport {
+        val lifetimeDownloads = currentDashboard()?.projects
+            ?.filter { it.id in query.projectIds }
+            ?.sumOf { it.downloads } ?: 0L
+        val first = repository.loadAnalytics(query, token)
+        if (!first.looksLikeMissingData(query.periodDays, lifetimeDownloads)) return first
+        delay(MISSING_DATA_RETRY_DELAY)
+        val second = repository.loadAnalytics(query, token)
+        return if (second.looksLikeMissingData(query.periodDays, lifetimeDownloads)) {
+            second.copy(coreStatus = AnalyticsStatus.NO_DATA)
+        } else {
+            second
+        }
     }
 
     /** Drops what was cached for this range and fetches it again. */
@@ -124,8 +153,19 @@ class AppController internal constructor(
         return loadAnalytics(query)
     }
 
+    /** The story for [year]; fails when any month's analytics could not be read. */
+    suspend fun loadYearInReview(year: Int): YearInReview {
+        yearInReview?.takeIf { it.year == year }?.let { return it }
+        val dashboard = currentDashboard() ?: error("Sign in before loading the year in review.")
+        val generation = analyticsGeneration
+        val story = yearInReviewLoader.load(year, dashboard, requireToken("loading the year in review"))
+        if (generation == analyticsGeneration) yearInReview = story
+        return story
+    }
+
     private fun discardCachedAnalytics() {
         analyticsGeneration++
+        yearInReview = null
         scope.launch { analyticsCache.clear() }
     }
 
@@ -676,6 +716,9 @@ class AppController internal constructor(
     private companion object {
         const val MAX_MODERATION_REPLY_LENGTH = 10_000
         const val LIVE_RATE_HOURS = 24
+
+        // Long enough for Modrinth's analytics to settle, short enough to feel like one load.
+        val MISSING_DATA_RETRY_DELAY = 2.seconds
     }
 
     private fun Dashboard.withUpdatedAccount(username: String, bio: String): Dashboard =

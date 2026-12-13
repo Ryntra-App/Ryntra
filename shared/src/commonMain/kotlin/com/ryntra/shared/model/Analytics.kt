@@ -25,6 +25,16 @@ object AnalyticsStatus {
     const val DECODE_FAILED = 0
     const val UNREACHABLE = -1
     const val TIMED_OUT = 408
+
+    /**
+     * Modrinth answered with success but no figures for projects that are known to be
+     * downloaded. Its analytics backend does that while it catches up; showing the
+     * answer would read as a real zero, so it is reported as missing instead.
+     */
+    const val NO_DATA = -2
+
+    /** Revenue is booked once a day, so the hourly range has none to show. */
+    const val DAILY_ONLY = -3
 }
 
 /**
@@ -39,15 +49,35 @@ object AnalyticsStatus {
  */
 object AnalyticsResolution {
     private const val MAX_SLICES_PER_PERIOD = 45
+    private const val HOURS_PER_DAY = 24
 
+    /** The last 24 hours come back hour by hour; every longer range in whole days. */
     fun slicesPerPeriod(rangeDays: Int): Int {
         require(rangeDays > 0) { "An analytics range must span at least one day." }
+        if (AnalyticsRange.isHourly(rangeDays)) return HOURS_PER_DAY
         var slices = minOf(rangeDays, MAX_SLICES_PER_PERIOD)
         while (rangeDays % slices != 0) slices--
         return slices
     }
 
-    fun daysPerSlice(rangeDays: Int): Int = rangeDays / slicesPerPeriod(rangeDays)
+    /** Days one slice covers; the hourly range has none, its slices are an hour each. */
+    fun daysPerSlice(rangeDays: Int): Int =
+        if (AnalyticsRange.isHourly(rangeDays)) 0 else rangeDays / slicesPerPeriod(rangeDays)
+}
+
+/**
+ * The ranges the analytics screens offer, in days. The shortest one, a single day, is
+ * shown as the last 24 hours in hourly points: recent activity matters more to creators
+ * than a one-point day.
+ */
+object AnalyticsRange {
+    const val LAST_24_HOURS = 1
+
+    val all: List<Int> = listOf(LAST_24_HOURS, 7, 30, 90, 180)
+
+    fun isHourly(rangeDays: Int): Boolean = rangeDays == LAST_24_HOURS
+
+    fun isSupported(rangeDays: Int): Boolean = rangeDays in all
 }
 
 data class AnalyticsMetrics(
@@ -62,6 +92,16 @@ data class AnalyticsMetrics(
         playtimeSeconds = playtimeSeconds + other.playtimeSeconds,
         revenue = revenue + other.revenue,
     )
+}
+
+/** One day of booked revenue: the day's start, its total, and each project's share. */
+data class BookedRevenueDay(
+    val startTime: String,
+    val total: Double,
+    val projects: Map<String, Double> = emptyMap(),
+) {
+    /** The day's revenue for [projectId], or for every project when it is null. */
+    fun revenueFor(projectId: String?): Double = if (projectId == null) total else projects[projectId] ?: 0.0
 }
 
 data class AnalyticsPoint(
@@ -91,6 +131,11 @@ data class AnalyticsReport(
     val periodEndTime: String = "",
     val coreStatus: Int = 0,
     val revenueStatus: Int = 0,
+    /**
+     * On the hourly range, which has no revenue of its own, the most recent day Modrinth
+     * has already booked revenue for. Null on daily ranges and when no recent day has any.
+     */
+    val latestBookedRevenue: BookedRevenueDay? = null,
 ) {
     val isCoreAvailable: Boolean get() = coreStatus in 200..299
     val isRevenueAvailable: Boolean get() = revenueStatus in 200..299
@@ -116,6 +161,22 @@ data class AnalyticsReport(
         else -> ((current - previous) / previous) * 100.0
     }
 
+    /**
+     * True when this answer is too empty to be real: nothing at all came back, or a
+     * daily range shows no downloads and no views in either period for projects with
+     * [lifetimeDownloads] of history. The hourly range is left alone, since a quiet day
+     * is believable there.
+     */
+    fun looksLikeMissingData(periodDays: Int, lifetimeDownloads: Long): Boolean {
+        if (!isCoreAvailable || AnalyticsRange.isHourly(periodDays) || lifetimeDownloads <= 0) return false
+        if (points.isEmpty()) return true
+        val current = totals
+        val previous = previousTotals
+        val isSilent = current.downloads == 0.0 && current.views == 0.0 &&
+            previous.downloads == 0.0 && previous.views == 0.0
+        return isSilent && lifetimeDownloads >= ESTABLISHED_DOWNLOADS
+    }
+
     private fun metricsForProject(
         projectId: String,
         corePoints: List<AnalyticsPoint>,
@@ -126,5 +187,10 @@ data class AnalyticsReport(
         }
         val revenue = projectRevenuePoints.sumOf { point -> point.projects[projectId]?.revenue ?: 0.0 }
         return core.copy(revenue = revenue)
+    }
+
+    private companion object {
+        // Below this a fortnight with no downloads and no views is plausible.
+        const val ESTABLISHED_DOWNLOADS = 1_000L
     }
 }

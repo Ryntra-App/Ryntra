@@ -49,6 +49,7 @@ import com.ryntra.mobile.ui.components.RyntraChoiceGroup
 import com.ryntra.mobile.ui.components.RyntraSegmentedControl
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.mobile.R
+import com.ryntra.shared.model.AnalyticsRange
 import com.ryntra.shared.model.AnalyticsMetrics
 import com.ryntra.shared.model.AnalyticsPoint
 import com.ryntra.shared.model.AnalyticsProjectEvent
@@ -57,6 +58,7 @@ import com.ryntra.shared.model.Project
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.math.roundToLong
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
@@ -698,9 +700,14 @@ private fun xForIndex(index: Int, count: Int, width: Float): Float =
     if (count <= 1) width / 2f else width * index.coerceIn(0, count - 1) / (count - 1).toFloat()
 
 // A point stands for a bucket of several days on long ranges (AnalyticsResolution), so
-// the label steps back by the bucket length rather than by one day per point.
+// the label steps back by the bucket length rather than by one day per point. On the
+// last 24 hours each point is an hour and the label is the time of day.
 private fun dateForIndex(index: Int, count: Int, rangeDays: Int): String {
     if (count <= 0) return ""
+    if (AnalyticsRange.isHourly(rangeDays)) {
+        val hoursAgo = (count - 1 - index.coerceIn(0, count - 1)).toLong()
+        return LocalDateTime.now().minusHours(hoursAgo).format(DateTimeFormatter.ofPattern("HH:00"))
+    }
     val daysPerPoint = rangeDays.toDouble() / count
     val pointsAgo = count - 1 - index.coerceIn(0, count - 1)
     val daysAgo = (pointsAgo * daysPerPoint).roundToLong()

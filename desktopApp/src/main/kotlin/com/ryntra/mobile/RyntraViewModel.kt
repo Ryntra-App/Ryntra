@@ -1,5 +1,6 @@
 package com.ryntra.mobile
 
+import com.ryntra.shared.model.YearInReview
 import com.ryntra.shared.model.AffiliateReport
 import com.ryntra.mobile.auth.OAuthCallbackResult
 import com.ryntra.mobile.auth.OAuthCoordinator
@@ -21,6 +22,7 @@ import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModerationThread
 import com.ryntra.shared.model.Account
 import com.ryntra.shared.model.AnalyticsQuery
+import com.ryntra.shared.model.AnalyticsRange
 import com.ryntra.shared.model.AnalyticsResolution
 import com.ryntra.shared.model.AnalyticsReport
 import com.ryntra.shared.model.CreateVersionRequest
@@ -346,7 +348,7 @@ class RyntraViewModel(
         preferencesStore.importJson(rawJson)
 
     fun loadAnalytics(rangeDays: Int, force: Boolean = false) {
-        require(rangeDays in setOf(7, 30, 90, 180)) { "Analytics range must be 7, 30, 90, or 180 days." }
+        require(AnalyticsRange.isSupported(rangeDays)) { "Analytics range must be one of ${AnalyticsRange.all} days." }
         val dashboard = currentDashboard() ?: return
         val projectIds = dashboard.projects.map(Project::id)
         if (
@@ -968,6 +970,8 @@ class RyntraViewModel(
     suspend fun loadLiveTotals(projectId: String?): LiveTotals = controller.loadLiveTotals(projectId)
 
     suspend fun loadLiveDownloadRate(projectId: String?): Double = controller.loadLiveDownloadRate(projectId)
+
+    suspend fun loadYearInReview(year: Int): YearInReview = controller.loadYearInReview(year)
 
     fun closeOrganization() {
         organizationLoadJob?.cancel()

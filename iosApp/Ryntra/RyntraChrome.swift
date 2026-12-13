@@ -69,7 +69,9 @@ struct RyntraTopBar: View {
             }
             if let onSearchTap {
                 Button(action: onSearchTap) {
-                    Image(systemName: "magnifyingglass")
+                    // A compass, not a magnifier: this opens the Modrinth catalogue,
+                    // not a search of what is on screen.
+                    Image(systemName: "safari")
                         .ryntraMinimumTouchTarget()
                 }
                 .buttonStyle(.plain)
@@ -281,7 +283,7 @@ private struct RyntraChromeModifier: ViewModifier {
                         if isRefreshing { ProgressView() }
                         if let onSearchTap {
                             Button(action: onSearchTap) {
-                                Image(systemName: "magnifyingglass")
+                                Image(systemName: "safari")
                             }
                             .keyboardShortcut("f", modifiers: .command)
                             .accessibilityLabel(NSLocalizedString("Browse Modrinth", comment: "Navigation action"))

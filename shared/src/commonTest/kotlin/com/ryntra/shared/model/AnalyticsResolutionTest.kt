@@ -2,6 +2,7 @@ package com.ryntra.shared.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AnalyticsResolutionTest {
     @Test
@@ -20,8 +21,16 @@ class AnalyticsResolutionTest {
     }
 
     @Test
+    fun theLastDayIsSlicedByTheHour() {
+        assertEquals(24, AnalyticsResolution.slicesPerPeriod(AnalyticsRange.LAST_24_HOURS))
+        assertEquals(0, AnalyticsResolution.daysPerSlice(AnalyticsRange.LAST_24_HOURS))
+        assertTrue(AnalyticsRange.isHourly(AnalyticsRange.LAST_24_HOURS))
+        assertTrue(AnalyticsRange.all.drop(1).none(AnalyticsRange::isHourly))
+    }
+
+    @Test
     fun everyBucketSpansTheSameNumberOfDays() {
-        (1..365).forEach { rangeDays ->
+        (2..365).forEach { rangeDays ->
             val slices = AnalyticsResolution.slicesPerPeriod(rangeDays)
             assertEquals(0, rangeDays % slices, "range $rangeDays split into $slices slices")
         }

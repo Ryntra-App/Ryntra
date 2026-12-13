@@ -728,6 +728,9 @@
 "Modrinth took too long to answer. Long ranges take longer to compute." = "Modrinth took too long to answer. Long ranges take longer to compute.";
 "Could not reach Modrinth. Check your connection." = "Could not reach Modrinth. Check your connection.";
 "Modrinth sent analytics Ryntra could not read." = "Modrinth sent analytics Ryntra could not read.";
+"Modrinth answered without any figures. Its analytics are probably catching up; try again in a moment." = "Modrinth answered without any figures. Its analytics are probably catching up; try again in a moment.";
+"Daily only" = "Daily only";
+"Booked %@" = "Booked %@";
 "Modrinth could not load analytics (error %d)." = "Modrinth could not load analytics (error %d).";
 
 /* Wallet */
@@ -894,3 +897,50 @@
 
 /* Share cards */
 "%@ downloads · %@ followers" = "%@ downloads · %@ followers";
+
+/* Year in review */
+"Gathering your year" = "Gathering your year";
+"Modrinth is asked about every month separately, so this takes a few seconds." = "Modrinth is asked about every month separately, so this takes a few seconds.";
+"Could not load the whole year" = "Could not load the whole year";
+"Modrinth did not answer for every month. Nothing is shown rather than a year with gaps in it." = "Modrinth did not answer for every month. Nothing is shown rather than a year with gaps in it.";
+"Share" = "Share";
+"Watch again" = "Watch again";
+"Year in review" = "Year in review";
+"Project of the year" = "Project of the year";
+"Page views" = "Page views";
+"Best month" = "Best month";
+"New projects" = "New projects";
+"Earned" = "Earned";
+"Followers today" = "Followers today";
+"Your %d in review" = "Your %d in review";
+"Downloads, releases and the projects that carried your year" = "Downloads, releases and the projects that carried your year";
+"This was your %d on Modrinth" = "This was your %d on Modrinth";
+"Downloads in %d" = "Downloads in %d";
+"times someone downloaded your work" = "times someone downloaded your work";
+"That is %@ of every download your projects have ever had." = "That is %@ of every download your projects have ever had.";
+"Month by month" = "Month by month";
+"%@ was your biggest month" = "%@ was your biggest month";
+"downloads in your best month" = "downloads in your best month";
+"downloads this year" = "downloads this year";
+"%@ of all your downloads this year came from it." = "%@ of all your downloads this year came from it.";
+"Your top %d" = "Your top %d";
+"The projects that carried %d" = "The projects that carried %d";
+"Reach" = "Reach";
+"views on your project pages" = "views on your project pages";
+"hours played" = "hours played";
+"versions shipped this year" = "versions shipped this year";
+"projects updated" = "projects updated";
+"Minecraft versions supported" = "Minecraft versions supported";
+"%@ got the most love: %d versions" = "%@ got the most love: %d versions";
+"New in %d" = "New in %d";
+"projects you published" = "projects you published";
+"and %d more" = "and %d more";
+"Earnings" = "Earnings";
+"earned on Modrinth in %d" = "earned on Modrinth in %d";
+"withdrawn to your payout methods" = "withdrawn to your payout methods";
+"1 January to 31 December %d" = "1 January to 31 December %d";
+"1 January to %@, so far" = "1 January to %@, so far";
+"more than over the same dates in %d" = "more than over the same dates in %d";
+"less than over the same dates in %d" = "less than over the same dates in %d";
+"Hide earnings" = "Hide earnings";
+"Show earnings" = "Show earnings";

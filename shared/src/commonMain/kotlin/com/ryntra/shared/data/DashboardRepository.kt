@@ -1,5 +1,8 @@
 package com.ryntra.shared.data
 
+import com.ryntra.shared.model.BookedRevenueDay
+import com.ryntra.shared.model.AnalyticsStatus
+import com.ryntra.shared.model.AnalyticsRange
 import com.ryntra.shared.model.Dashboard
 import com.ryntra.shared.model.AccountProfileUpdate
 import com.ryntra.shared.model.AffiliateReport
@@ -33,10 +36,13 @@ import com.ryntra.shared.model.VersionUpdate
 import com.ryntra.shared.model.WalletReport
 import com.ryntra.shared.network.ApiException
 import com.ryntra.shared.network.ModrinthApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -170,16 +176,19 @@ class DashboardRepository(
             currentSlices = previousSlices,
         )
 
+        // Revenue is booked daily, so an hourly range would only ever get zeros back.
+        val hasRevenue = !AnalyticsRange.isHourly(query.periodDays)
         val coreCurrent = async { fetchAnalytics(current, includeRevenue = false, token) }
         val corePrevious = previous?.let { async { fetchAnalytics(it, includeRevenue = false, token) } }
-        val revenueCurrent = async { fetchAnalytics(current, includeRevenue = true, token) }
-        val revenuePrevious = previous?.let { async { fetchAnalytics(it, includeRevenue = true, token) } }
+        val revenueCurrent = if (hasRevenue) async { fetchAnalytics(current, includeRevenue = true, token) } else null
+        val bookedRevenue = if (hasRevenue) null else async { loadLatestBookedRevenue(query, token) }
+        val revenuePrevious = if (hasRevenue) previous?.let { async { fetchAnalytics(it, includeRevenue = true, token) } } else null
 
         val coreResponses = listOfNotNull(coreCurrent.await(), corePrevious?.await())
-        val revenueResponses = listOfNotNull(revenueCurrent.await(), revenuePrevious?.await())
+        val revenueResponses = listOfNotNull(revenueCurrent?.await(), revenuePrevious?.await())
         AnalyticsReport(
             points = coreResponses.first().points,
-            revenuePoints = revenueResponses.first().points,
+            revenuePoints = revenueResponses.firstOrNull()?.points.orEmpty(),
             previousPoints = coreResponses.getOrNull(1)?.points.orEmpty(),
             previousRevenuePoints = revenueResponses.getOrNull(1)?.points.orEmpty(),
             events = coreResponses.first().events,
@@ -188,7 +197,8 @@ class DashboardRepository(
             // A comparison against a period that failed to load would be meaningless, so
             // either window failing marks the whole report as failed.
             coreStatus = coreResponses.firstFailedStatusOrSuccess(),
-            revenueStatus = revenueResponses.firstFailedStatusOrSuccess(),
+            revenueStatus = if (hasRevenue) revenueResponses.firstFailedStatusOrSuccess() else AnalyticsStatus.DAILY_ONLY,
+            latestBookedRevenue = bookedRevenue?.await(),
         )
     }
 
@@ -218,9 +228,53 @@ class DashboardRepository(
         token: String,
     ): com.ryntra.shared.network.AnalyticsResponse = coroutineScope {
         query.batchedByProjectIds()
-            .map { batchedQuery -> async { api.getAnalytics(batchedQuery, includeRevenue, token) } }
+            .map { batchedQuery -> async { getAnalyticsRetryingDrops(batchedQuery, includeRevenue, token) } }
             .awaitAll()
             .merge()
+    }
+
+    /**
+     * A dropped connection or a 5xx is usually gone a moment later, and showing "could not
+     * reach Modrinth" for it made people press Retry by hand. Such a request is sent once
+     * more before the failure is reported. Timeouts are not retried: a range that took a
+     * minute to time out would only keep the screen waiting another minute.
+     */
+    private suspend fun getAnalyticsRetryingDrops(
+        query: AnalyticsQuery,
+        includeRevenue: Boolean,
+        token: String,
+    ): com.ryntra.shared.network.AnalyticsResponse {
+        val first = api.getAnalytics(query, includeRevenue, token)
+        val isDrop = first.status == AnalyticsStatus.UNREACHABLE || first.status in 500..599
+        if (!isDrop) return first
+        delay(DROPPED_REQUEST_RETRY_DELAY)
+        return api.getAnalytics(query, includeRevenue, token)
+    }
+
+    /**
+     * Revenue is booked a day at a time and arrives late, so the last 24 hours never have
+     * any. The hourly range shows the most recent booked day instead, looked up over the
+     * past week in daily slices.
+     */
+    @OptIn(ExperimentalTime::class)
+    private suspend fun loadLatestBookedRevenue(query: AnalyticsQuery, token: String): BookedRevenueDay? {
+        val end = runCatching { Instant.parse(query.endTime) }.getOrNull() ?: return null
+        val start = (end - BOOKED_REVENUE_LOOKBACK_DAYS.days).toString()
+        val week = query.copy(
+            startTime = start,
+            currentStartTime = start,
+            slices = BOOKED_REVENUE_LOOKBACK_DAYS,
+            currentSlices = BOOKED_REVENUE_LOOKBACK_DAYS,
+            periodDays = BOOKED_REVENUE_LOOKBACK_DAYS,
+        )
+        val response = fetchAnalytics(week, includeRevenue = true, token)
+        if (response.status !in 200..299) return null
+        val day = response.points.lastOrNull { it.metrics.revenue > 0.0 } ?: return null
+        return BookedRevenueDay(
+            startTime = day.startTime,
+            total = day.metrics.revenue,
+            projects = day.projects.mapValues { (_, metrics) -> metrics.revenue },
+        )
     }
 
     @OptIn(ExperimentalTime::class)
@@ -529,6 +583,11 @@ class DashboardRepository(
     private companion object {
         /** Enough to fill a horizontal strip without paying for a full page of results. */
         const val HIGHLIGHT_COUNT = 10
+
+        /** How far back the hourly range looks for a day with booked revenue. */
+        const val BOOKED_REVENUE_LOOKBACK_DAYS = 7
+
+        val DROPPED_REQUEST_RETRY_DELAY = 1.5.seconds
     }
 }
 

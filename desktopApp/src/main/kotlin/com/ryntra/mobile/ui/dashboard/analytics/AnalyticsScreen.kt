@@ -88,6 +88,7 @@ fun AnalyticsScreen(
     val projects = dashboard.projects
     val projectIds = remember(projects) { projects.map(Project::id) }
     val report = state.report
+    val bookedRevenue = report?.latestBookedRevenue
     val isCoreAvailable = report?.isCoreAvailable != false
     val uriHandler = LocalUriHandler.current
     val lifetimeDownloads = remember(projects) { projects.sumOf(Project::downloads) }
@@ -195,11 +196,20 @@ fun AnalyticsScreen(
                         AnalyticsMetric.Revenue,
                         Lucide.Wallet,
                         stringResource(R.string.analytics_revenue),
-                        if (report?.isRevenueAvailable == true) formatMetric(AnalyticsMetric.Revenue, currentMetrics.revenue) else stringResource(R.string.analytics_unavailable),
+                        when {
+                            report?.isRevenueAvailable == true -> formatMetric(AnalyticsMetric.Revenue, currentMetrics.revenue)
+                            bookedRevenue != null -> formatMetric(AnalyticsMetric.Revenue, bookedRevenue.revenueFor(selectedProjectId))
+                            report?.revenueStatus == AnalyticsStatus.DAILY_ONLY -> stringResource(R.string.analytics_revenue_daily_only)
+                            else -> stringResource(R.string.analytics_unavailable)
+                        },
                         if (report?.isRevenueAvailable == true) {
                             report.percentageChange(currentMetrics.revenue, previousMetrics.revenue)
                         } else {
                             null
+                        },
+                        // The hourly range has no revenue of its own; it shows the last booked day.
+                        caption = bookedRevenue?.let {
+                            stringResource(R.string.analytics_revenue_booked_on, formatBookedDay(it.startTime))
                         },
                     ),
                     modifier = Modifier.padding(top = 10.dp),
@@ -315,6 +325,7 @@ private fun AnalyticsReport.analyticsAvailabilityMessage(): String = when (coreS
     AnalyticsStatus.TIMED_OUT -> stringResource(R.string.analytics_status_timeout)
     AnalyticsStatus.UNREACHABLE -> stringResource(R.string.analytics_status_unreachable)
     AnalyticsStatus.DECODE_FAILED -> stringResource(R.string.analytics_status_decode)
+    AnalyticsStatus.NO_DATA -> stringResource(R.string.analytics_status_no_data)
     else -> stringResource(R.string.analytics_status_failed, coreStatus)
 }
 
@@ -347,3 +358,11 @@ private fun projectHealth(projects: List<Project>): List<HealthIssue> {
         ),
     )
 }
+
+/** "4 Dec" for the day a booked-revenue figure belongs to, in the viewer's time zone. */
+private fun formatBookedDay(startTime: String): String =
+    runCatching {
+        java.time.Instant.parse(startTime)
+            .atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))
+    }.getOrDefault("")

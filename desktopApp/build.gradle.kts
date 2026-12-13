@@ -1,6 +1,6 @@
 import dev.nucleusframework.desktop.application.dsl.TargetFormat
 
-version = "3.4.0"
+version = "3.5.0"
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -103,10 +103,13 @@ nucleus.application {
 
     nativeDistributions {
         // Each target builds on its own system: MSI on Windows, the Linux packages on Linux.
-        targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
-        enableAotCache = true
+        targetFormats(TargetFormat.Msi, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Flatpak)
+        // The AOT cache checks each jar's path and modification time. A Flatpak installs
+        // under /app with every mtime zeroed by ostree, so the cache never matches there and
+        // only adds 66 MB; the Flatpak build passes -Pryntra.aotCache=false.
+        enableAotCache = providers.gradleProperty("ryntra.aotCache").orNull != "false"
         packageName = "Ryntra"
-        packageVersion = "3.4.0"
+        packageVersion = "3.5.0"
         description = "Unofficial Modrinth dashboard"
         homepage = "https://github.com/Ryntra-App/Ryntra"
 
@@ -140,6 +143,30 @@ nucleus.application {
                 "wl-clipboard | xclip",
             )
             rpmRequires = listOf("libXtst", "libglvnd-egl", "libglvnd-gles", "libglvnd-glx", "xdg-utils", "libsecret", "zenity", "wl-clipboard")
+
+            // The window is Tao on GTK 3, which the GNOME runtime ships and the plain
+            // freedesktop one does not. Links and file dialogs go through portals.
+            //
+            // The session bus is given whole rather than filtered: Nucleus's tray library
+            // sends a message xdg-dbus-proxy cannot parse, the proxy drops the connection and
+            // the icon is lost wherever there is no XEmbed fallback (Wayland). Notifications
+            // and the keyring use the same bus. Flathub would want this narrowed, which needs
+            // a fix in Nucleus first.
+            flatpak {
+                runtime = "org.gnome.Platform"
+                runtimeVersion = "49"
+                sdk = "org.gnome.Sdk"
+                finishArgs = listOf(
+                    "--share=ipc",
+                    "--share=network",
+                    "--socket=wayland",
+                    "--socket=fallback-x11",
+                    "--device=dri",
+                    "--socket=session-bus",
+                    "--filesystem=xdg-download",
+                    "--filesystem=xdg-pictures",
+                )
+            }
         }
 
         windows {

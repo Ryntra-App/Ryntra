@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.ryntra.mobile.R
 import com.composables.icons.lucide.Bell
+import com.composables.icons.lucide.Compass
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Search
 import com.ryntra.mobile.preferences.GlassQuality
@@ -177,7 +178,7 @@ private fun PlatformTopBar(
     val actionsContent: @Composable RowScope.() -> Unit = {
         if (onSearchClick != null) {
             IconButton(onClick = onSearchClick) {
-                Icon(imageVector = Lucide.Search, contentDescription = searchDescription)
+                Icon(imageVector = Lucide.Compass, contentDescription = searchDescription)
             }
         }
         if (onNotificationsClick != null) {

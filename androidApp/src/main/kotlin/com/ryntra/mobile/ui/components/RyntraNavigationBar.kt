@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.composables.icons.lucide.Bell
 import com.composables.icons.lucide.ChevronLeft
+import com.composables.icons.lucide.Compass
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Search
 import com.ryntra.mobile.R
@@ -205,7 +206,7 @@ private fun BarActions(
     BarCapsule {
         if (onSearchClick != null) {
             BarIcon(onClick = onSearchClick) {
-                RyntraIcon(Lucide.Search, contentDescription = searchDescription, tint = colors.labelPrimary, modifier = Modifier.size(20.dp))
+                RyntraIcon(Lucide.Compass, contentDescription = searchDescription, tint = colors.labelPrimary, modifier = Modifier.size(20.dp))
             }
         }
         if (onNotificationsClick != null) {

@@ -258,7 +258,7 @@ final class AppModel: ObservableObject {
     }
 
     func loadAnalytics(projects: [Project], rangeDays: Int) async {
-        guard [7, 30, 90, 180].contains(rangeDays) else { return }
+        guard AnalyticsRange.shared.isSupported(rangeDays: Int32(rangeDays)) else { return }
         let projectIDs = projects.map(\.id)
         let requestKey = "\(rangeDays):\(projectIDs.joined(separator: ","))"
         analyticsRangeDays = rangeDays
@@ -490,6 +490,10 @@ final class AppModel: ObservableObject {
 
     func loadLiveDownloadRate(projectID: String?) async throws -> Double {
         try await controller.loadLiveDownloadRate(projectId: projectID).doubleValue
+    }
+
+    func loadYearInReview(year: Int) async throws -> YearInReview {
+        try await controller.loadYearInReview(year: Int32(year))
     }
 
     func loadOrganizationLimits() async throws -> OrganizationLimits {
@@ -763,7 +767,7 @@ final class AppModel: ObservableObject {
             guard !parts.isEmpty, parts.count <= 3 else { return nil }
             return parts.map(String.init).compactMap(Int.init)
         }
-        guard let candidate = components(candidate), let current = components("3.4.0") else { return false }
+        guard let candidate = components(candidate), let current = components("3.5.0") else { return false }
         let left = candidate + Array(repeating: 0, count: max(0, 3 - candidate.count))
         let right = current + Array(repeating: 0, count: max(0, 3 - current.count))
         return zip(left, right).first { $0 != $1 }.map { $0.0 > $0.1 } ?? false

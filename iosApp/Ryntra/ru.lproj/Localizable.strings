@@ -728,6 +728,9 @@
 "Modrinth took too long to answer. Long ranges take longer to compute." = "Modrinth не успел ответить. Длинные периоды считаются дольше.";
 "Could not reach Modrinth. Check your connection." = "Нет связи с Modrinth. Проверьте подключение.";
 "Modrinth sent analytics Ryntra could not read." = "Modrinth прислал аналитику, которую не удалось прочитать.";
+"Modrinth answered without any figures. Its analytics are probably catching up; try again in a moment." = "Modrinth ответил без цифр: скорее всего, его статистика ещё догоняет. Попробуйте ещё раз через минуту.";
+"Daily only" = "Только по дням";
+"Booked %@" = "Начислено %@";
 "Modrinth could not load analytics (error %d)." = "Modrinth не смог загрузить аналитику (ошибка %d).";
 
 /* Wallet */
@@ -906,3 +909,50 @@
 
 /* Share cards */
 "%@ downloads · %@ followers" = "%@ загрузок · %@ подписчиков";
+
+/* Year in review */
+"Gathering your year" = "Собираем твой год";
+"Modrinth is asked about every month separately, so this takes a few seconds." = "Modrinth спрашиваем про каждый месяц отдельно, это займёт несколько секунд.";
+"Could not load the whole year" = "Не получилось загрузить весь год";
+"Modrinth did not answer for every month. Nothing is shown rather than a year with gaps in it." = "Modrinth ответил не за все месяцы. Лучше ничего не показать, чем год с дырами.";
+"Share" = "Поделиться";
+"Watch again" = "Смотреть снова";
+"Year in review" = "Итоги года";
+"Project of the year" = "Проект года";
+"Page views" = "Просмотры";
+"Best month" = "Лучший месяц";
+"New projects" = "Новые проекты";
+"Earned" = "Заработано";
+"Followers today" = "Подписчики сейчас";
+"Your %d in review" = "Твои итоги %d";
+"Downloads, releases and the projects that carried your year" = "Загрузки, релизы и проекты, на которых держался твой год";
+"This was your %d on Modrinth" = "Таким был твой %d на Modrinth";
+"Downloads in %d" = "Загрузки за %d";
+"times someone downloaded your work" = "раз кто-то скачал твою работу";
+"That is %@ of every download your projects have ever had." = "Это %@ от всех загрузок твоих проектов за всё время.";
+"Month by month" = "Месяц за месяцем";
+"%@ was your biggest month" = "%@ стал твоим главным месяцем";
+"downloads in your best month" = "загрузки за лучший месяц";
+"downloads this year" = "загрузки за год";
+"%@ of all your downloads this year came from it." = "На него пришлось %@ всех твоих загрузок за год.";
+"Your top %d" = "Твой топ-%d";
+"The projects that carried %d" = "Проекты, на которых держался %d";
+"Reach" = "Охват";
+"views on your project pages" = "просмотры страниц твоих проектов";
+"hours played" = "часы в игре";
+"versions shipped this year" = "версии, выпущенные за год";
+"projects updated" = "проекты с обновлениями";
+"Minecraft versions supported" = "версии Minecraft";
+"%@ got the most love: %d versions" = "Больше всего внимания получил %@: версий — %d";
+"New in %d" = "Новое в %d";
+"projects you published" = "новые опубликованные проекты";
+"and %d more" = "и ещё %d";
+"Earnings" = "Доход";
+"earned on Modrinth in %d" = "заработано на Modrinth за %d";
+"withdrawn to your payout methods" = "выведено на твои способы выплат";
+"1 January to 31 December %d" = "С 1 января по 31 декабря %d";
+"1 January to %@, so far" = "С 1 января по %@, пока что";
+"more than over the same dates in %d" = "больше, чем за те же даты в %d";
+"less than over the same dates in %d" = "меньше, чем за те же даты в %d";
+"Hide earnings" = "Скрыть доход";
+"Show earnings" = "Показать доход";

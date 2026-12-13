@@ -53,6 +53,9 @@
 		A046 /* MarkdownEmbedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B053 /* MarkdownEmbedView.swift */; };
 		A047 /* OrganizationManagementViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B054 /* OrganizationManagementViews.swift */; };
 		A048 /* LiveDownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B055 /* LiveDownloadsView.swift */; };
+		A049 /* YearInReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B056 /* YearInReviewView.swift */; };
+		A04A /* YearInReviewStories.swift in Sources */ = {isa = PBXBuildFile; fileRef = B057 /* YearInReviewStories.swift */; };
+		A04B /* YearInReviewScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B058 /* YearInReviewScenes.swift */; };
 		A042 /* ProjectShareCardStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B049 /* ProjectShareCardStudio.swift */; };
 		A043 /* MarkdownProjectEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B050 /* MarkdownProjectEditor.swift */; };
 /* End PBXBuildFile section */
@@ -108,6 +111,9 @@
 		B053 /* MarkdownEmbedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEmbedView.swift; sourceTree = "<group>"; };
 		B054 /* OrganizationManagementViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizationManagementViews.swift; sourceTree = "<group>"; };
 		B055 /* LiveDownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDownloadsView.swift; sourceTree = "<group>"; };
+		B056 /* YearInReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewView.swift; sourceTree = "<group>"; };
+		B057 /* YearInReviewStories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewStories.swift; sourceTree = "<group>"; };
+		B058 /* YearInReviewScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewScenes.swift; sourceTree = "<group>"; };
 		B049 /* ProjectShareCardStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectShareCardStudio.swift; sourceTree = "<group>"; };
 		B050 /* MarkdownProjectEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownProjectEditor.swift; sourceTree = "<group>"; };
 		B044 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-macOS.plist"; sourceTree = "<group>"; };
@@ -160,6 +166,9 @@
 				B016 /* RyntraChrome.swift */,
 				B015 /* OverviewView.swift */,
 				B055 /* LiveDownloadsView.swift */,
+				B056 /* YearInReviewView.swift */,
+				B057 /* YearInReviewStories.swift */,
+				B058 /* YearInReviewScenes.swift */,
 				B017 /* AnalyticsView.swift */,
 				B025 /* AnalyticsTrendView.swift */,
 				B026 /* AnalyticsBreakdownView.swift */,
@@ -353,6 +362,9 @@
 				A014 /* RyntraChrome.swift in Sources */,
 				A013 /* OverviewView.swift in Sources */,
 				A048 /* LiveDownloadsView.swift in Sources */,
+				A049 /* YearInReviewView.swift in Sources */,
+				A04A /* YearInReviewStories.swift in Sources */,
+				A04B /* YearInReviewScenes.swift in Sources */,
 				A015 /* AnalyticsView.swift in Sources */,
 				A023 /* AnalyticsTrendView.swift in Sources */,
 				A024 /* AnalyticsBreakdownView.swift in Sources */,
@@ -426,7 +438,7 @@
 				CODE_SIGN_ENTITLEMENTS = Ryntra/Ryntra.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Ryntra/Ryntra-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 30400;
+				CURRENT_PROJECT_VERSION = 30500;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -440,7 +452,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 3.4.0;
+				MARKETING_VERSION = 3.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ryntra.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RYNTRA_BACKEND_URL = "https://authrinthy.sawiq.org";
@@ -464,7 +476,7 @@
 				CODE_SIGN_ENTITLEMENTS = Ryntra/Ryntra.entitlements;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "Ryntra/Ryntra-macOS.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 30400;
+				CURRENT_PROJECT_VERSION = 30500;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -477,7 +489,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 3.4.0;
+				MARKETING_VERSION = 3.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ryntra.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RYNTRA_BACKEND_URL = "https://authrinthy.sawiq.org";

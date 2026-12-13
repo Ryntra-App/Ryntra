@@ -109,6 +109,7 @@ fun RyntraApp(viewModel: RyntraViewModel) {
                         organizationManagement = viewModel.organizationManagement,
                         organizationManagementState = organizationManagementState,
                         onLoadLiveTotals = viewModel::loadLiveTotals,
+                        onLoadYearInReview = viewModel::loadYearInReview,
                         onLoadLiveDownloadRate = viewModel::loadLiveDownloadRate,
                         onUpdateProfile = viewModel::updateProfile,
                         onChangeAvatar = viewModel::changeAvatar,

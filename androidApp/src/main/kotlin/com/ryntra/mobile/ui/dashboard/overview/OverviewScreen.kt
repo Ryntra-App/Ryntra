@@ -17,6 +17,7 @@ import androidx.compose.ui.res.pluralStringResource
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.components.RyntraEmptyState
 import com.ryntra.mobile.ui.dashboard.projects.ProjectRow
+import com.ryntra.mobile.ui.dashboard.recap.RecapBanner
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.shared.model.Dashboard
 import com.ryntra.shared.model.Project
@@ -26,6 +27,8 @@ fun OverviewScreen(
     dashboard: Dashboard,
     onProjectClick: (Project) -> Unit = {},
     onOpenLiveCounter: (() -> Unit)? = null,
+    recapYear: Int? = null,
+    onOpenYearInReview: () -> Unit = {},
 ) {
     val snapshot = remember(dashboard.projects) { dashboard.createOverviewSnapshot() }
 
@@ -44,6 +47,9 @@ fun OverviewScreen(
                 organizationCount = dashboard.organizations.size,
                 snapshot = snapshot,
             )
+            recapYear?.let { year ->
+                RecapBanner(year = year, onOpen = onOpenYearInReview, modifier = Modifier.padding(top = 16.dp))
+            }
             onOpenLiveCounter?.let { open ->
                 RyntraSecondaryButton(
                     text = stringResource(R.string.live_open),

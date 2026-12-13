@@ -90,10 +90,13 @@ import com.ryntra.mobile.ui.dashboard.analytics.AnalyticsScreen
 import com.ryntra.mobile.ui.dashboard.organizations.OrganizationDetailScreen
 import com.ryntra.mobile.ui.dashboard.organizations.OrganizationsScreen
 import com.ryntra.mobile.ui.dashboard.live.LiveDownloadsScreen
+import com.ryntra.mobile.ui.dashboard.recap.YearInReviewScreen
+import com.ryntra.mobile.ui.dashboard.recap.currentRecapYear
 import com.ryntra.mobile.ui.dashboard.overview.OverviewScreen
 import com.ryntra.mobile.ui.dashboard.project.ProjectDetailScreen
 import com.ryntra.mobile.ui.dashboard.projects.ProjectsScreen
 import com.ryntra.mobile.ui.dashboard.project.create.CreateProjectDialog
+import com.ryntra.shared.model.YearInReview
 import com.ryntra.shared.model.Dashboard
 import com.ryntra.shared.model.Organization
 import com.ryntra.shared.model.LiveTotals
@@ -148,6 +151,7 @@ fun DashboardScreen(
     organizationManagement: OrganizationManagementModel? = null,
     organizationManagementState: OrganizationManagementState = OrganizationManagementState(),
     onLoadLiveTotals: (suspend (String?) -> LiveTotals)? = null,
+    onLoadYearInReview: (suspend (Int) -> YearInReview)? = null,
     onLoadLiveDownloadRate: suspend (String?) -> Double = { 0.0 },
     profileUpdate: ProfileUpdateState = ProfileUpdateState(),
     onUpdateProfile: (String, String, String) -> Unit = { _, _, _ -> },
@@ -233,6 +237,8 @@ fun DashboardScreen(
     var isWalletVisible by rememberSaveable { mutableStateOf(false) }
     var isCreatingProject by rememberSaveable { mutableStateOf(false) }
     var isLiveCounterOpen by rememberSaveable { mutableStateOf(false) }
+    var openRecapYear by rememberSaveable { mutableStateOf<Int?>(null) }
+    val recapYear = remember { currentRecapYear() }.takeIf { onLoadYearInReview != null && dashboard.projects.isNotEmpty() }
     val snackbarHostState = remember { SnackbarHostState() }
     var retainedProjectDetail by remember { mutableStateOf<ProjectDetailState?>(null) }
     var retainedOrganizationDetail by remember { mutableStateOf<OrganizationDetailState?>(null) }
@@ -266,6 +272,14 @@ fun DashboardScreen(
         isBrowseVisible -> DashboardLayer.Browse
         isWalletVisible -> DashboardLayer.Wallet
         else -> DashboardLayer.Tabs
+    }
+    val shownRecapYear = openRecapYear
+    if (shownRecapYear != null && onLoadYearInReview != null) {
+        YearInReviewScreen(
+            year = shownRecapYear,
+            load = onLoadYearInReview,
+            onClose = { openRecapYear = null },
+        )
     }
     if (isLiveCounterOpen && onLoadLiveTotals != null) {
         LiveDownloadsScreen(
@@ -427,7 +441,7 @@ fun DashboardScreen(
         ),
         search = PaneSearch(
             text = browse.query.text,
-            placeholder = stringResource(R.string.browse_search_placeholder),
+            placeholder = stringResource(R.string.browse_open),
             shortcutHint = "Ctrl+F",
             clearDescription = stringResource(R.string.common_clear_search),
             focusRequester = searchFocus,
@@ -711,6 +725,8 @@ fun DashboardScreen(
                                 } else {
                                     null
                                 },
+                                recapYear = recapYear,
+                                onOpenYearInReview = { openRecapYear = recapYear },
                             )
                             DashboardDestination.Projects -> ProjectsScreen(
                                 projects = dashboard.projects,

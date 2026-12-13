@@ -233,9 +233,14 @@ struct AnalyticsTrendView: View {
 
     /// A point stands for a bucket of several days on long ranges
     /// (`AnalyticsResolution`), so the label steps back by the bucket length rather
-    /// than by one day per point.
+    /// than by one day per point. On the last 24 hours each point is an hour.
     private func dateLabel(_ index: Int) -> String {
         guard !aggregateValues.isEmpty else { return "" }
+        if AnalyticsRange.shared.isHourly(rangeDays: Int32(rangeDays)) {
+            let hoursAgo = max(aggregateValues.count - 1 - index, 0)
+            let date = Calendar.current.date(byAdding: .hour, value: -hoursAgo, to: Date()) ?? Date()
+            return date.formatted(.dateTime.hour())
+        }
         let daysPerPoint = Double(rangeDays) / Double(aggregateValues.count)
         let pointsAgo = max(aggregateValues.count - 1 - index, 0)
         let daysAgo = Int((Double(pointsAgo) * daysPerPoint).rounded())

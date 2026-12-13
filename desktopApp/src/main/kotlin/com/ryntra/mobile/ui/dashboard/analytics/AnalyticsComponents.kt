@@ -44,6 +44,8 @@ internal data class MetricValue(
     val label: String,
     val value: String,
     val change: Double? = null,
+    /** A plain note shown where the change would be, for a value that has no comparison. */
+    val caption: String? = null,
 )
 
 @Composable
@@ -111,6 +113,14 @@ private fun AnalyticsMetricCard(
             Text(
                 text = stringResource(R.string.analytics_vs_previous, change),
                 color = color,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 5.dp),
+            )
+        } ?: metric.caption?.let { caption ->
+            Text(
+                text = caption,
+                color = RyntraDesign.colors.labelSecondary,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 modifier = Modifier.padding(top = 5.dp),

@@ -9,6 +9,8 @@ struct OverviewView: View {
     let dashboard: Dashboard
     var onProjectTap: (Project) -> Void = { _ in }
     @State private var isLiveCounterOpen = false
+    @State private var recapYear = currentRecapYear()
+    @State private var isRecapOpen = false
 
     private var totalDownloads: Int64 {
         dashboard.projects.reduce(0) { $0 + $1.downloads }
@@ -80,6 +82,11 @@ struct OverviewView: View {
                     .padding(.bottom, 14)
 
                 portfolioSummary
+
+                if let recapYear, !dashboard.projects.isEmpty {
+                    RecapBanner(year: recapYear) { isRecapOpen = true }
+                        .padding(.top, 16)
+                }
 
                 if showLiveDownloadsButton {
                     Button {
@@ -157,9 +164,15 @@ struct OverviewView: View {
         .sheet(isPresented: $isLiveCounterOpen) {
             LiveDownloadsView(projects: dashboard.projects).environmentObject(model)
         }
+        .sheet(isPresented: $isRecapOpen) {
+            if let recapYear { YearInReviewView(year: recapYear).environmentObject(model) }
+        }
 #else
         .fullScreenCover(isPresented: $isLiveCounterOpen) {
             LiveDownloadsView(projects: dashboard.projects).environmentObject(model)
+        }
+        .fullScreenCover(isPresented: $isRecapOpen) {
+            if let recapYear { YearInReviewView(year: recapYear).environmentObject(model) }
         }
 #endif
     }

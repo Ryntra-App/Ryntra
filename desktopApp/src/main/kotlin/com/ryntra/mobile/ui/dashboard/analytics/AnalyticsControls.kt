@@ -1,5 +1,6 @@
 package com.ryntra.mobile.ui.dashboard.analytics
 
+import com.ryntra.shared.model.AnalyticsRange
 import com.ryntra.mobile.ui.components.RyntraChoiceGroup
 import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.shape.CircleShape
@@ -51,7 +52,7 @@ import com.ryntra.mobile.ui.theme.RyntraDesign
 
 import com.ryntra.shared.model.Project
 
-private val analyticsRanges = listOf(7, 30, 90, 180)
+private val analyticsRanges = AnalyticsRange.all
 
 @Composable
 internal fun AnalyticsRangeHeader(
@@ -181,7 +182,7 @@ private fun RangePicker(selectedDays: Int, onSelect: (Int) -> Unit) {
                     .padding(horizontal = 10.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.analytics_days_short, days),
+                    text = rangeLabel(days),
                     color = contentColor,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
@@ -283,8 +284,17 @@ private fun PlatformRangeHeader(
             options = analyticsRanges,
             isChecked = { it == selectedDays },
             onToggle = onSelect,
-            label = { stringResource(R.string.analytics_days_short, it) },
+            label = { rangeLabel(it) },
             modifier = Modifier.padding(top = 14.dp),
         )
     }
 }
+
+/** "24h" for the hourly range, "7d" and so on for the rest. */
+@Composable
+private fun rangeLabel(days: Int): String =
+    if (AnalyticsRange.isHourly(days)) {
+        stringResource(R.string.analytics_range_24h)
+    } else {
+        stringResource(R.string.analytics_days_short, days)
+    }

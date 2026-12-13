@@ -34,6 +34,7 @@ import com.ryntra.mobile.platform.TraySetting
 import com.ryntra.mobile.strings.stringFor
 import com.ryntra.mobile.platform.DesktopOs
 import com.ryntra.mobile.platform.DesktopPlatform
+import com.ryntra.mobile.platform.WindowClipboard
 import com.ryntra.mobile.platform.ToastHost
 import com.ryntra.mobile.strings.LocalRyntraLocale
 import com.ryntra.mobile.strings.RyntraStrings
@@ -110,7 +111,6 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
     }
 
     val scope = rememberCoroutineScope()
-    val uriHandler = LocalUriHandler.current
 
     // A clicked toast brings the window back and opens what it was about.
     val notifier = remember {
@@ -125,6 +125,8 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
         })
     }
     TrimMemoryWhenMinimized(nucleusWindow)
+    // Copies made outside composition (share cards, links) go through the window's clipboard.
+    WindowClipboard.Register()
     val isSignedIn = state.dashboardPresentation() != null
     LaunchedEffect(preferences.localNotificationsEnabled, isSignedIn) {
         notifier.setEnabled(preferences.localNotificationsEnabled && isSignedIn)
@@ -219,6 +221,7 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
                                     organizationManagement = viewModel.organizationManagement,
                                     organizationManagementState = organizationManagementState,
                                     onLoadLiveTotals = viewModel::loadLiveTotals,
+                                    onLoadYearInReview = viewModel::loadYearInReview,
                                     onLoadLiveDownloadRate = viewModel::loadLiveDownloadRate,
                                     onUpdateProfile = viewModel::updateProfile,
                                     onChangeAvatar = viewModel::changeAvatar,
@@ -313,7 +316,9 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
                                         val url = update.downloadUrl
                                             ?.takeIf { DesktopOs.current == DesktopOs.Windows }
                                             ?: update.releaseUrl
-                                        uriHandler.openUri(url)
+                                        // Read at the top of this function, LocalUriHandler was
+                                        // still Compose's AWT default, which crashes without AWT.
+                                        ShellUriHandler.openUri(url)
                                         updateInstaller.reset()
                                         viewModel.dismissAppUpdate()
                                     }
