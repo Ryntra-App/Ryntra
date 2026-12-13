@@ -18,13 +18,16 @@ import java.util.concurrent.TimeUnit
  *
  * Linux: a hidden per-user .desktop entry claims the x-scheme-handler MIME types and is
  * made their default with xdg-mime. It points at the AppImage when run from one, since
- * the mounted path changes on every launch.
+ * the mounted path changes on every launch. A Flatpak is left alone: its exported desktop
+ * entry already claims the scheme, and an entry written from inside the sandbox would
+ * name a path the host cannot run.
  *
  * Development runs launch through `java`, which cannot own a protocol, so registration
  * is skipped there; sign in with a token while developing.
  */
 object RyntraProtocol {
     fun registerForPackagedApp() {
+        if (System.getenv("FLATPAK_ID") != null) return
         val executable = launchedExecutable() ?: return
         if (!File(executable).name.contains("ryntra", ignoreCase = true)) return
         when (DesktopOs.current) {

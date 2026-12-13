@@ -5,9 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The Linux implementation of [PlatformShell], built on the tools every desktop ships:
- * xdg-open for links, wl-clipboard on Wayland and xclip / xsel on X11 for the clipboard,
- * and the desktop's own file dialog through kdialog on KDE or zenity elsewhere.
+ * The Linux implementation of [PlatformShell]: xdg-open for links, the window's GTK
+ * clipboard (wl-clipboard or xclip / xsel before a window exists), and the XDG Desktop
+ * Portal's file dialogs, with kdialog or zenity where no portal answers. The GTK clipboard
+ * and the portal are what make the Flatpak build work, since its runtime has none of the
+ * command-line tools.
  *
  * When a tool is missing the action fails with a message naming the package to install,
  * rather than doing nothing.
@@ -24,6 +26,8 @@ object LinuxShell : PlatformShell {
     // ---- Clipboard ----
 
     override fun copyText(text: String) {
+        // The window's GTK clipboard first: it follows Wayland or X11 and works in a Flatpak.
+        if (WindowClipboard.copyText(text)) return
         val bytes = text.toByteArray(Charsets.UTF_8)
         val copied = when {
             isWayland && SystemCommands.isAvailable("wl-copy") ->
@@ -38,6 +42,7 @@ object LinuxShell : PlatformShell {
     }
 
     override fun copyImage(width: Int, height: Int, bgraTopDown: ByteArray, png: ByteArray) {
+        if (WindowClipboard.copyPng(png)) return
         val copied = when {
             isWayland && SystemCommands.isAvailable("wl-copy") ->
                 SystemCommands.launch(listOf("wl-copy", "--type", "image/png"), png)
@@ -55,6 +60,8 @@ object LinuxShell : PlatformShell {
 
     override suspend fun pickFiles(title: String, filter: PlatformShell.FileFilter?, multiple: Boolean): List<File> =
         withContext(Dispatchers.IO) {
+            // The portal is the desktop's own dialog and the only one inside a Flatpak.
+            XdgFileChooserPortal.openFiles(title, filter, multiple)?.let { return@withContext it }
             val command: List<String> = when (dialogTool()) {
                 DialogTool.KDialog -> buildList<String> {
                     add("kdialog"); add("--title"); add(title)
@@ -76,6 +83,7 @@ object LinuxShell : PlatformShell {
         }
 
     override suspend fun pickSaveLocation(title: String, suggestedName: String): File? = withContext(Dispatchers.IO) {
+        XdgFileChooserPortal.saveFile(title, suggestedName)?.let { return@withContext it.firstOrNull() }
         val extension = suggestedName.substringAfterLast('.', "").takeIf(String::isNotBlank)
         val filter = extension?.let { PlatformShell.FileFilter(it.uppercase(), listOf(it)) }
         val start = File(home, suggestedName).path
