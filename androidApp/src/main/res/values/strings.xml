@@ -1164,8 +1164,8 @@
     <string name="people_no_projects_hint">%1$s has not published anything on Modrinth.</string>
     <string name="people_open_modrinth">Open on Modrinth</string>
     <string name="followed_title">Followed projects</string>
-    <string name="followed_mute_note">Muting stops Ryntra from alerting you about a project's updates. Modrinth itself has no such switch, so its site and e-mails still show them.</string>
-    <string name="followed_empty">You don't follow any projects</string>
+    <string name="followed_mute_note">Muting stops Ryntra from alerting you about a project\'s updates. Modrinth itself has no such switch, so its site and e-mails still show them.</string>
+    <string name="followed_empty">You don\'t follow any projects</string>
     <string name="followed_empty_hint">Follow projects on Modrinth to keep up with their updates here.</string>
     <string name="followed_downloads">%1$s downloads</string>
     <string name="followed_updated">updated %1$s</string>
