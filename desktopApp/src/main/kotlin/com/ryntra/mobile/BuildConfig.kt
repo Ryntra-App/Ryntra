@@ -5,7 +5,7 @@ package com.ryntra.mobile
  * step with the desktop distribution version in desktopApp/build.gradle.kts.
  */
 object BuildConfig {
-    const val VERSION_NAME = "3.5.0"
+    const val VERSION_NAME = "3.6.0"
 
     /** The auth relay that brokers Modrinth OAuth. Overridable via RYNTRA_BACKEND_URL. */
     val BACKEND_URL: String =

@@ -1,6 +1,6 @@
 import dev.nucleusframework.desktop.application.dsl.TargetFormat
 
-version = "3.5.0"
+version = "3.6.0"
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -109,7 +109,7 @@ nucleus.application {
         // only adds 66 MB; the Flatpak build passes -Pryntra.aotCache=false.
         enableAotCache = providers.gradleProperty("ryntra.aotCache").orNull != "false"
         packageName = "Ryntra"
-        packageVersion = "3.5.0"
+        packageVersion = "3.6.0"
         description = "Unofficial Modrinth dashboard"
         homepage = "https://github.com/Ryntra-App/Ryntra"
 
