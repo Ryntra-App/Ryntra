@@ -1,5 +1,6 @@
 package com.ryntra.desktop
 
+import com.ryntra.mobile.BuildConfig
 import dev.nucleusframework.updater.NucleusUpdater
 import dev.nucleusframework.updater.UpdateInfo
 import dev.nucleusframework.updater.UpdateResult
@@ -45,6 +46,9 @@ sealed interface DesktopUpdateState {
 class DesktopUpdateInstaller {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val updater = NucleusUpdater {
+        // The updater reads jpackage.app-version by default, which the native image build
+        // does not set; it then compares against 0.1.0 and would offer any release at all
+        currentVersion = BuildConfig.VERSION_NAME
         provider = GitHubProvider(owner = "Ryntra-App", repo = "Ryntra")
     }
     private val mutableState = MutableStateFlow<DesktopUpdateState>(DesktopUpdateState.Unavailable)
