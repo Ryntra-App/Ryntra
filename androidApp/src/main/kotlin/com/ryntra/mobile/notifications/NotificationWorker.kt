@@ -16,6 +16,7 @@ import com.ryntra.mobile.R
 import com.ryntra.mobile.preferences.AppLocale
 import com.ryntra.mobile.security.SecureTokenStore
 import com.ryntra.shared.model.ModrinthNotification
+import com.ryntra.shared.model.NotificationMutes
 import com.ryntra.shared.network.NotificationPollingClient
 import com.ryntra.shared.network.ApiException
 import kotlinx.coroutines.CancellationException
@@ -54,7 +55,10 @@ class NotificationWorker(
         val knownIds = store.knownIds()
         val newUnread = notifications.filter { !it.read && it.id !in knownIds }
         val badgeStore = NotificationBadgeStore(applicationContext)
-        val unseen = newUnread.filter { badgeStore.recordPush(it.id) }
+        val mutedKeys = NotificationMuteStore(applicationContext).mutedKeys.value
+        val unseen = newUnread
+            .filter { badgeStore.recordPush(it.id) }
+            .filterNot { NotificationMutes.isMuted(it, mutedKeys) }
         if (canPostNotifications()) unseen.take(MAX_PER_RUN).forEach(::showNotification)
         if (unseen.isNotEmpty()) NotificationRefreshSignal.send(applicationContext)
         store.updateKnownIds((currentIds + knownIds).distinct())

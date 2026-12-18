@@ -184,7 +184,11 @@ final class LocalNotificationManager {
         }
 
         let knownIDs = Set(defaults.stringArray(forKey: knownIDsKey) ?? [])
-        let newUnread = notifications.filter { !$0.read && !knownIDs.contains($0.id) }.prefix(5)
+        let mutedKeys = Set(defaults.stringArray(forKey: AppModel.mutedProjectsKey) ?? [])
+        let newUnread = notifications
+            .filter { !$0.read && !knownIDs.contains($0.id) }
+            .filter { !NotificationMutes.shared.isMuted(notification: $0, mutedKeys: mutedKeys) }
+            .prefix(5)
         if !newUnread.isEmpty {
             let cachedCount = defaults.integer(forKey: "cachedUnreadNotificationCount")
             defaults.set(cachedCount + newUnread.count, forKey: "cachedUnreadNotificationCount")

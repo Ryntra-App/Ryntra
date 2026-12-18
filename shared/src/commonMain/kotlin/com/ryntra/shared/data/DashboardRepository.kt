@@ -28,6 +28,9 @@ import com.ryntra.shared.model.OrganizationEdit
 import com.ryntra.shared.model.OrganizationLimits
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModerationThread
+import com.ryntra.shared.model.PeopleSearch
+import com.ryntra.shared.model.PersonResult
+import com.ryntra.shared.model.UserProfile
 import com.ryntra.shared.model.ProjectMember
 import com.ryntra.shared.model.ProjectMemberUpdate
 import com.ryntra.shared.model.ProjectTeamRoster
@@ -396,6 +399,46 @@ class DashboardRepository(
 
     suspend fun findUser(username: String, token: String): Account? = api.findUser(username, token)
 
+    /** The profile's three parts are independent requests, so they go out together. */
+    suspend fun loadUserProfile(idOrUsername: String, token: String): UserProfile? = coroutineScope {
+        val account = api.findUser(idOrUsername, token) ?: return@coroutineScope null
+        val projects = async { api.getProjects(account.id, token) }
+        val organizations = async { api.getOrganizations(account.id, token) }
+        UserProfile(
+            account = account,
+            projects = projects.await().sortedByDescending { it.downloads },
+            organizations = organizations.await(),
+        )
+    }
+
+    /**
+     * People for a Browse query: the exact username and the authors of matching projects.
+     * Project search carries only author names, so each candidate is looked up for its
+     * avatar; a name that no longer resolves is dropped.
+     */
+    suspend fun searchPeople(text: String, token: String): List<PersonResult> = coroutineScope {
+        val query = text.trim()
+        if (query.length < MIN_PEOPLE_QUERY) return@coroutineScope emptyList()
+        val exact = async { api.findUser(query, token) }
+        val hits = api.searchProjects(ProjectSearchQuery(text = query, limit = PEOPLE_SEARCH_HITS), token).hits
+        val authors = PeopleSearch.candidateAuthors(query, hits)
+            .map { name -> async { api.findUser(name, token) } }
+            .awaitAll()
+            .filterNotNull()
+        PeopleSearch.merge(exact.await(), authors, PeopleSearch.matchingProjectCounts(hits))
+    }
+
+    /** Rosters of several teams in one request, in the order Modrinth returns them. */
+    suspend fun loadTeams(teamIds: List<String>, token: String): List<List<ProjectMember>> =
+        teamIds.distinct().chunked(TEAMS_PER_REQUEST).flatMap { api.getTeams(it, token) }
+
+    suspend fun loadFollowedProjects(userId: String, token: String): List<Project> =
+        api.getFollowedProjects(userId, token).sortedByDescending { it.updated ?: "" }
+
+    suspend fun followProject(projectId: String, token: String) = api.followProject(projectId, token)
+
+    suspend fun unfollowProject(projectId: String, token: String) = api.unfollowProject(projectId, token)
+
     suspend fun addTeamMember(teamId: String, userId: String, token: String) = api.addTeamMember(teamId, userId, token)
 
     suspend fun updateTeamMember(teamId: String, userId: String, update: ProjectMemberUpdate, token: String) =
@@ -605,6 +648,15 @@ class DashboardRepository(
 
         /** How far back the hourly range looks for a day with booked revenue. */
         const val BOOKED_REVENUE_LOOKBACK_DAYS = 7
+
+        // One or two letters match half of Modrinth; people search waits for a real name.
+        const val MIN_PEOPLE_QUERY = 3
+
+        // Authors are drawn from the top matches only; deeper hits rarely name new people.
+        const val PEOPLE_SEARCH_HITS = 40
+
+        // Keeps the ids query string well inside URL length limits
+        const val TEAMS_PER_REQUEST = 100
 
         val DROPPED_REQUEST_RETRY_DELAY = 1.5.seconds
     }

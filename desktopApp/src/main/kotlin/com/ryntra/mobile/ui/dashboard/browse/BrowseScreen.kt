@@ -1,6 +1,7 @@
 package com.ryntra.mobile.ui.dashboard.browse
 
 import com.ryntra.mobile.platform.middleClickAutoscroll
+import com.ryntra.mobile.ui.dashboard.people.PeopleRow
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.mobile.ui.components.DesktopVerticalScrollbar
 import com.ryntra.mobile.ui.components.RyntraSearchField
@@ -39,6 +40,7 @@ import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.components.RyntraEmptyState
 import com.ryntra.mobile.ui.components.label
 import com.ryntra.mobile.ui.dashboard.projects.ProjectRow
+import com.ryntra.shared.model.Account
 import com.ryntra.shared.model.ProjectSearchHit
 import com.ryntra.shared.model.ProjectSearchQuery
 
@@ -59,6 +61,8 @@ fun BrowseScreen(
     onForgetRecentSearch: (String) -> Unit,
     onClearRecentSearches: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPerson: (Account) -> Unit = {},
+    onOpenFollowed: (() -> Unit)? = null,
     /** The desktop shell types into the search box in its navigation pane instead. */
     showSearchField: Boolean = true,
 ) {
@@ -112,6 +116,7 @@ fun BrowseScreen(
                 query = state.query,
                 onSortChange = { onQueryChange(state.query.withSort(it)) },
                 onOpenFilters = { isFilterSheetOpen = true },
+                onOpenFollowed = onOpenFollowed,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -141,6 +146,12 @@ fun BrowseScreen(
             return@LazyColumn
         }
 
+        if (state.people.isNotEmpty()) {
+            item(key = "browse-people", contentType = "people") {
+                PeopleRow(people = state.people, onOpen = onOpenPerson)
+            }
+        }
+
         if (state.isLoading) {
             item(key = "browse-loading", contentType = "loading") {
                 RyntraContentLoading()
@@ -148,7 +159,7 @@ fun BrowseScreen(
             return@LazyColumn
         }
 
-        if (state.hits.isEmpty()) {
+        if (state.hits.isEmpty() && state.people.isEmpty()) {
             item(key = "browse-empty", contentType = "empty") {
                 RyntraEmptyState(
                     title = stringResource(R.string.browse_empty),

@@ -2,6 +2,7 @@ package com.ryntra.shared.network.modrinth
 
 import com.ryntra.shared.model.Account
 import com.ryntra.shared.model.AccountProfileUpdate
+import com.ryntra.shared.model.Project
 import com.ryntra.shared.model.ProjectFileUpload
 import com.ryntra.shared.network.ApiException
 import io.ktor.client.HttpClient
@@ -39,6 +40,9 @@ internal class AccountEndpoints(
             setBody(file.bytes)
         }.ensureSuccess()
     }
+
+    suspend fun followedProjects(userId: String, token: String): List<Project> =
+        client.get("user/$userId/follows") { authorize(token) }.decode()
 
     suspend fun deleteAvatar(userId: String, token: String) {
         client.delete("user/$userId/icon") { authorize(token) }.ensureSuccess()

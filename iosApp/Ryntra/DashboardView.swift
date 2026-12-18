@@ -14,6 +14,7 @@ struct DashboardView: View {
     @State private var presentedError: String?
     @State private var routedProjects: [String: Project] = [:]
     @State private var routedOrganizations: [String: Organization] = [:]
+    @State private var routedUsers: [String: Account] = [:]
 
     enum DashboardRoute: Hashable {
         case profile
@@ -22,6 +23,8 @@ struct DashboardView: View {
         case wallet
         case project(String)
         case organization(String)
+        case user(String)
+        case followed
     }
 
 #if os(macOS)
@@ -40,6 +43,7 @@ struct DashboardView: View {
 
     var body: some View {
         withDashboardState(dashboardTabs)
+            .environment(\.openUserProfile, openUser)
     }
 
     /// State wiring shared by both navigation styles.
@@ -151,6 +155,8 @@ struct DashboardView: View {
         case .wallet: NSLocalizedString("Wallet", comment: "Screen title")
         case .project(let projectID): routedProjects[projectID]?.title ?? ""
         case .organization(let organizationID): routedOrganizations[organizationID]?.name ?? ""
+        case .user(let userID): routedUsers[userID]?.username ?? ""
+        case .followed: NSLocalizedString("Followed projects", comment: "Screen title")
         case nil: selection.label
         }
     }
@@ -166,11 +172,19 @@ struct DashboardView: View {
                 organizationCount: dashboard.organizations.count
             )
         case .notifications:
-            NotificationsView(onOpenProject: { openNotificationProject($0) })
+            NotificationsView(onOpenProject: { openNotificationProject($0) }, onOpenFollowed: { push(.followed) })
         case .browse:
-            BrowseView(onOpenHit: { openSearchHit($0) })
+            BrowseView(
+                onOpenHit: { openSearchHit($0) },
+                onOpenPerson: openUser,
+                onOpenFollowed: { push(.followed) }
+            )
         case .wallet:
             WalletScreen()
+        case .user(let userID):
+            UserProfileView(reference: userID, seed: routedUsers[userID], onOpenProject: openProject)
+        case .followed:
+            FollowedProjectsView(onOpenProject: openProject)
         case .project(let projectID):
             if let project = routedProjects[projectID] {
                 ProjectDetailView(
@@ -333,7 +347,10 @@ struct DashboardView: View {
                 usesSystemBackButton: true
             )
         case .notifications:
-            NotificationsView(onOpenProject: { openNotificationProject($0, in: destination) })
+            NotificationsView(
+                onOpenProject: { openNotificationProject($0, in: destination) },
+                onOpenFollowed: { push(.followed, in: destination) }
+            )
                 .ryntraChrome(
                     title: NSLocalizedString("Notifications", comment: "Screen title"),
                     dashboard: dashboard,
@@ -345,9 +362,41 @@ struct DashboardView: View {
                     usesSystemBackButton: true
                 )
         case .browse:
-            BrowseView(onOpenHit: { openSearchHit($0, in: destination) })
+            BrowseView(
+                onOpenHit: { openSearchHit($0, in: destination) },
+                onOpenPerson: { openUser($0, in: destination) },
+                onOpenFollowed: { push(.followed, in: destination) }
+            )
                 .ryntraChrome(
                     title: NSLocalizedString("Browse Modrinth", comment: "Screen title"),
+                    dashboard: dashboard,
+                    isRefreshing: false,
+                    onAvatarTap: {},
+                    showsBackButton: true,
+                    onBack: { pop(in: destination) },
+                    showsAvatar: false,
+                    usesSystemBackButton: true
+                )
+        case .user(let userID):
+            UserProfileView(
+                reference: userID,
+                seed: routedUsers[userID],
+                onOpenProject: { openProject($0, in: destination) }
+            )
+            .ryntraChrome(
+                title: routedUsers[userID]?.username ?? "",
+                dashboard: dashboard,
+                isRefreshing: false,
+                onAvatarTap: {},
+                showsBackButton: true,
+                onBack: { pop(in: destination) },
+                showsAvatar: false,
+                usesSystemBackButton: true
+            )
+        case .followed:
+            FollowedProjectsView(onOpenProject: { openProject($0, in: destination) })
+                .ryntraChrome(
+                    title: NSLocalizedString("Followed projects", comment: "Screen title"),
                     dashboard: dashboard,
                     isRefreshing: false,
                     onAvatarTap: {},
@@ -493,6 +542,21 @@ struct DashboardView: View {
 #else
         push(.project(project.id), in: selection)
 #endif
+    }
+
+    /// Opens a person over whatever screen showed them, in the tab that is on screen.
+    private func openUser(_ account: Account) {
+        routedUsers[account.id] = account
+#if os(macOS)
+        push(.user(account.id))
+#else
+        push(.user(account.id), in: selection)
+#endif
+    }
+
+    private func openUser(_ account: Account, in destination: RyntraDestination) {
+        routedUsers[account.id] = account
+        push(.user(account.id), in: destination)
     }
 
     private func openOrganization(_ organization: Organization, in destination: RyntraDestination) {

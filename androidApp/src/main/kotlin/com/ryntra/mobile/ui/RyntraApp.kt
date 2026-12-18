@@ -24,6 +24,9 @@ fun RyntraApp(viewModel: RyntraViewModel) {
     val oauthError by viewModel.oauthError.collectAsStateWithLifecycle()
     val projectDetail by viewModel.projectDetail.collectAsStateWithLifecycle()
     val organizationDetail by viewModel.organizationDetail.collectAsStateWithLifecycle()
+    val userProfile by viewModel.userProfile.collectAsStateWithLifecycle()
+    val followed by viewModel.followed.collectAsStateWithLifecycle()
+    val mutedProjectKeys by viewModel.mutedProjectKeys.collectAsStateWithLifecycle()
     val organizationManagementState by viewModel.organizationManagement.state.collectAsStateWithLifecycle()
     val requestedScreen by viewModel.requestedScreen.collectAsStateWithLifecycle()
     val profileUpdate by viewModel.profileUpdate.collectAsStateWithLifecycle()
@@ -110,6 +113,16 @@ fun RyntraApp(viewModel: RyntraViewModel) {
                         organizationManagementState = organizationManagementState,
                         onLoadLiveTotals = viewModel::loadLiveTotals,
                         onLoadYearInReview = viewModel::loadYearInReview,
+                        userProfile = userProfile,
+                        onOpenUserProfile = { account -> viewModel.openUserProfile(account.id, account) },
+                        onCloseUserProfile = viewModel::closeUserProfile,
+                        onRetryUserProfile = viewModel::retryUserProfile,
+                        followed = followed,
+                        mutedProjectKeys = mutedProjectKeys,
+                        onLoadFollowed = viewModel::loadFollowedProjects,
+                        onUnfollowProject = viewModel::unfollowProject,
+                        onFollowProject = viewModel::followProject,
+                        onSetProjectMuted = viewModel::setProjectMuted,
                         onLoadLiveDownloadRate = viewModel::loadLiveDownloadRate,
                         onUpdateProfile = viewModel::updateProfile,
                         onChangeAvatar = viewModel::changeAvatar,

@@ -78,6 +78,12 @@ class ModrinthApi(
 
     suspend fun getProjects(userId: String, token: String): List<Project> = projects.getForUser(userId, token)
 
+    suspend fun getFollowedProjects(userId: String, token: String): List<Project> = accounts.followedProjects(userId, token)
+
+    suspend fun followProject(projectIdOrSlug: String, token: String) = projects.follow(projectIdOrSlug, token)
+
+    suspend fun unfollowProject(projectIdOrSlug: String, token: String) = projects.unfollow(projectIdOrSlug, token)
+
     suspend fun getProject(projectIdOrSlug: String, token: String): Project = projects.get(projectIdOrSlug, token)
 
     suspend fun getProjectsByIds(projectIds: List<String>, token: String): List<Project> = projects.getMany(projectIds, token)

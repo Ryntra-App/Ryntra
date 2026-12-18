@@ -78,6 +78,9 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
     val oauthError by viewModel.oauthError.collectAsState()
     val projectDetail by viewModel.projectDetail.collectAsState()
     val organizationDetail by viewModel.organizationDetail.collectAsState()
+    val userProfile by viewModel.userProfile.collectAsState()
+    val followed by viewModel.followed.collectAsState()
+    val mutedProjectKeys by viewModel.mutedProjectKeys.collectAsState()
     val organizationManagementState by viewModel.organizationManagement.state.collectAsState()
     val requestedScreen by viewModel.requestedScreen.collectAsState()
     val profileUpdate by viewModel.profileUpdate.collectAsState()
@@ -222,6 +225,16 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
                                     organizationManagementState = organizationManagementState,
                                     onLoadLiveTotals = viewModel::loadLiveTotals,
                                     onLoadYearInReview = viewModel::loadYearInReview,
+                                    userProfile = userProfile,
+                                    onOpenUserProfile = { account -> viewModel.openUserProfile(account.id, account) },
+                                    onCloseUserProfile = viewModel::closeUserProfile,
+                                    onRetryUserProfile = viewModel::retryUserProfile,
+                                    followed = followed,
+                                    mutedProjectKeys = mutedProjectKeys,
+                                    onLoadFollowed = viewModel::loadFollowedProjects,
+                                    onUnfollowProject = viewModel::unfollowProject,
+                                    onFollowProject = viewModel::followProject,
+                                    onSetProjectMuted = viewModel::setProjectMuted,
                                     onLoadLiveDownloadRate = viewModel::loadLiveDownloadRate,
                                     onUpdateProfile = viewModel::updateProfile,
                                     onChangeAvatar = viewModel::changeAvatar,

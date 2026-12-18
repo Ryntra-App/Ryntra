@@ -107,6 +107,7 @@ struct ProjectDetailView: View {
                         organizationName: organizationName,
                         isLoading: isLoadingMembers,
                         errorMessage: memberError,
+                        isReadOnly: isReadOnly,
                         onReload: { await loadMembers() }
                     )
                 case .moderation:
@@ -152,7 +153,7 @@ struct ProjectDetailView: View {
 #endif
         .task(id: project.id) {
             async let loadedVersions: Void = loadVersions()
-            async let loadedMembers: Void = loadMembersIfAllowed()
+            async let loadedMembers: Void = loadMembers()
             async let loadedMarkdown = parseMarkdown(project.body)
             markdownBlocks = await loadedMarkdown
             _ = await (loadedVersions, loadedMembers)
@@ -369,13 +370,9 @@ struct ProjectDetailView: View {
         isLoadingMembers = false
     }
 
-    private func loadMembersIfAllowed() async {
-        guard !isReadOnly else { return }
-        await loadMembers()
-    }
-
     private var availableTabs: [ProjectDetailTab] {
-        isReadOnly ? [.overview, .versions] : ProjectDetailTab.allCases
+        // Anyone can see who makes a project; editing, disclosures and moderation stay private
+        isReadOnly ? [.overview, .versions, .members] : ProjectDetailTab.allCases
     }
 
     /// Both the editor and the disclosures tab keep unsaved work, and share the one save bar.

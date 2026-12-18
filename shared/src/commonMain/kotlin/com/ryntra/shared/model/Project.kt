@@ -42,6 +42,8 @@ data class Project(
     @SerialName("wiki_url") val wikiUrl: String? = null,
     @SerialName("discord_url") val discordUrl: String? = null,
     val published: String? = null,
+    /** ISO date Modrinth first approved the project; null until then. [published] is its creation. */
+    val approved: String? = null,
     val gallery: List<GalleryImage> = emptyList(),
     /** Packed `0xRRGGBB` Modrinth derives from the icon; the banner gradient falls back to it. */
     val color: Int? = null,

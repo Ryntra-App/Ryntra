@@ -940,12 +940,10 @@
 "Reach" = "Охват";
 "views on your project pages" = "просмотры страниц твоих проектов";
 "hours played" = "часы в игре";
-"versions shipped this year" = "версии, выпущенные за год";
 "projects updated" = "проекты с обновлениями";
 "Minecraft versions supported" = "версии Minecraft";
 "%@ got the most love: %d versions" = "Больше всего внимания получил %@: версий — %d";
 "New in %d" = "Новое в %d";
-"projects you published" = "новые опубликованные проекты";
 "and %d more" = "и ещё %d";
 "Earnings" = "Доход";
 "earned on Modrinth in %d" = "заработано на Modrinth за %d";
@@ -958,3 +956,32 @@
 "Show earnings" = "Показать доход";
 "vs last week" = "к прошлой неделе";
 "vs previous" = "к прошлому периоду";
+
+/* People and followed projects */
+"No such user" = "Такого пользователя нет";
+"Modrinth has no user called %@." = "На Modrinth нет пользователя %@.";
+"Could not load this profile" = "Не удалось загрузить профиль";
+"Joined %@" = "На Modrinth с %@";
+"Projects · %d" = "Проекты · %d";
+"%@ has no projects on Modrinth yet." = "У %@ пока нет проектов на Modrinth.";
+"Admin" = "Админ";
+"Muting stops Ryntra's own alerts about a project's updates. Modrinth itself has no such switch, so its site, e-mails and instant notifications still show them." = "Заглушённый проект перестаёт присылать уведомления Ryntra об обновлениях. На самом Modrinth такой настройки нет, поэтому сайт, письма и мгновенные уведомления их по-прежнему показывают.";
+"You don't follow any projects" = "Подписок пока нет";
+"Follow projects on Modrinth to keep up with their updates here." = "Подпишись на проекты на Modrinth, чтобы следить за их обновлениями здесь.";
+"Unfollowed %@" = "Подписка на %@ отменена";
+"Undo" = "Отменить";
+"Updates muted" = "Обновления заглушены";
+"Unmute updates from %@" = "Вернуть обновления %@";
+"Mute updates from %@" = "Заглушить обновления %@";
+"Unfollow %@" = "Отписаться от %@";
+"People" = "Люди";
+"Projects: %d" = "Проектов: %d";
+"Followed projects" = "Отслеживаемые проекты";
+"Team player" = "В команде";
+"projects you help build" = "проекты, которые ты помогаешь делать";
+"%d versions uploaded by you" = "твоих версий: %d";
+"versions you uploaded this year" = "версии, загруженные тобой за год";
+"Hold to pause · tap to go on" = "Удерживай для паузы · нажми, чтобы дальше";
+"new projects of yours came out this year" = "столько новых проектов у тебя вышло за год";
+"%@ downloads this year" = "загрузки за год: %@";
+"Mute updates from projects you follow" = "Заглушить обновления отслеживаемых проектов";

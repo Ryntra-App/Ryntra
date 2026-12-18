@@ -11,7 +11,9 @@ import com.ryntra.mobile.R
 import com.ryntra.mobile.notifications.NotificationActionReceiver
 import com.ryntra.mobile.notifications.NotificationChannels
 import com.ryntra.mobile.notifications.NotificationBadgeStore
+import com.ryntra.mobile.notifications.NotificationMuteStore
 import com.ryntra.mobile.notifications.NotificationRefreshSignal
+import com.ryntra.shared.model.NotificationMutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,6 +41,8 @@ class RyntraMessagingService : FirebaseMessagingService() {
         val notificationId = message.data["notification_id"] ?: message.messageId ?: "$title\n$body"
         if (!NotificationBadgeStore(this).recordPush(notificationId)) return
         NotificationRefreshSignal.send(this)
+        // The relay pushes every update; a project muted in Ryntra stays quiet here
+        if (NotificationMutes.isMutedLink(message.data["deep_link"], NotificationMuteStore(this).mutedKeys.value)) return
         NotificationChannels.create(this)
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP

@@ -1,5 +1,6 @@
 package com.ryntra.mobile.ui.dashboard.browse
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,8 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Clock
 import com.composables.icons.lucide.Download
+import com.composables.icons.lucide.Heart
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Package
 import com.composables.icons.lucide.X
@@ -168,4 +171,31 @@ internal fun BrowseSectionHeading(title: String, modifier: Modifier = Modifier) 
         fontWeight = FontWeight.SemiBold,
         modifier = modifier.padding(top = 18.dp, bottom = 10.dp),
     )
+}
+
+/** The way to the followed projects from the notifications, where muting is looked for. */
+@Composable
+internal fun FollowedEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = RyntraDesign.colors
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(colors.accent.copy(alpha = 0.16f)),
+        ) {
+            RyntraIcon(Lucide.Heart, contentDescription = null, tint = colors.accent, modifier = Modifier.size(19.dp))
+        }
+        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(stringResource(R.string.followed_title), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.followed_notifications_hint), color = colors.labelSecondary, style = MaterialTheme.typography.labelSmall)
+        }
+        RyntraIcon(Lucide.ChevronRight, contentDescription = null, tint = colors.labelSecondary, modifier = Modifier.size(18.dp))
+    }
 }

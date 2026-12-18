@@ -928,12 +928,10 @@
 "Reach" = "Reach";
 "views on your project pages" = "views on your project pages";
 "hours played" = "hours played";
-"versions shipped this year" = "versions shipped this year";
 "projects updated" = "projects updated";
 "Minecraft versions supported" = "Minecraft versions supported";
 "%@ got the most love: %d versions" = "%@ got the most love: %d versions";
 "New in %d" = "New in %d";
-"projects you published" = "projects you published";
 "and %d more" = "and %d more";
 "Earnings" = "Earnings";
 "earned on Modrinth in %d" = "earned on Modrinth in %d";
@@ -946,3 +944,32 @@
 "Show earnings" = "Show earnings";
 "vs last week" = "vs last week";
 "vs previous" = "vs previous";
+
+/* People and followed projects */
+"No such user" = "No such user";
+"Modrinth has no user called %@." = "Modrinth has no user called %@.";
+"Could not load this profile" = "Could not load this profile";
+"Joined %@" = "Joined %@";
+"Projects · %d" = "Projects · %d";
+"%@ has no projects on Modrinth yet." = "%@ has no projects on Modrinth yet.";
+"Admin" = "Admin";
+"Muting stops Ryntra's own alerts about a project's updates. Modrinth itself has no such switch, so its site, e-mails and instant notifications still show them." = "Muting stops Ryntra's own alerts about a project's updates. Modrinth itself has no such switch, so its site, e-mails and instant notifications still show them.";
+"You don't follow any projects" = "You don't follow any projects";
+"Follow projects on Modrinth to keep up with their updates here." = "Follow projects on Modrinth to keep up with their updates here.";
+"Unfollowed %@" = "Unfollowed %@";
+"Undo" = "Undo";
+"Updates muted" = "Updates muted";
+"Unmute updates from %@" = "Unmute updates from %@";
+"Mute updates from %@" = "Mute updates from %@";
+"Unfollow %@" = "Unfollow %@";
+"People" = "People";
+"Projects: %d" = "Projects: %d";
+"Followed projects" = "Followed projects";
+"Team player" = "Team player";
+"projects you help build" = "projects you help build";
+"%d versions uploaded by you" = "%d versions uploaded by you";
+"versions you uploaded this year" = "versions you uploaded this year";
+"Hold to pause · tap to go on" = "Hold to pause · tap to go on";
+"new projects of yours came out this year" = "new projects of yours came out this year";
+"%@ downloads this year" = "%@ downloads this year";
+"Mute updates from projects you follow" = "Mute updates from projects you follow";

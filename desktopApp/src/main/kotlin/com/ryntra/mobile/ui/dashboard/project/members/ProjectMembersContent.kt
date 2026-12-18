@@ -2,6 +2,10 @@ package com.ryntra.mobile.ui.dashboard.project.members
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -17,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import com.ryntra.mobile.ui.components.AlertDialog
 import com.ryntra.mobile.ui.components.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -54,6 +60,7 @@ import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.UserPlus
 import com.ryntra.mobile.MemberSearchState
 import com.ryntra.mobile.R
+import com.ryntra.mobile.ui.dashboard.people.LocalOpenUserProfile
 import com.ryntra.mobile.ui.components.RyntraPrimaryButton
 import com.ryntra.mobile.ui.components.RyntraSecondaryButton
 import com.ryntra.mobile.ui.components.RyntraTextField
@@ -96,16 +103,49 @@ internal fun ProjectMemberCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
+            val openProfile = LocalOpenUserProfile.current
+            // The person reads as a link rather than a highlighted block: the name takes the
+            // accent and an underline on hover or press, and nothing is drawn behind it.
+            val identityInteraction = remember { MutableInteractionSource() }
+            val isHovered by identityInteraction.collectIsHoveredAsState()
+            val isPressed by identityInteraction.collectIsPressedAsState()
+            val isLinkActive = openProfile != null && (isHovered || isPressed)
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .then(
+                            if (openProfile != null) {
+                                Modifier
+                                    .hoverable(identityInteraction)
+                                    .clickable(interactionSource = identityInteraction, indication = null, role = Role.Button) {
+                                        openProfile(member.user)
+                                    }
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
                 AsyncImage(
                     model = member.user.avatarUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(46.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(member.user.username, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            member.user.username,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isLinkActive) RyntraDesign.colors.accent else Color.Unspecified,
+                            textDecoration = if (isLinkActive) TextDecoration.Underline else null,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                         if (member.isOwner) {
                             Icon(Lucide.Crown, contentDescription = stringResource(R.string.project_members_owner), tint = RyntraDesign.colors.positive, modifier = Modifier.padding(start = 7.dp).size(15.dp))
                         }
@@ -123,6 +163,7 @@ internal fun ProjectMemberCard(
                         maxLines = 1,
                         modifier = Modifier.padding(top = 3.dp),
                     )
+                }
                 }
                 if (isBusy) {
                     CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))

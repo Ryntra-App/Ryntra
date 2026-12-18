@@ -32,6 +32,14 @@ internal class ProjectEndpoints(
     suspend fun getForUser(userId: String, token: String): List<Project> =
         client.get("user/$userId/projects") { authorize(token) }.decode()
 
+    suspend fun follow(projectIdOrSlug: String, token: String) {
+        client.post("project/$projectIdOrSlug/follow") { authorize(token) }.ensureSuccess()
+    }
+
+    suspend fun unfollow(projectIdOrSlug: String, token: String) {
+        client.delete("project/$projectIdOrSlug/follow") { authorize(token) }.ensureSuccess()
+    }
+
     suspend fun get(projectIdOrSlug: String, token: String): Project =
         client.get("project/$projectIdOrSlug") { authorize(token) }.decode()
 

@@ -45,10 +45,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var appUpdate: AppUpdate?
     @Published private(set) var recentSearches: [String] =
         UserDefaults.standard.stringArray(forKey: AppModel.recentSearchesKey) ?? []
+    /// Followed projects whose updates Ryntra does not alert about; the background refresh
+    /// reads the same defaults key.
+    @Published private(set) var mutedProjectKeys: Set<String> =
+        Set(UserDefaults.standard.stringArray(forKey: AppModel.mutedProjectsKey) ?? [])
 
     /// Recent catalogue queries. Kept in UserDefaults rather than the keychain: it is
     /// convenience data, and nothing here identifies the account.
     private static let recentSearchesKey = "recentModrinthSearches"
+    static let mutedProjectsKey = "mutedProjectNotifications"
 
     private let controller = AppController()
     private let keychain = KeychainTokenStore()
@@ -80,6 +85,7 @@ final class AppModel: ObservableObject {
     }
 
     init() {
+        controller.yearInReviewStore = YearInReviewFileStore()
         instantNotifications.isConnected = instantNotificationCoordinator.isConnected
         if instantNotifications.isConnected {
             Task { _ = await LocalNotificationManager.shared.setEnabled(false) }
@@ -492,6 +498,38 @@ final class AppModel: ObservableObject {
         try await controller.loadLiveDownloadRate(projectId: projectID).doubleValue
     }
 
+    /// Nil when Modrinth has no user with that id or username.
+    func loadUserProfile(reference: String) async throws -> UserProfile? {
+        try await controller.loadUserProfile(idOrUsername: reference)
+    }
+
+    /// People for a Browse query. A failed lookup only hides the row, so it reads as none.
+    func searchPeople(text: String) async -> [PersonResult] {
+        (try? await controller.searchPeople(text: text)) ?? []
+    }
+
+    func loadFollowedProjects() async throws -> [Project] {
+        try await controller.loadFollowedProjects()
+    }
+
+    func followProject(_ project: Project) async throws {
+        try await controller.followProject(projectId: project.id)
+    }
+
+    func unfollowProject(_ project: Project) async throws {
+        try await controller.unfollowProject(projectId: project.id)
+    }
+
+    func isProjectMuted(_ project: Project) -> Bool {
+        mutedProjectKeys.contains(project.id)
+    }
+
+    func setProjectMuted(_ project: Project, muted: Bool) {
+        let keys = NotificationMutes.shared.keysFor(project: project)
+        mutedProjectKeys = muted ? mutedProjectKeys.union(keys) : mutedProjectKeys.subtracting(keys)
+        UserDefaults.standard.set(Array(mutedProjectKeys), forKey: AppModel.mutedProjectsKey)
+    }
+
     func loadYearInReview(year: Int) async throws -> YearInReview {
         try await controller.loadYearInReview(year: Int32(year))
     }
@@ -834,6 +872,27 @@ final class AppModel: ObservableObject {
 /// The last dashboard this account saw, so a relaunch opens on real content while the
 /// fresh copy loads. It is a head start only: a missing or unreadable file means no cache.
 /// On iOS the file stays encrypted until the first unlock, like the keychain token.
+/// Finished year-in-review stories, one JSON file each under Application Support. The
+/// cache is a shortcut: a file that cannot be read or written means the story is rebuilt.
+private final class YearInReviewFileStore: NSObject, YearInReviewStore {
+    private let directory: URL? = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)
+        .first?
+        .appendingPathComponent("year-in-review", isDirectory: true)
+
+    func read(key: String) -> String? {
+        guard let url = directory?.appendingPathComponent("\(key).json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    func write(key: String, value: String) {
+        guard let directory else { return }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? Data(value.utf8).write(to: directory.appendingPathComponent("\(key).json"), options: [.atomic])
+    }
+}
+
 private final class DashboardCacheStore {
     private let queue = DispatchQueue(label: "com.ryntra.dashboard-cache", qos: .utility)
     private let url: URL? = FileManager.default

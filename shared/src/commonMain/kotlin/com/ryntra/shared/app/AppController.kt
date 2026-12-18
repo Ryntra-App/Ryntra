@@ -35,8 +35,12 @@ import com.ryntra.shared.model.ProjectMemberUpdate
 import com.ryntra.shared.model.ProjectTeamRoster
 import com.ryntra.shared.model.ProjectVersion
 import com.ryntra.shared.model.VersionUpdate
+import com.ryntra.shared.model.PersonResult
+import com.ryntra.shared.model.UserProfile
 import com.ryntra.shared.model.WalletReport
 import com.ryntra.shared.model.YearInReview
+import com.ryntra.shared.model.YearInReviewCache
+import com.ryntra.shared.model.YearInReviewStore
 import com.ryntra.shared.model.AffiliateReport
 import com.ryntra.shared.network.ModrinthApi
 import com.ryntra.shared.network.ApiException
@@ -54,6 +58,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 class AppController internal constructor(
     private val repository: DashboardRepository,
@@ -68,6 +75,9 @@ class AppController internal constructor(
 
     // About forty requests go into one story, so the finished one is kept for the session.
     private var yearInReview: YearInReview? = null
+
+    /** Set by each platform to keep finished stories on disk; without it they last a session. */
+    var yearInReviewStore: YearInReviewStore? = null
 
     // Bumped on every sign-in and sign-out so entries written by a request still in
     // flight when the account changed can never be read back by the next account.
@@ -157,11 +167,28 @@ class AppController internal constructor(
     suspend fun loadYearInReview(year: Int): YearInReview {
         yearInReview?.takeIf { it.year == year }?.let { return it }
         val dashboard = currentDashboard() ?: error("Sign in before loading the year in review.")
+        val key = YearInReviewCache.key(dashboard.account.id, year)
+        val store = yearInReviewStore
+        if (store != null) {
+            val stored = withContext(Dispatchers.Default) {
+                store.read(key)?.let { YearInReviewCache.decode(it, dashboard.account.id, nowMillis()) }
+            }
+            if (stored != null) {
+                yearInReview = stored
+                return stored
+            }
+        }
         val generation = analyticsGeneration
         val story = yearInReviewLoader.load(year, dashboard, requireToken("loading the year in review"))
-        if (generation == analyticsGeneration) yearInReview = story
+        if (generation == analyticsGeneration) {
+            yearInReview = story
+            store?.let { withContext(Dispatchers.Default) { it.write(key, YearInReviewCache.encode(story, dashboard.account.id, nowMillis())) } }
+        }
         return story
     }
+
+    @OptIn(ExperimentalTime::class)
+    private fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
     private fun discardCachedAnalytics() {
         analyticsGeneration++
@@ -646,6 +673,26 @@ class AppController internal constructor(
     }
 
     suspend fun findUser(username: String): Account? = repository.findUser(username, requireToken("searching for a user"))
+
+    /** Null when no Modrinth user has that id or username. */
+    suspend fun loadUserProfile(idOrUsername: String): UserProfile? =
+        repository.loadUserProfile(idOrUsername, requireToken("loading a profile"))
+
+    suspend fun searchPeople(text: String): List<PersonResult> =
+        repository.searchPeople(text, requireToken("searching for people"))
+
+    suspend fun loadFollowedProjects(): List<Project> {
+        val account = currentDashboard()?.account ?: error("Sign in before loading followed projects.")
+        return repository.loadFollowedProjects(account.id, requireToken("loading followed projects"))
+    }
+
+    suspend fun followProject(projectId: String) {
+        repository.followProject(projectId, requireToken("following a project"))
+    }
+
+    suspend fun unfollowProject(projectId: String) {
+        repository.unfollowProject(projectId, requireToken("unfollowing a project"))
+    }
 
     suspend fun addTeamMember(teamId: String, userId: String) {
         repository.addTeamMember(teamId, userId, requireToken("inviting a team member"))

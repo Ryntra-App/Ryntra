@@ -10,6 +10,8 @@ struct ProjectMembersManagementView: View {
     var organizationName: String? = nil
     let isLoading: Bool
     let errorMessage: String?
+    /// Someone else's project: the team is shown, never edited.
+    var isReadOnly = false
     let onReload: () async -> Void
 
     @State private var editingMember: ProjectMember?
@@ -55,7 +57,7 @@ struct ProjectMembersManagementView: View {
                 }
             }
 
-            if isOrganizationProject {
+            if isOrganizationProject && !isReadOnly {
                 Text(NSLocalizedString(
                     "Managed through the organization. Edit members under Teams.",
                     comment: "Org project members hint"
@@ -188,6 +190,7 @@ struct ManagedMemberCard: View {
                 } placeholder: { Circle().fill(.quaternary) }
                 .frame(width: 44, height: 44)
                 .clipShape(Circle())
+                .opensUserProfile(member.user)
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
@@ -196,6 +199,7 @@ struct ManagedMemberCard: View {
                     }
                     Text(member.role).font(.subheadline).foregroundStyle(.secondary)
                 }
+                .opensUserProfile(member.user)
                 Spacer()
                 if !member.isOwner {
                     if canEdit {

@@ -16,6 +16,10 @@ data class Account(
     @SerialName("payout_data") val payoutData: PayoutData? = null,
     /** labrinth's `Badges` bit set. */
     val badges: Long = 0,
+    /** Display name, when the user set one apart from the username. */
+    val name: String? = null,
+    /** ISO date the account was created. */
+    val created: String? = null,
 ) {
     /** Only accounts Modrinth has invited to its affiliate program own affiliate links. */
     val isAffiliate: Boolean get() = badges and AFFILIATE_BADGE != 0L

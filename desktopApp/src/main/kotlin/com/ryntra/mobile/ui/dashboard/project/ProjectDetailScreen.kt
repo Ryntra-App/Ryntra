@@ -242,7 +242,7 @@ fun ProjectDetailScreen(
     }
 
     LaunchedEffect(isReadOnly) {
-        if (isReadOnly && selectedTab !in setOf(ProjectDetailTab.Overview, ProjectDetailTab.Versions)) {
+        if (isReadOnly && selectedTab !in ProjectDetailTab.publicTabs) {
             selectedTab = ProjectDetailTab.Overview
         }
     }

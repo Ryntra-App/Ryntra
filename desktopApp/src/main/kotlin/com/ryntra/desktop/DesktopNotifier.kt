@@ -1,5 +1,6 @@
 package com.ryntra.desktop
 
+import com.ryntra.mobile.notifications.NotificationMuteStore
 import com.ryntra.mobile.notifications.NotificationText
 import com.ryntra.mobile.notifications.creatorAlertText
 import com.ryntra.mobile.notifications.notificationText
@@ -7,6 +8,7 @@ import com.ryntra.mobile.preferences.RyntraFiles
 import com.ryntra.mobile.security.SecureTokenStore
 import com.ryntra.mobile.strings.RyntraStrings
 import com.ryntra.shared.model.ModrinthNotification
+import com.ryntra.shared.model.NotificationMutes
 import com.ryntra.shared.network.ApiException
 import com.ryntra.shared.network.NotificationPollingClient
 import dev.nucleusframework.notification.common.NotificationManager
@@ -98,7 +100,8 @@ class DesktopNotifier(
     private fun newUnread(state: NotifierState, notifications: List<ModrinthNotification>): List<ModrinthNotification> {
         if (!state.hasBaseline) return emptyList()
         val known = state.knownIds.toSet()
-        return notifications.filter { !it.read && it.id !in known }
+        val muted = NotificationMuteStore.shared.mutedKeys.value
+        return notifications.filter { !it.read && it.id !in known && !NotificationMutes.isMuted(it, muted) }
     }
 
     private fun show(text: NotificationText, target: NotificationTarget) {

@@ -34,5 +34,9 @@
   "organizations_add_projects_action": {
     "one": "Add %d project",
     "other": "Add %d projects"
+  },
+  "people_matching_projects": {
+    "one": "%1$d project",
+    "other": "%1$d projects"
   }
 }

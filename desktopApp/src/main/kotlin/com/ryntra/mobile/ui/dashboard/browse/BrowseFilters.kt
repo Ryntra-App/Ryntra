@@ -85,6 +85,7 @@ internal fun BrowseToolRow(
     onSortChange: (ProjectSearchSort) -> Unit,
     onOpenFilters: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenFollowed: (() -> Unit)? = null,
 ) {
     var isSortMenuOpen by remember { mutableStateOf(false) }
     val activeFilterCount = query.gameVersions.size + query.loaders.size
@@ -130,6 +131,16 @@ internal fun BrowseToolRow(
             isActive = activeFilterCount > 0,
             onClick = onOpenFilters,
         )
+        // The followed list is someone else's projects too, but rarely visited, so it sits
+        // with the tools as a quiet chip rather than leading the page
+        onOpenFollowed?.let { open ->
+            FilterChip(
+                selected = false,
+                onClick = open,
+                label = { Text(stringResource(R.string.followed_title), maxLines = 1) },
+                leadingIcon = { Icon(Lucide.Heart, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) },
+            )
+        }
     }
 }
 

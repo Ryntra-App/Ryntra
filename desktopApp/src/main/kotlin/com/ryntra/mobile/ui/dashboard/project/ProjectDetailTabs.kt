@@ -37,6 +37,12 @@ internal enum class ProjectDetailTab(
     Disclosures(R.string.project_tab_disclosures, Lucide.ShieldCheck),
     Members(R.string.project_tab_members, Lucide.UsersRound),
     Moderation(R.string.project_tab_moderation, Lucide.MessageSquareText),
+    ;
+
+    companion object {
+        /** What anyone can see on someone else's project: no editing, disclosures or moderation. */
+        val publicTabs = setOf(Overview, Versions, Members)
+    }
 }
 
 @Composable
@@ -47,7 +53,7 @@ internal fun ProjectDetailTabs(
     modifier: Modifier = Modifier,
 ) {
     val availableTabs = ProjectDetailTab.entries.filter { tab ->
-        !isReadOnly || tab == ProjectDetailTab.Overview || tab == ProjectDetailTab.Versions
+        !isReadOnly || tab in ProjectDetailTab.publicTabs
     }
     // A desktop window usually has room for every tab, so the row only scrolls when
     // the tabs would be squeezed below a readable width; otherwise they share it.

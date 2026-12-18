@@ -1,5 +1,9 @@
 package com.ryntra.mobile
 
+import com.ryntra.shared.model.UserProfile
+import com.ryntra.shared.model.PersonResult
+import com.ryntra.mobile.notifications.NotificationMuteStore
+import java.io.File
 import com.ryntra.mobile.widgets.RyntraWidgets
 import com.ryntra.shared.model.YearInReview
 import com.ryntra.shared.model.AffiliateReport
@@ -23,6 +27,7 @@ import com.ryntra.mobile.preferences.AppearanceMode
 import com.ryntra.mobile.preferences.RyntraPreferences
 import com.ryntra.mobile.preferences.RyntraPreferencesStore
 import com.ryntra.mobile.preferences.SearchHistoryStore
+import com.ryntra.mobile.preferences.YearInReviewFileStore
 import com.ryntra.mobile.preferences.ThemeStyle
 import com.ryntra.mobile.notifications.NotificationScheduler
 import com.ryntra.mobile.notifications.CreatorActivityNotifier
@@ -85,7 +90,10 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     private val oauthCoordinator = OAuthCoordinator(application)
     private val instantNotificationCoordinator = InstantNotificationCoordinator(application)
     private val notificationBadgeStore = NotificationBadgeStore(application)
-    private val controller = AppController()
+    private val muteStore = NotificationMuteStore(application)
+    private val controller = AppController().apply {
+        yearInReviewStore = YearInReviewFileStore(File(application.filesDir, "year-in-review"))
+    }
     private val updateClient = AppUpdateClient()
     private val mutableOAuthError = MutableStateFlow<String?>(null)
     private val mutableProjectDetail = MutableStateFlow<ProjectDetailState?>(null)
@@ -96,6 +104,8 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     private val mutableModeration = MutableStateFlow(ProjectModerationState())
     private val mutableDisclosures = MutableStateFlow(ProjectDisclosuresState())
     private val mutableBrowse = MutableStateFlow(BrowseState())
+    private val mutableUserProfile = MutableStateFlow<UserProfileState?>(null)
+    private val mutableFollowed = MutableStateFlow(FollowedProjectsState())
     private val mutableMemberSearch = MutableStateFlow(MemberSearchState())
     private val mutableAnalytics = MutableStateFlow(AnalyticsState())
     private val mutableNotifications = MutableStateFlow(
@@ -117,6 +127,9 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     private var disclosuresJob: Job? = null
     private var browseJob: Job? = null
     private var browseTypingJob: Job? = null
+    private var peopleJob: Job? = null
+    private var userProfileJob: Job? = null
+    private var followedJob: Job? = null
     private var memberSearchJob: Job? = null
     private var analyticsJob: Job? = null
     private var walletJob: Job? = null
@@ -163,6 +176,9 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     val moderation: StateFlow<ProjectModerationState> = mutableModeration.asStateFlow()
     val disclosures: StateFlow<ProjectDisclosuresState> = mutableDisclosures.asStateFlow()
     val browse: StateFlow<BrowseState> = mutableBrowse.asStateFlow()
+    val userProfile: StateFlow<UserProfileState?> = mutableUserProfile.asStateFlow()
+    val followed: StateFlow<FollowedProjectsState> = mutableFollowed.asStateFlow()
+    val mutedProjectKeys: StateFlow<Set<String>> = muteStore.mutedKeys
     val memberSearch: StateFlow<MemberSearchState> = mutableMemberSearch.asStateFlow()
     val analytics: StateFlow<AnalyticsState> = mutableAnalytics.asStateFlow()
     val notifications: StateFlow<NotificationState> = mutableNotifications.asStateFlow()
@@ -669,6 +685,7 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
         projectLoadJob?.cancel()
         moderationJob?.cancel()
         disclosuresJob?.cancel()
+        mutableUserProfile.update { it?.copy(isAboveDetail = false) }
         mutableModeration.value = ProjectModerationState()
         mutableDisclosures.value = ProjectDisclosuresState()
         mutableProjectDetail.value = ProjectDetailState(
@@ -683,13 +700,8 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
             val versions = versionsDeferred.await()
             val loadedProject = details.getOrElse { seed }
             val isReadOnly = !isManagedProject(loadedProject)
-            // Public projects do not need private roster requests. This also keeps organization
-            // permissions intact for projects present in the signed-in creator portfolio.
-            val roster = if (isReadOnly) {
-                null
-            } else {
-                suspendCatching { controller.loadProjectTeamRoster(loadedProject) }
-            }
+            // The team is public, so it is loaded for any project; only managed ones can edit it
+            val roster = suspendCatching { controller.loadProjectTeamRoster(loadedProject) }
             val dependencies = versions.getOrNull()?.let { loadedVersions ->
                 suspendCatching { controller.loadProjectDependencies(loadedVersions) }.getOrDefault(emptyList())
             }.orEmpty()
@@ -697,7 +709,7 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
             if (current?.project?.id != seed.id) return@launch
             if (details.isSuccess) controller.updateCachedProject(loadedProject)
 
-            val teamRoster = roster?.getOrNull()
+            val teamRoster = roster.getOrNull()
             mutableProjectDetail.value = ProjectDetailState(
                 project = loadedProject,
                 versions = versions.getOrDefault(emptyList()),
@@ -708,7 +720,7 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
                 isReadOnly = isReadOnly,
                 isLoading = false,
                 errorMessage = details.exceptionOrNull()?.message ?: versions.exceptionOrNull()?.message,
-                memberErrorMessage = roster?.exceptionOrNull()?.message,
+                memberErrorMessage = roster.exceptionOrNull()?.message,
             )
         }
     }
@@ -806,6 +818,7 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     fun setBrowseText(text: String) {
         val query = mutableBrowse.value.query.withText(text)
         mutableBrowse.value = mutableBrowse.value.copy(query = query)
+        if (!query.hasText) clearPeople()
         browseTypingJob?.cancel()
         if (!query.hasText && !query.hasFilters) {
             browseJob?.cancel()
@@ -890,6 +903,114 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
         mutableBrowse.value = mutableBrowse.value.copy(recentSearches = emptyList())
     }
 
+    /** People are looked up only for the text; the content filters say nothing about them. */
+    private fun searchPeople(text: String) {
+        peopleJob?.cancel()
+        val query = text.trim()
+        if (query.length < MIN_PEOPLE_QUERY) {
+            clearPeople()
+            return
+        }
+        if (mutableBrowse.value.peopleQuery == query) return
+        mutableBrowse.update { it.copy(isLoadingPeople = true, peopleQuery = query) }
+        peopleJob = viewModelScope.launch {
+            // A failed people lookup only hides the row; the project results still stand
+            val people = suspendCatching { controller.searchPeople(query) }.getOrDefault(emptyList())
+            if (mutableBrowse.value.peopleQuery != query) return@launch
+            mutableBrowse.update { it.copy(people = people, isLoadingPeople = false) }
+        }
+    }
+
+    private fun clearPeople() {
+        peopleJob?.cancel()
+        mutableBrowse.update { it.copy(people = emptyList(), isLoadingPeople = false, peopleQuery = "") }
+    }
+
+    /** [reference] is a user id or username; [seed] fills the header while the rest loads. */
+    fun openUserProfile(reference: String, seed: Account? = null) {
+        if (reference.isBlank()) return
+        userProfileJob?.cancel()
+        mutableUserProfile.value = UserProfileState(
+            reference = reference,
+            seed = seed,
+            isAboveDetail = mutableProjectDetail.value != null || mutableOrganizationDetail.value != null,
+        )
+        userProfileJob = viewModelScope.launch {
+            val result = suspendCatching { controller.loadUserProfile(reference) }
+            mutableUserProfile.update { current ->
+                if (current?.reference != reference) return@update current
+                result.fold(
+                    onSuccess = { profile ->
+                        current.copy(profile = profile, isLoading = false, isNotFound = profile == null)
+                    },
+                    onFailure = { error ->
+                        current.copy(isLoading = false, errorMessage = error.message ?: "Unable to load this profile.")
+                    },
+                )
+            }
+        }
+    }
+
+    fun retryUserProfile() {
+        val current = mutableUserProfile.value ?: return
+        openUserProfile(current.reference, current.seed ?: current.profile?.account)
+    }
+
+    fun closeUserProfile() {
+        userProfileJob?.cancel()
+        mutableUserProfile.value = null
+    }
+
+    fun loadFollowedProjects() {
+        followedJob?.cancel()
+        mutableFollowed.update { it.copy(isLoading = true, errorMessage = null) }
+        followedJob = viewModelScope.launch {
+            val result = suspendCatching { controller.loadFollowedProjects() }
+            mutableFollowed.update { current ->
+                result.fold(
+                    onSuccess = { projects -> current.copy(projects = projects, isLoading = false, hasLoaded = true) },
+                    onFailure = { error ->
+                        current.copy(isLoading = false, errorMessage = error.message ?: "Unable to load followed projects.")
+                    },
+                )
+            }
+        }
+    }
+
+    /** Removed from the list at once; put back if Modrinth refuses. */
+    fun unfollowProject(project: Project) {
+        mutableFollowed.update { it.copy(projects = it.projects.filterNot { followed -> followed.id == project.id }, errorMessage = null) }
+        viewModelScope.launch {
+            suspendCatching { controller.unfollowProject(project.id) }.onFailure { error ->
+                mutableFollowed.update {
+                    it.copy(
+                        projects = (it.projects + project).sortedByDescending { followed -> followed.updated ?: "" },
+                        errorMessage = error.message ?: "Unable to unfollow ${project.title}.",
+                    )
+                }
+            }
+        }
+    }
+
+    /** Follows again, for the undo after an unfollow. */
+    fun followProject(project: Project) {
+        mutableFollowed.update {
+            it.copy(projects = (it.projects + project).distinctBy { followed -> followed.id }.sortedByDescending { followed -> followed.updated ?: "" })
+        }
+        viewModelScope.launch {
+            suspendCatching { controller.followProject(project.id) }.onFailure { error ->
+                mutableFollowed.update {
+                    it.copy(
+                        projects = it.projects.filterNot { followed -> followed.id == project.id },
+                        errorMessage = error.message ?: "Unable to follow ${project.title}.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun setProjectMuted(project: Project, isMuted: Boolean) = muteStore.setMuted(project, isMuted)
+
     fun openSearchHit(hit: ProjectSearchHit) {
         val managed = currentDashboard()?.projects?.firstOrNull { project ->
             project.id == hit.projectId || (project.slug != null && project.slug == hit.slug)
@@ -903,6 +1024,7 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun runBrowseSearch(query: ProjectSearchQuery) {
         browseJob?.cancel()
+        searchPeople(query.text)
         val firstPage = query.copy(offset = 0)
         mutableBrowse.value = mutableBrowse.value.copy(
             query = firstPage,
@@ -1504,6 +1626,9 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private companion object {
+        // Shorter names match half of Modrinth's authors
+        const val MIN_PEOPLE_QUERY = 3
+
         /** Long enough that a typed word is one request, short enough to feel live. */
         const val SEARCH_DEBOUNCE_MILLIS = 350L
         const val FOREGROUND_REFRESH_INTERVAL_MS = 15_000L
@@ -1589,6 +1714,26 @@ data class ProjectDisclosuresState(
     val requiresNewAuthorization: Boolean = false,
 )
 
+data class UserProfileState(
+    val reference: String,
+    val seed: Account? = null,
+    val profile: UserProfile? = null,
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null,
+    val isNotFound: Boolean = false,
+    /** Opened from a project or organization, so it is drawn above that screen. */
+    val isAboveDetail: Boolean = false,
+) {
+    val account: Account? get() = profile?.account ?: seed
+}
+
+data class FollowedProjectsState(
+    val projects: List<Project> = emptyList(),
+    val isLoading: Boolean = false,
+    val hasLoaded: Boolean = false,
+    val errorMessage: String? = null,
+)
+
 data class BrowseState(
     val query: ProjectSearchQuery = ProjectSearchQuery(),
     val hits: List<ProjectSearchHit> = emptyList(),
@@ -1602,6 +1747,10 @@ data class BrowseState(
     val isLoadingHighlights: Boolean = false,
     val metadata: BrowseMetadata = BrowseMetadata(),
     val recentSearches: List<String> = emptyList(),
+    /** People matching the text, shown above the projects. */
+    val people: List<PersonResult> = emptyList(),
+    val isLoadingPeople: Boolean = false,
+    val peopleQuery: String = "",
 ) {
     /** With no query and no filters there is nothing to page through, so the strips take over. */
     val isShowingHighlights: Boolean get() = !query.hasText && !query.hasFilters

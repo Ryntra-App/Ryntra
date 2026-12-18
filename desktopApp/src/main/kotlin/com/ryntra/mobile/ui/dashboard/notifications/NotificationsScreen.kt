@@ -63,6 +63,7 @@ import com.ryntra.mobile.NotificationState
 import com.ryntra.mobile.R
 import com.ryntra.mobile.notifications.notificationText
 import com.ryntra.mobile.ui.components.RyntraContentLoading
+import com.ryntra.mobile.ui.dashboard.browse.FollowedEntry
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.shared.model.ModrinthNotification
 import com.ryntra.shared.model.ModrinthNotificationKind
@@ -80,6 +81,7 @@ fun NotificationsScreen(
     onMarkRead: (List<String>) -> Unit,
     onAcceptInvitation: (ModrinthNotification) -> Unit,
     onOpenProject: (String) -> Unit,
+    onOpenFollowed: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     var isArchiveVisible by rememberSaveable { mutableStateOf(false) }
@@ -127,7 +129,10 @@ fun NotificationsScreen(
             contentPadding = PaddingValues(start = RyntraDesign.pageGutter, top = 12.dp, end = RyntraDesign.pageGutter, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(if (isPlatformNative) 8.dp else 10.dp),
         ) {
-            item(key = "notification-actions") {
+            onOpenFollowed?.let { open ->
+            item(key = "notification-followed") { FollowedEntry(onClick = open) }
+        }
+        item(key = "notification-actions") {
                 if (isPlatformNative) {
                     PlatformNotificationHeader(
                         unreadCount = state.unreadCount,

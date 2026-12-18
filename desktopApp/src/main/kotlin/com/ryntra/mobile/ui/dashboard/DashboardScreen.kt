@@ -1,7 +1,11 @@
 package com.ryntra.mobile.ui.dashboard
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.runtime.rememberCoroutineScope
 import com.ryntra.mobile.AppScreenRequest
 import androidx.annotation.StringRes
+import com.ryntra.mobile.FollowedProjectsState
+import com.ryntra.mobile.UserProfileState
 import com.ryntra.mobile.platform.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -79,6 +83,9 @@ import com.ryntra.mobile.preferences.RyntraPreferences
 import com.ryntra.mobile.preferences.ThemeStyle
 import com.ryntra.mobile.ui.components.ryntraNavigationTransition
 import com.ryntra.mobile.ui.components.ryntraTabTransition
+import com.ryntra.mobile.ui.dashboard.people.FollowedProjectsScreen
+import com.ryntra.mobile.ui.dashboard.people.LocalOpenUserProfile
+import com.ryntra.mobile.ui.dashboard.people.UserProfileScreen
 import com.ryntra.mobile.ui.theme.LocalPageGutter
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.mobile.ui.dashboard.account.AccountScreen
@@ -96,6 +103,7 @@ import com.ryntra.mobile.ui.dashboard.overview.OverviewScreen
 import com.ryntra.mobile.ui.dashboard.project.ProjectDetailScreen
 import com.ryntra.mobile.ui.dashboard.projects.ProjectsScreen
 import com.ryntra.mobile.ui.dashboard.project.create.CreateProjectDialog
+import com.ryntra.shared.model.Account
 import com.ryntra.shared.model.YearInReview
 import com.ryntra.shared.model.Dashboard
 import com.ryntra.shared.model.Organization
@@ -112,6 +120,7 @@ import com.ryntra.shared.model.ProjectSortMode
 import com.ryntra.shared.model.VersionUpdate
 import com.ryntra.shared.model.CreateProjectRequest
 import com.ryntra.shared.model.ProjectCreationMetadata
+import kotlinx.coroutines.launch
 
 private enum class DashboardDestination(
     @StringRes val labelRes: Int,
@@ -126,6 +135,8 @@ private enum class DashboardDestination(
 private enum class DashboardLayer {
     Tabs,
     Profile,
+    UserProfile,
+    Followed,
     Project,
     Organization,
     Notifications,
@@ -215,6 +226,16 @@ fun DashboardScreen(
     onShowFavoriteProjectsChange: (Boolean) -> Unit = {},
     onShowProjectBannersChange: (Boolean) -> Unit = {},
     onShowLiveDownloadsButtonChange: (Boolean) -> Unit = {},
+    userProfile: UserProfileState? = null,
+    onOpenUserProfile: (Account) -> Unit = {},
+    onCloseUserProfile: () -> Unit = {},
+    onRetryUserProfile: () -> Unit = {},
+    followed: FollowedProjectsState = FollowedProjectsState(),
+    mutedProjectKeys: Set<String> = emptySet(),
+    onLoadFollowed: () -> Unit = {},
+    onUnfollowProject: (Project) -> Unit = {},
+    onFollowProject: (Project) -> Unit = {},
+    onSetProjectMuted: (Project, Boolean) -> Unit = { _, _ -> },
     onReduceMotionChange: (Boolean) -> Unit = {},
     onGlassQualityChange: (GlassQuality) -> Unit = {},
     onSortModeChange: (ProjectSortMode) -> Unit = {},
@@ -237,6 +258,8 @@ fun DashboardScreen(
     var isWalletVisible by rememberSaveable { mutableStateOf(false) }
     var isCreatingProject by rememberSaveable { mutableStateOf(false) }
     var isLiveCounterOpen by rememberSaveable { mutableStateOf(false) }
+    var isFollowedVisible by rememberSaveable { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
     var openRecapYear by rememberSaveable { mutableStateOf<Int?>(null) }
     val recapYear = remember { currentRecapYear() }.takeIf { onLoadYearInReview != null && dashboard.projects.isNotEmpty() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -260,13 +283,24 @@ fun DashboardScreen(
     // fade-through clears the old screen first, so only the Ryntra style needs this.
     val screenBackdrop = if (RyntraDesign.isPlatformNative) Modifier else Modifier.background(RyntraDesign.colors.background)
     val retryLabel = stringResource(R.string.common_retry)
+    val undoLabel = stringResource(R.string.common_undo)
+    val unfollowedMessage = stringResource(R.string.followed_unfollowed)
     val isPlatformNative = RyntraDesign.isPlatformNative
-    val detailTitle = projectDetail?.project?.title ?: organizationDetail?.organization?.name
+    // A profile opened from a team roster sits above that project; a project opened from a
+    // profile sits above the profile. Whichever came last is the one shown and closed first.
+    val isUserProfileOnTop = userProfile != null &&
+        (userProfile.isAboveDetail || (projectDetail == null && organizationDetail == null))
+    val detailTitle = when {
+        isUserProfileOnTop -> userProfile?.account?.username ?: userProfile?.reference
+        else -> projectDetail?.project?.title ?: organizationDetail?.organization?.name
+    }
     val isDetailVisible = isProfileVisible || isNotificationsVisible || isBrowseVisible || isWalletVisible ||
-        projectDetail != null || organizationDetail != null
+        projectDetail != null || organizationDetail != null || userProfile != null || isFollowedVisible
     val contentLayer = when {
+        isUserProfileOnTop -> DashboardLayer.UserProfile
         projectDetail != null -> DashboardLayer.Project
         organizationDetail != null -> DashboardLayer.Organization
+        isFollowedVisible -> DashboardLayer.Followed
         isProfileVisible -> DashboardLayer.Profile
         isNotificationsVisible -> DashboardLayer.Notifications
         isBrowseVisible -> DashboardLayer.Browse
@@ -353,6 +387,7 @@ fun DashboardScreen(
         wallet: Boolean = false,
     ) {
         if (isBrowseVisible && !browse) onCloseBrowse()
+        isFollowedVisible = false
         isProfileVisible = profile
         isNotificationsVisible = notifications
         isBrowseVisible = browse
@@ -369,6 +404,7 @@ fun DashboardScreen(
         }
         if (projectDetail != null) onCloseProject()
         if (organizationDetail != null) onCloseOrganization()
+        if (userProfile != null) onCloseUserProfile()
         show()
     }
     val selectDestination = { target: DashboardDestination ->
@@ -400,8 +436,10 @@ fun DashboardScreen(
     val openProfile = { leaveDetailThen { showLayer(profile = true) } }
     val goBack = {
         when {
+            isUserProfileOnTop -> onCloseUserProfile()
             projectDetail != null -> requestCloseProject()
             organizationDetail != null -> onCloseOrganization()
+            isFollowedVisible -> isFollowedVisible = false
             isProfileVisible -> isProfileVisible = false
             isNotificationsVisible -> isNotificationsVisible = false
             isWalletVisible -> isWalletVisible = false
@@ -413,6 +451,7 @@ fun DashboardScreen(
     }
     BackHandler(enabled = isDetailVisible, onBack = goBack)
 
+    CompositionLocalProvider(LocalOpenUserProfile provides onOpenUserProfile) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val isPaneExpanded = maxWidth >= PaneCollapseWidth
     val isOnTabs = contentLayer == DashboardLayer.Tabs ||
@@ -510,6 +549,7 @@ fun DashboardScreen(
             ) {
                 DesktopPageHeader(
                     title = detailTitle ?: when {
+                        isFollowedVisible -> stringResource(R.string.followed_title)
                         isProfileVisible -> stringResource(R.string.nav_profile)
                         isNotificationsVisible -> stringResource(R.string.notifications_title)
                         isBrowseVisible -> stringResource(R.string.browse_title)
@@ -636,6 +676,27 @@ fun DashboardScreen(
                         onClearManagementStatus = { organizationManagement?.clearStatus() },
                     )
                     }
+                    DashboardLayer.UserProfile -> userProfile?.let { state ->
+                        UserProfileScreen(state = state, onOpenProject = onProjectClick, onRetry = onRetryUserProfile)
+                    }
+                    DashboardLayer.Followed -> FollowedProjectsScreen(
+                        state = followed,
+                        mutedKeys = mutedProjectKeys,
+                        onLoad = onLoadFollowed,
+                        onOpenProject = onProjectClick,
+                        onUnfollow = { project ->
+                            onUnfollowProject(project)
+                            coroutineScope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = unfollowedMessage.format(project.title),
+                                    actionLabel = undoLabel,
+                                    duration = SnackbarDuration.Short,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) onFollowProject(project)
+                            }
+                        },
+                        onSetMuted = onSetProjectMuted,
+                    )
                     DashboardLayer.Profile -> AccountScreen(
                         account = dashboard.account,
                         projectCount = dashboard.projects.size,
@@ -663,6 +724,8 @@ fun DashboardScreen(
                         onSignOut = onSignOut,
                     )
                     DashboardLayer.Browse -> BrowseScreen(
+                        onOpenPerson = onOpenUserProfile,
+                        onOpenFollowed = { isFollowedVisible = true },
                         state = browse,
                         onTextChange = onBrowseTextChange,
                         onSubmit = onBrowseSubmit,
@@ -682,6 +745,7 @@ fun DashboardScreen(
                             isNotificationsVisible = false
                             onNotificationProjectClick(projectReference)
                         },
+                        onOpenFollowed = { isFollowedVisible = true },
                     )
                     DashboardLayer.Wallet -> WalletScreen(
                         report = analytics.wallet,
@@ -782,6 +846,7 @@ fun DashboardScreen(
                 )
             }
         }
+    }
     }
     }
     }

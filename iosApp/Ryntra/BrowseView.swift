@@ -10,6 +10,8 @@ struct BrowseView: View {
     @AppStorage("themeStyle") private var storedThemeStyle = RyntraThemeStyle.platform.rawValue
 
     let onOpenHit: (ProjectSearchHit) -> Void
+    var onOpenPerson: (Account) -> Void = { _ in }
+    var onOpenFollowed: (() -> Void)?
 
     @State private var query = ProjectSearchQuery.companion.initial()
     @State private var hits: [ProjectSearchHit] = []
@@ -23,6 +25,9 @@ struct BrowseView: View {
     @State private var metadata = BrowseMetadata(gameVersions: [], loaders: [])
     @State private var isFilterSheetPresented = false
     @State private var searchTask: Task<Void, Never>?
+    @State private var people: [PersonResult] = []
+    @State private var peopleQuery = ""
+    @State private var peopleTask: Task<Void, Never>?
 
     /// With nothing typed and nothing filtered there is no result set, so the strips take over.
     private var isShowingHighlights: Bool { !query.hasText && !query.hasFilters }
@@ -80,7 +85,10 @@ struct BrowseView: View {
             )
         }
         .task { await loadSupportingData() }
-        .onDisappear { searchTask?.cancel() }
+        .onDisappear {
+            searchTask?.cancel()
+            peopleTask?.cancel()
+        }
     }
 
     private var categoryRow: some View {
@@ -149,6 +157,17 @@ struct BrowseView: View {
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
             .tint(activeFilterCount > 0 ? Color.accentColor : Color.secondary)
+
+            // Rarely visited, so it sits with the tools rather than leading the page
+            if let onOpenFollowed {
+                Button(action: onOpenFollowed) {
+                    Label(NSLocalizedString("Followed projects", comment: "Browse entry"), systemImage: "heart")
+                        .font(.subheadline)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .tint(.secondary)
+            }
         }
     }
 
@@ -219,9 +238,12 @@ struct BrowseView: View {
 
     @ViewBuilder
     private var resultsContent: some View {
+        if !people.isEmpty {
+            PeopleStrip(people: people, onOpen: onOpenPerson)
+        }
         if isLoading {
             ProgressView().frame(maxWidth: .infinity).padding(.vertical, 44)
-        } else if hits.isEmpty {
+        } else if hits.isEmpty && people.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(NSLocalizedString("Nothing found", comment: "Browse empty"))
                     .font(.subheadline.weight(.semibold))
@@ -283,6 +305,11 @@ struct BrowseView: View {
     private func apply(_ next: ProjectSearchQuery, debounced: Bool = false) {
         query = next
         searchTask?.cancel()
+        if !next.hasText {
+            peopleTask?.cancel()
+            people = []
+            peopleQuery = ""
+        }
         guard next.hasText || next.hasFilters else {
             hits = []
             totalHits = 0
@@ -306,6 +333,26 @@ struct BrowseView: View {
         searchTask = Task { await performSearch(next, replacing: true) }
     }
 
+    /// People are looked up for the text alone; the content filters say nothing about them.
+    @MainActor
+    private func searchPeople(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= minimumPeopleQuery else {
+            peopleTask?.cancel()
+            people = []
+            peopleQuery = ""
+            return
+        }
+        guard trimmed != peopleQuery else { return }
+        peopleQuery = trimmed
+        peopleTask?.cancel()
+        peopleTask = Task {
+            let found = await model.searchPeople(text: trimmed)
+            guard !Task.isCancelled, peopleQuery == trimmed else { return }
+            people = found
+        }
+    }
+
     private func loadMoreIfNeeded(after hit: ProjectSearchHit) {
         guard hasMore, !isLoading, !isLoadingMore else { return }
         guard hits.suffix(prefetchDistance).contains(where: { $0.projectId == hit.projectId }) else { return }
@@ -316,7 +363,12 @@ struct BrowseView: View {
 
     @MainActor
     private func performSearch(_ searched: ProjectSearchQuery, replacing: Bool) async {
-        if replacing { isLoading = true } else { isLoadingMore = true }
+        if replacing {
+            isLoading = true
+            searchPeople(searched.text)
+        } else {
+            isLoadingMore = true
+        }
         errorMessage = nil
         do {
             let page = try await model.searchProjects(query: searched)
@@ -345,6 +397,8 @@ struct BrowseView: View {
 
     private var searchDebounceNanoseconds: UInt64 { 350_000_000 }
     private var prefetchDistance: Int { 4 }
+    // Shorter names match half of Modrinth's authors
+    private var minimumPeopleQuery: Int { 3 }
 }
 
 private struct BrowseResultRow: View {

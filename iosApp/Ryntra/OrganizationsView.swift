@@ -983,5 +983,6 @@ private struct OrganizationMemberRow: View {
             }
         }
         .padding(.vertical, 4)
+        .opensUserProfile(member.user)
     }
 }

@@ -5,6 +5,7 @@ struct NotificationsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var isArchiveVisible = false
     let onOpenProject: (String) -> Void
+    var onOpenFollowed: (() -> Void)?
 
     private var visibleNotifications: [ModrinthNotification] {
         model.notifications.filter { isRead($0) == isArchiveVisible }
@@ -22,6 +23,14 @@ struct NotificationsView: View {
                 .ryntraCompactSegments()
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+            }
+
+            if let onOpenFollowed {
+                Section {
+                    FollowedProjectsEntry(action: onOpenFollowed)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
             }
 
             // Above the list, so a failed refresh is seen without scrolling a long inbox

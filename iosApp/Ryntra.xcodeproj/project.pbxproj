@@ -56,6 +56,7 @@
 		A049 /* YearInReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B056 /* YearInReviewView.swift */; };
 		A04A /* YearInReviewStories.swift in Sources */ = {isa = PBXBuildFile; fileRef = B057 /* YearInReviewStories.swift */; };
 		A04B /* YearInReviewScenes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B058 /* YearInReviewScenes.swift */; };
+		A04C /* PeopleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B059 /* PeopleViews.swift */; };
 		A042 /* ProjectShareCardStudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B049 /* ProjectShareCardStudio.swift */; };
 		A043 /* MarkdownProjectEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B050 /* MarkdownProjectEditor.swift */; };
 /* End PBXBuildFile section */
@@ -114,6 +115,7 @@
 		B056 /* YearInReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewView.swift; sourceTree = "<group>"; };
 		B057 /* YearInReviewStories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewStories.swift; sourceTree = "<group>"; };
 		B058 /* YearInReviewScenes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInReviewScenes.swift; sourceTree = "<group>"; };
+		B059 /* PeopleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleViews.swift; sourceTree = "<group>"; };
 		B049 /* ProjectShareCardStudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectShareCardStudio.swift; sourceTree = "<group>"; };
 		B050 /* MarkdownProjectEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownProjectEditor.swift; sourceTree = "<group>"; };
 		B044 /* Info-macOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-macOS.plist"; sourceTree = "<group>"; };
@@ -169,6 +171,7 @@
 				B056 /* YearInReviewView.swift */,
 				B057 /* YearInReviewStories.swift */,
 				B058 /* YearInReviewScenes.swift */,
+				B059 /* PeopleViews.swift */,
 				B017 /* AnalyticsView.swift */,
 				B025 /* AnalyticsTrendView.swift */,
 				B026 /* AnalyticsBreakdownView.swift */,
@@ -365,6 +368,7 @@
 				A049 /* YearInReviewView.swift in Sources */,
 				A04A /* YearInReviewStories.swift in Sources */,
 				A04B /* YearInReviewScenes.swift in Sources */,
+				A04C /* PeopleViews.swift in Sources */,
 				A015 /* AnalyticsView.swift in Sources */,
 				A023 /* AnalyticsTrendView.swift in Sources */,
 				A024 /* AnalyticsBreakdownView.swift in Sources */,
