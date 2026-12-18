@@ -57,6 +57,12 @@ internal object RecapPalettes {
         Color(0xFFB3261E),
         Color(0xFF1A1200),
     )
+    val contributions = RecapPalette(
+        Color(0xFF1C0B3A),
+        listOf(Color(0xFFB388FF), Color(0xFF7C4DFF), Color(0xFF3A1D8C)),
+        Color(0xFFB388FF),
+        Color.White,
+    )
     val earnings = RecapPalette(Color(0xFF053B2A), listOf(Color(0xFFFFC233), Color(0xFF2AF598), Color(0xFF0B5A40)), Color(0xFF2AF598), Color.White)
     val summary = RecapPalette(night, listOf(modrinth, Color(0xFF7C4DFF), Color(0xFFFF5A1F)), modrinth, Color.White)
 }

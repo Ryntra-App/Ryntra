@@ -1,5 +1,7 @@
 package com.ryntra.shared.model
 
+import kotlinx.serialization.Serializable
+
 data class AnalyticsQuery(
     val startTime: String,
     val endTime: String,
@@ -80,6 +82,7 @@ object AnalyticsRange {
     fun isSupported(rangeDays: Int): Boolean = rangeDays in all
 }
 
+@Serializable
 data class AnalyticsMetrics(
     val downloads: Double = 0.0,
     val views: Double = 0.0,

@@ -5,12 +5,15 @@ import com.ryntra.shared.model.AnalyticsQuery
 import com.ryntra.shared.model.AnalyticsReport
 import com.ryntra.shared.model.AnalyticsStatus
 import com.ryntra.shared.model.Dashboard
+import com.ryntra.shared.model.Project
+import com.ryntra.shared.model.ProjectMember
 import com.ryntra.shared.model.ProjectVersion
 import com.ryntra.shared.model.RecapWindow
 import com.ryntra.shared.model.WalletReport
 import com.ryntra.shared.model.YearInReview
 import com.ryntra.shared.model.buildYearInReview
 import com.ryntra.shared.model.recapMonthWindows
+import com.ryntra.shared.model.recapOwnership
 import com.ryntra.shared.model.recapPreviousWindow
 import com.ryntra.shared.network.ApiException
 import kotlin.time.Clock
@@ -37,21 +40,30 @@ internal class YearInReviewLoader(private val repository: DashboardRepository) {
         val now = Clock.System.now()
         val windows = recapMonthWindows(year, now)
         require(windows.isNotEmpty()) { "The year $year has not started yet." }
-        val projectIds = dashboard.projects.map { it.id }
         val gate = Semaphore(PARALLEL_REQUESTS)
+        val versions = async { loadVersions(dashboard, gate, token) }
+        val wallet = async { loadWallet(token) }
 
-        val months = windows.mapIndexed { index, window ->
-            async {
-                gate.withPermit { index + 1 to loadMonth(window, dashboard, token) }
+        // Analytics cover the projects that are the creator's own, so the team rosters come
+        // first; a project they only help on would otherwise lend them its downloads.
+        val ownership = recapOwnership(dashboard.account, dashboard.projects, dashboard.organizations, loadTeams(dashboard, token))
+        val owned = dashboard.projects.filter { it.id in ownership.ownedIds }
+        val projectIds = owned.map { it.id }
+
+        val months = if (owned.isEmpty()) {
+            emptyList()
+        } else {
+            windows.mapIndexed { index, window ->
+                async {
+                    gate.withPermit { index + 1 to loadMonth(window, owned, token) }
+                }
             }
         }
         val previous = async {
-            recapPreviousWindow(windows)?.let { window ->
+            recapPreviousWindow(windows)?.takeIf { owned.isNotEmpty() }?.let { window ->
                 gate.withPermit { repository.loadAnalytics(window.toQuery(projectIds), token) }
             }
         }
-        val versions = async { loadVersions(dashboard, gate, token) }
-        val wallet = async { loadWallet(token) }
 
         val monthReports = months.awaitAll()
         val failed = monthReports.firstOrNull { (_, report) -> !report.isCoreAvailable }
@@ -66,6 +78,7 @@ internal class YearInReviewLoader(private val repository: DashboardRepository) {
             periodEnd = if (isComplete) "$year-12-31" else now.toString().take(10),
             isComplete = isComplete,
             dashboard = dashboard,
+            ownership = ownership,
             months = monthReports,
             previous = previous.await(),
             versions = versions.await(),
@@ -77,9 +90,9 @@ internal class YearInReviewLoader(private val repository: DashboardRepository) {
     // it is believed, and a still-silent month counts as missing. Only projects already
     // out when the month began count towards "should have had downloads", so a quiet
     // January before the first release is taken at its word.
-    private suspend fun loadMonth(window: RecapWindow, dashboard: Dashboard, token: String): AnalyticsReport {
-        val query = window.toQuery(dashboard.projects.map { it.id })
-        val lifetimeDownloads = dashboard.projects
+    private suspend fun loadMonth(window: RecapWindow, projects: List<Project>, token: String): AnalyticsReport {
+        val query = window.toQuery(projects.map { it.id })
+        val lifetimeDownloads = projects
             .filter { project -> project.published?.let { it < window.start } == true }
             .sumOf { it.downloads }
         val first = repository.loadAnalytics(query, token)
@@ -112,6 +125,17 @@ internal class YearInReviewLoader(private val repository: DashboardRepository) {
         }
         val loaded = requests.awaitAll()
         if (loaded.any { it == null }) null else loaded.filterNotNull().toMap()
+    }
+
+    /** Null when the rosters could not be read; every project then counts as the creator's. */
+    private suspend fun loadTeams(dashboard: Dashboard, token: String): List<List<ProjectMember>>? {
+        val teamIds = dashboard.projects.mapNotNull { it.team?.takeIf(String::isNotBlank) }
+        if (teamIds.isEmpty()) return emptyList()
+        return try {
+            repository.loadTeams(teamIds, token)
+        } catch (e: ApiException) {
+            null
+        }
     }
 
     private suspend fun loadWallet(token: String): WalletReport? =

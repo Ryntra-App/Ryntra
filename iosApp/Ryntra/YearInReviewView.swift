@@ -108,7 +108,7 @@ private struct RecapStoryPlayer: View {
     @State private var pull: CGFloat = 0
     @State private var pressStart: Date?
 
-    private static let storyDuration: TimeInterval = 7
+    @State private var isHintShown = false
 
     private var stories: [RecapStory] { RecapStory.stories(for: recap) }
     private var story: RecapStory { stories[min(index, stories.count - 1)] }
@@ -122,6 +122,9 @@ private struct RecapStoryPlayer: View {
                         RecapSummaryStory(recap: recap, isAnimated: isAnimated) { restart() }
                     } else {
                         RecapStoryPage(story: story, recap: recap, isAnimated: isAnimated)
+                    }
+                    if index == 0 {
+                        pauseHint
                     }
                 }
                 .id("\(index)-\(replays)")
@@ -138,6 +141,28 @@ private struct RecapStoryPlayer: View {
         }
         .modifier(RecapKeyboard(onNext: next, onPrevious: previous, onClose: onClose))
         .task(id: "\(index)-\(replays)-\(isPaused)") { await play() }
+    }
+
+    /// Tells first-time viewers that the stories can be held and tapped; it fades on its own.
+    private var pauseHint: some View {
+        VStack {
+            Spacer()
+            Text(NSLocalizedString("Hold to pause · tap to go on", comment: "Recap hint"))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Color.black.opacity(0.45), in: Capsule())
+                .opacity(isHintShown ? 1 : 0)
+                .padding(.bottom, 22)
+        }
+        .allowsHitTesting(false)
+        .task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            withAnimation(.easeInOut(duration: 0.5)) { isHintShown = true }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            withAnimation(.easeInOut(duration: 0.7)) { isHintShown = false }
+        }
     }
 
     private var chrome: some View {
@@ -217,13 +242,23 @@ private struct RecapStoryPlayer: View {
         let start = Date()
         let base = progress
         while !Task.isCancelled {
-            let value = base + Date().timeIntervalSince(start) / Self.storyDuration
+            let value = base + Date().timeIntervalSince(start) / duration(of: story)
             if value >= 1 {
                 next()
                 return
             }
             progress = value
             try? await Task.sleep(nanoseconds: 16_000_000)
+        }
+    }
+
+    /// The first second or two is the build-up animation, so seven seconds left too little
+    /// to read; lists get the longest.
+    private func duration(of story: RecapStory) -> TimeInterval {
+        switch story {
+        case .intro: return 9
+        case .ranking, .releases, .newProjects, .contributions: return 14
+        default: return 11
         }
     }
 

@@ -62,7 +62,7 @@ struct CountUpText: View {
 }
 
 enum RecapStory: CaseIterable {
-    case intro, downloads, rhythm, topProject, ranking, reach, releases, newProjects, earnings, summary
+    case intro, downloads, rhythm, topProject, ranking, reach, releases, newProjects, contributions, earnings, summary
 
     var scene: RecapScene {
         switch self {
@@ -72,7 +72,7 @@ enum RecapStory: CaseIterable {
         case .topProject: return .spotlight
         case .ranking: return .podium
         case .reach: return .ripples
-        case .releases: return .blocks
+        case .releases, .contributions: return .blocks
         case .newProjects, .summary: return .confetti
         case .earnings: return .orbits
         }
@@ -88,6 +88,7 @@ enum RecapStory: CaseIterable {
         case .reach: return .reach
         case .releases: return .releases
         case .newProjects: return .newProjects
+        case .contributions: return .contributions
         case .earnings: return .earnings
         case .summary: return .summary
         }
@@ -105,6 +106,7 @@ enum RecapStory: CaseIterable {
             case .reach: return recap.totals.views > 0
             case .releases: return recap.releases != nil
             case .newProjects: return !recap.newProjects.isEmpty
+            case .contributions: return !recap.contributions.isEmpty
             case .earnings: return recap.isRevenueAvailable && recap.totals.revenue >= 0.01
             }
         }
@@ -143,6 +145,7 @@ struct RecapStoryPage: View {
         case .reach: reach
         case .releases: releases
         case .newProjects: newProjects
+        case .contributions: contributions
         case .earnings: earnings
         case .summary: EmptyView()
         }
@@ -291,7 +294,7 @@ struct RecapStoryPage: View {
             VStack(alignment: .leading, spacing: 0) {
                 kicker(NSLocalizedString("Releases", comment: "Recap kicker"), order: 0)
                 hero(Double(releases.versionCount), format: recapCount, order: 1)
-                headline(NSLocalizedString("versions shipped this year", comment: "Recap releases"), order: 2)
+                headline(NSLocalizedString("versions you uploaded this year", comment: "Recap releases"), order: 2)
                 HStack(alignment: .top, spacing: 28) {
                     statLine(String(releases.projectCount), NSLocalizedString("projects updated", comment: "Recap releases"), order: 3)
                     if releases.gameVersionCount > 0 {
@@ -324,16 +327,63 @@ struct RecapStoryPage: View {
         return VStack(alignment: .leading, spacing: 0) {
             kicker(String.localizedStringWithFormat(NSLocalizedString("New in %d", comment: "Recap kicker"), year), order: 0)
             hero(Double(recap.newProjects.count), format: recapCount, order: 1)
-            headline(NSLocalizedString("projects you published", comment: "Recap new projects"), order: 2)
+            headline(NSLocalizedString("new projects of yours came out this year", comment: "Recap new projects"), order: 2)
             VStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(shown.enumerated()), id: \.offset) { index, project in
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, entry in
                     HStack(spacing: 12) {
-                        RecapProjectIcon(project: project, size: 44)
+                        RecapProjectIcon(project: entry.project, size: 44)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(project.title).font(.system(size: 17, weight: .bold)).lineLimit(1)
-                            if let date = recapDate(project.published) {
-                                Text(date).font(.system(size: 14)).opacity(0.7)
+                            Text(entry.project.title).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                            Text(String.localizedStringWithFormat(
+                                NSLocalizedString("%@ downloads this year", comment: "Recap new projects"),
+                                recapCount(entry.downloads)
+                            ))
+                            .font(.system(size: 14))
+                            .opacity(0.7)
+                        }
+                    }
+                    .recapReveal(3 + index, animated: isAnimated)
+                }
+            }
+            .padding(.top, 20)
+            if hidden > 0 {
+                bodyText(String.localizedStringWithFormat(NSLocalizedString("and %d more", comment: "Recap new projects"), hidden), order: 7)
+            }
+        }
+    }
+
+    /// Projects the creator helps on: their role there and what they uploaded this year.
+    private var contributions: some View {
+        let shown = Array(recap.contributions.prefix(4))
+        let hidden = recap.contributions.count - shown.count
+        return VStack(alignment: .leading, spacing: 0) {
+            kicker(NSLocalizedString("Team player", comment: "Recap kicker"), order: 0)
+            hero(Double(recap.contributions.count), format: recapCount, order: 1)
+            headline(NSLocalizedString("projects you help build", comment: "Recap contributions"), order: 2)
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, contribution in
+                    HStack(spacing: 12) {
+                        RecapProjectIcon(project: contribution.project, size: 44)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(contribution.project.title).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                            if contribution.versionCount > 0 {
+                                Text(String.localizedStringWithFormat(
+                                    NSLocalizedString("%d versions uploaded by you", comment: "Recap contributions"),
+                                    Int(contribution.versionCount)
+                                ))
+                                .font(.system(size: 14))
+                                .opacity(0.7)
                             }
+                        }
+                        Spacer(minLength: 8)
+                        if !contribution.role.isEmpty {
+                            Text(contribution.role)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(palette.base)
+                                .lineLimit(1)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(palette.accent, in: Capsule())
                         }
                     }
                     .recapReveal(3 + index, animated: isAnimated)

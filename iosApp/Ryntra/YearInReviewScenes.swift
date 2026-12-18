@@ -27,6 +27,12 @@ struct RecapPalette {
         accent: Color(hex: 0xB3261E),
         ink: Color(hex: 0x1A1200)
     )
+    static let contributions = RecapPalette(
+        base: Color(hex: 0x1C0B3A),
+        shapes: [Color(hex: 0xB388FF), Color(hex: 0x7C4DFF), Color(hex: 0x3A1D8C)],
+        accent: Color(hex: 0xB388FF),
+        ink: .white
+    )
     static let earnings = RecapPalette(base: Color(hex: 0x053B2A), shapes: [Color(hex: 0xFFC233), Color(hex: 0x2AF598), Color(hex: 0x0B5A40)], accent: Color(hex: 0x2AF598), ink: .white)
     static let summary = RecapPalette(base: night, shapes: [modrinth, Color(hex: 0x7C4DFF), Color(hex: 0xFF5A1F)], accent: modrinth, ink: .white)
 }

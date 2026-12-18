@@ -11,7 +11,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalTime::class)
 class YearInReviewTest {
     private val sodium = Project(id = "a", title = "Sodium", downloads = 10_000, followers = 40, published = "2024-03-01T00:00:00Z")
-    private val lamp = Project(id = "b", title = "Lamp", downloads = 900, followers = 5, published = "2026-06-10T00:00:00Z")
+    private val lamp = Project(id = "b", title = "Lamp", downloads = 900, followers = 5, published = "2026-06-10T00:00:00Z", status = "approved")
     private val dashboard = Dashboard(Account(id = "u", username = "dev"), listOf(sodium, lamp), emptyList())
 
     private fun month(a: Double, b: Double, revenueStatus: Int = 200, revenue: Double = 0.0) = AnalyticsReport(
@@ -27,10 +27,17 @@ class YearInReviewTest {
         revenueStatus = revenueStatus,
     )
 
-    private fun version(projectId: String, date: String, loaders: List<String>, games: List<String> = listOf("1.21")) =
+    private fun version(
+        projectId: String,
+        date: String,
+        loaders: List<String>,
+        games: List<String> = listOf("1.21"),
+        author: String = "u",
+    ) =
         ProjectVersion(
             id = date,
             projectId = projectId,
+            authorId = author,
             name = date,
             versionNumber = date,
             loaders = loaders,
@@ -43,7 +50,8 @@ class YearInReviewTest {
         previous: AnalyticsReport? = null,
         versions: Map<String, List<ProjectVersion>>? = emptyMap(),
         wallet: WalletReport? = null,
-    ) = buildYearInReview(2026, "2026-12-13", false, dashboard, months, previous, versions, wallet)
+        ownership: RecapOwnership = RecapOwnership(setOf("a", "b"), emptyMap()),
+    ) = buildYearInReview(2026, "2026-12-13", false, dashboard, ownership, months, previous, versions, wallet)
 
     @Test
     fun monthsAddUpToTheYear() {
@@ -89,8 +97,21 @@ class YearInReviewTest {
     }
 
     @Test
-    fun newProjectsArePublishedThisYear() {
-        assertEquals(listOf("b"), build().newProjects.map { it.id })
+    fun newProjectsAreTheOnesThatCameOutThisYear() {
+        assertEquals(listOf("b"), build().newProjects.map { it.project.id })
+    }
+
+    @Test
+    fun draftsAndProjectsInReviewAreNotNewProjects() {
+        val draft = Project(id = "d", title = "Draft", status = "draft", published = "2026-05-01T00:00:00Z")
+        val queued = Project(id = "q", title = "Queued", status = "processing", published = "2026-05-01T00:00:00Z")
+        val approvedThisYear = Project(id = "y", title = "Out", status = "approved", published = "2025-11-01T00:00:00Z", approved = "2026-01-04T00:00:00Z")
+        val dashboard = Dashboard(Account(id = "u", username = "dev"), listOf(draft, queued, approvedThisYear), emptyList())
+        val story = buildYearInReview(
+            2026, "2026-12-13", false, dashboard, RecapOwnership(setOf("d", "q", "y"), emptyMap()),
+            emptyList(), null, emptyMap(), null,
+        )
+        assertEquals(listOf("y"), story.newProjects.map { it.project.id })
     }
 
     @Test
@@ -139,5 +160,55 @@ class YearInReviewTest {
         assertEquals(2026, recapYearFor("2026-12-13"))
         assertTrue(isRecapSeason("2026-12-01"))
         assertFalse(isRecapSeason("2026-11-30"))
+    }
+
+    @Test
+    fun onlyVersionsYouUploadedCount() {
+        val versions = mapOf(
+            "a" to listOf(
+                version("a", "2026-02-01T00:00:00Z", listOf("fabric")),
+                version("a", "2026-03-01T00:00:00Z", listOf("fabric"), author = "teammate"),
+            ),
+        )
+        assertEquals(1, build(versions = versions).releases!!.versionCount)
+    }
+
+    @Test
+    fun projectsYouOnlyHelpOnAreContributionsNotYourFigures() {
+        val versions = mapOf("b" to listOf(version("b", "2026-06-10T00:00:00Z", listOf("fabric"))))
+        val story = build(versions = versions, ownership = RecapOwnership(setOf("a"), mapOf("b" to "Designer")))
+
+        assertEquals(listOf("a"), story.topProjects.map { it.project.id })
+        assertEquals(10_000, story.lifetimeDownloads)
+        assertTrue(story.newProjects.isEmpty())
+        val contribution = story.contributions.single()
+        assertEquals("b", contribution.project.id)
+        assertEquals("Designer", contribution.role)
+        assertEquals(1, contribution.versionCount)
+    }
+
+    @Test
+    fun ownershipFollowsTeamAndOrganizationOwners() {
+        val me = Account(id = "u", username = "dev")
+        val own = Project(id = "own", title = "Own", team = "t1")
+        val helped = Project(id = "helped", title = "Helped", team = "t2")
+        val orgProject = Project(id = "org", title = "Org", team = "t3", organization = "o1")
+        val organization = Organization(id = "o1", slug = "o", name = "O", members = listOf(ProjectMember(me, teamId = "ot", isOwner = true)))
+        val teams = listOf(
+            listOf(ProjectMember(me, teamId = "t1", isOwner = true)),
+            listOf(ProjectMember(me, teamId = "t2", role = "Designer")),
+        )
+
+        val ownership = recapOwnership(me, listOf(own, helped, orgProject), listOf(organization), teams)
+
+        assertEquals(setOf("own", "org"), ownership.ownedIds)
+        assertEquals(mapOf("helped" to "Designer"), ownership.roles)
+    }
+
+    @Test
+    fun unreadableRostersKeepEveryProject() {
+        val me = Account(id = "u", username = "dev")
+        val ownership = recapOwnership(me, listOf(Project(id = "x", title = "X", team = "t")), emptyList(), teams = null)
+        assertEquals(setOf("x"), ownership.ownedIds)
     }
 }

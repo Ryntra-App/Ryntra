@@ -64,6 +64,7 @@ import com.composables.icons.lucide.X
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.theme.RyntraDesign
 import com.ryntra.shared.model.YearInReview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -103,7 +104,7 @@ internal fun RecapStoryPlayer(
 
     LaunchedEffect(progress, isPaused) {
         if (story == RecapStory.Summary || isPaused) return@LaunchedEffect
-        val remaining = ((1f - progress.value) * STORY_MILLIS).toInt()
+        val remaining = ((1f - progress.value) * story.durationMillis).toInt()
         progress.animateTo(1f, tween(remaining, easing = LinearEasing))
         next()
     }
@@ -183,6 +184,7 @@ internal fun RecapStoryPlayer(
                     } else {
                         RecapStoryPage(shownStory, recap)
                     }
+                    if (shown == 0) PauseHint(modifier = Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
@@ -195,6 +197,31 @@ internal fun RecapStoryPlayer(
             onClose = onClose,
         )
     }
+}
+
+/** Tells first-time viewers that the stories can be held and tapped; it fades on its own. */
+@Composable
+private fun PauseHint(modifier: Modifier = Modifier) {
+    val isReduced = RyntraDesign.motion.isReduced
+    val visibility = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(PAUSE_HINT_DELAY_MILLIS)
+        visibility.animateTo(1f, tween(if (isReduced) 0 else 500))
+        delay(PAUSE_HINT_SHOWN_MILLIS)
+        visibility.animateTo(0f, tween(if (isReduced) 0 else 700))
+    }
+    Text(
+        text = stringResource(R.string.recap_hold_hint),
+        color = Color.White,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = modifier
+            .padding(bottom = 22.dp)
+            .graphicsLayer { alpha = visibility.value }
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.45f))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
@@ -233,4 +260,16 @@ private fun StoryChrome(count: Int, index: Int, progress: Float, year: Int, ink:
     }
 }
 
-private const val STORY_MILLIS = 7_000
+/**
+ * How long a story stays up before moving on. The first second or two is the build-up
+ * animation, so seven seconds left too little to read; lists get the longest.
+ */
+private val RecapStory.durationMillis: Int
+    get() = when (this) {
+        RecapStory.Intro -> 9_000
+        RecapStory.Ranking, RecapStory.Releases, RecapStory.NewProjects, RecapStory.Contributions -> 14_000
+        else -> 11_000
+    }
+
+private const val PAUSE_HINT_DELAY_MILLIS = 1_500L
+private const val PAUSE_HINT_SHOWN_MILLIS = 5_000L

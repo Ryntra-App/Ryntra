@@ -40,7 +40,6 @@ import com.composables.icons.lucide.TrendingUp
 import com.ryntra.mobile.R
 import com.ryntra.mobile.ui.components.formatCurrency
 import com.ryntra.mobile.ui.components.formatExactCount
-import com.ryntra.mobile.ui.components.formatProjectDate
 import com.ryntra.shared.model.Project
 import com.ryntra.shared.model.RecapMonth
 import com.ryntra.shared.model.WALLET_CURRENCY
@@ -63,6 +62,7 @@ internal enum class RecapStory(val palette: RecapPalette, val scene: RecapScene)
     Reach(RecapPalettes.reach, RecapScene.Ripples),
     Releases(RecapPalettes.releases, RecapScene.Blocks),
     NewProjects(RecapPalettes.newProjects, RecapScene.Confetti),
+    Contributions(RecapPalettes.contributions, RecapScene.Blocks),
     Earnings(RecapPalettes.earnings, RecapScene.Orbits),
     Summary(RecapPalettes.summary, RecapScene.Confetti),
 }
@@ -77,6 +77,7 @@ internal fun YearInReview.stories(): List<RecapStory> = RecapStory.entries.filte
         RecapStory.Reach -> totals.views > 0
         RecapStory.Releases -> releases != null
         RecapStory.NewProjects -> newProjects.isNotEmpty()
+        RecapStory.Contributions -> contributions.isNotEmpty()
         RecapStory.Earnings -> isRevenueAvailable && totals.revenue >= 0.01
     }
 }
@@ -93,6 +94,7 @@ internal fun RecapStoryPage(story: RecapStory, recap: YearInReview) {
         RecapStory.Reach -> ReachStory(recap, palette)
         RecapStory.Releases -> ReleasesStory(recap, palette)
         RecapStory.NewProjects -> NewProjectsStory(recap, palette)
+        RecapStory.Contributions -> ContributionsStory(recap, palette)
         RecapStory.Earnings -> EarningsStory(recap, palette)
         RecapStory.Summary -> Unit
     }
@@ -357,19 +359,70 @@ private fun NewProjectsStory(recap: YearInReview, palette: RecapPalette) {
         HeroNumber(recap.newProjects.size.toDouble(), ::formatRecapCount, order = 1)
         Headline(stringResource(R.string.recap_new_title), order = 2)
         Spacer(Modifier.height(20.dp))
-        recap.newProjects.take(MAX_NEW_PROJECTS).forEachIndexed { index, project ->
+        recap.newProjects.take(MAX_NEW_PROJECTS).forEachIndexed { index, entry ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp).recapReveal(3 + index)) {
-                ProjectIcon(project, size = 44, order = -1)
+                ProjectIcon(entry.project, size = 44, order = -1)
                 Column(modifier = Modifier.padding(start = 12.dp)) {
-                    Text(project.title, color = recapInk(), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    formatProjectDate(project.published)?.let {
-                        Text(it, color = recapInk().copy(alpha = 0.7f), fontSize = 14.sp)
-                    }
+                    Text(entry.project.title, color = recapInk(), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.recap_new_downloads, formatRecapCount(entry.downloads)),
+                        color = recapInk().copy(alpha = 0.7f),
+                        fontSize = 14.sp,
+                    )
                 }
             }
         }
         val hidden = recap.newProjects.size - MAX_NEW_PROJECTS
         if (hidden > 0) Body(stringResource(R.string.recap_new_more, hidden), order = 3 + MAX_NEW_PROJECTS)
+    }
+}
+
+/** Projects the creator helps on: their role there and what they uploaded this year. */
+@Composable
+private fun ContributionsStory(recap: YearInReview, palette: RecapPalette) {
+    StoryColumn {
+        Kicker(stringResource(R.string.recap_contributions_kicker), palette.accent, order = 0)
+        HeroNumber(recap.contributions.size.toDouble(), ::formatRecapCount, order = 1)
+        Headline(stringResource(R.string.recap_contributions_title), order = 2)
+        Spacer(Modifier.height(20.dp))
+        recap.contributions.take(MAX_CONTRIBUTIONS).forEachIndexed { index, contribution ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp).recapReveal(3 + index)) {
+                ProjectIcon(contribution.project, size = 44, order = -1)
+                Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(
+                        contribution.project.title,
+                        color = recapInk(),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (contribution.versionCount > 0) {
+                        Text(
+                            stringResource(R.string.recap_contributions_versions, contribution.versionCount),
+                            color = recapInk().copy(alpha = 0.7f),
+                            fontSize = 14.sp,
+                        )
+                    }
+                }
+                contribution.role.takeIf(String::isNotBlank)?.let { role ->
+                    Text(
+                        text = role,
+                        color = palette.base,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .clip(CircleShape)
+                            .background(palette.accent)
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                    )
+                }
+            }
+        }
+        val hidden = recap.contributions.size - MAX_CONTRIBUTIONS
+        if (hidden > 0) Body(stringResource(R.string.recap_new_more, hidden), order = 3 + MAX_CONTRIBUTIONS)
     }
 }
 
@@ -519,3 +572,4 @@ internal fun recapMonthName(month: Int): String =
 
 private const val MAX_LOADERS = 6
 private const val MAX_NEW_PROJECTS = 4
+private const val MAX_CONTRIBUTIONS = 4
