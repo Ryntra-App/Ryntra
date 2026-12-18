@@ -65,6 +65,11 @@ final class AppModel: ObservableObject {
     private var pendingToken: String?
     private var activeAnalyticsKey: String?
     private var notificationAccountID: String?
+    private var lastUpdateCheck: Date?
+    /// A release the user said "later" to; it is not offered again until the app restarts.
+    private var dismissedUpdateVersion: String?
+    // GitHub allows 60 unauthenticated API calls an hour; a few checks a day are plenty
+    private static let updateCheckInterval: TimeInterval = 3 * 60 * 60
 
     var unreadNotificationCount: Int {
         if !hasLoadedNotifications { return cachedUnreadNotificationCount }
@@ -156,7 +161,11 @@ final class AppModel: ObservableObject {
         controller.refresh()
     }
 
+    /// At launch and whenever the app comes back to the front, at most every few hours: the
+    /// app usually resumes rather than starts, so the launch check alone missed releases.
     func checkForUpdates() {
+        if let lastUpdateCheck, Date().timeIntervalSince(lastUpdateCheck) < Self.updateCheckInterval { return }
+        lastUpdateCheck = Date()
         Task {
 #if os(macOS)
             let assetExtension = "dmg"
@@ -164,12 +173,14 @@ final class AppModel: ObservableObject {
             let assetExtension = "ipa"
 #endif
             guard let update = try? await updateClient.latestRelease(assetExtension: assetExtension),
-                  isNewerVersion(update.version) else { return }
+                  isNewerVersion(update.version),
+                  update.version != dismissedUpdateVersion else { return }
             appUpdate = update
         }
     }
 
     func dismissAppUpdate() {
+        dismissedUpdateVersion = appUpdate?.version
         appUpdate = nil
     }
 

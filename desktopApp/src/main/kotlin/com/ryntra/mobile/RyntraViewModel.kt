@@ -111,6 +111,9 @@ class RyntraViewModel(
     private var disclosuresJob: Job? = null
     private var browseJob: Job? = null
     private var browseTypingJob: Job? = null
+
+    /** A release the user said "later" to; it is not offered again until the app restarts. */
+    private var dismissedUpdateVersion: String? = null
     private var peopleJob: Job? = null
     private var userProfileJob: Job? = null
     private var followedJob: Job? = null
@@ -230,13 +233,14 @@ class RyntraViewModel(
     fun checkForUpdates() {
         scope.launch {
             val update = runCatching { updateClient.latestRelease("msi") }.getOrNull()
-            if (update != null && AppUpdateClient.isNewerVersion(update.version)) {
+            if (update != null && AppUpdateClient.isNewerVersion(update.version) && update.version != dismissedUpdateVersion) {
                 mutableAppUpdate.value = update
             }
         }
     }
 
     fun dismissAppUpdate() {
+        dismissedUpdateVersion = mutableAppUpdate.value?.version
         mutableAppUpdate.value = null
     }
 

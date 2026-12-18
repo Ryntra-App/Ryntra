@@ -52,7 +52,9 @@ import dev.nucleusframework.window.WindowBackground
 import dev.nucleusframework.window.WindowScaffold
 import dev.nucleusframework.window.WindowAppearance
 import dev.nucleusframework.window.WindowAppearanceMode
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -100,7 +102,11 @@ fun NucleusDecoratedWindowScope.RyntraDesktopWindow(
 
     LaunchedEffect(Unit) {
         updateInstaller.consumeStartupReport()?.let(DesktopPlatform::toast)
-        viewModel.checkForUpdates()
+        // Ryntra lives in the tray for days, so the launch check alone could miss a release
+        while (true) {
+            viewModel.checkForUpdates()
+            delay(UPDATE_CHECK_INTERVAL)
+        }
     }
     LaunchedEffect(appUpdate?.version) {
         appUpdate?.let { updateInstaller.prepare(it.version) }
@@ -402,3 +408,6 @@ private fun DesktopUpdateState.toDialogAction(): AppUpdateAction = when (this) {
     )
     is DesktopUpdateState.Failed -> AppUpdateAction(label = "Download", status = message)
 }
+
+// GitHub allows 60 unauthenticated API calls an hour; a few checks a day are plenty
+private val UPDATE_CHECK_INTERVAL = 3.hours

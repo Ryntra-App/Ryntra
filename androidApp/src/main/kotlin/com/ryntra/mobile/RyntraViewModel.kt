@@ -139,6 +139,10 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     private var pendingNotificationProjectReference: String? = null
     private var instantSynchronizationJob: Job? = null
     private var lastForegroundRefreshAt = 0L
+    private var lastUpdateCheckAt = 0L
+
+    /** A release the user said "later" to; it is not offered again until the app restarts. */
+    private var dismissedUpdateVersion: String? = null
     private val notificationRefreshReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != NotificationRefreshSignal.ACTION) return
@@ -269,20 +273,25 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
     fun refresh() = controller.refresh()
 
     fun checkForUpdates() {
+        lastUpdateCheckAt = SystemClock.elapsedRealtime()
         viewModelScope.launch {
             val update = runCatching { updateClient.latestRelease("apk") }.getOrNull()
-            if (update != null && AppUpdateClient.isNewerVersion(update.version)) {
+            if (update != null && AppUpdateClient.isNewerVersion(update.version) && update.version != dismissedUpdateVersion) {
                 mutableAppUpdate.value = update
             }
         }
     }
 
     fun dismissAppUpdate() {
+        dismissedUpdateVersion = mutableAppUpdate.value?.version
         mutableAppUpdate.value = null
     }
 
     fun onAppForeground() {
         val now = SystemClock.elapsedRealtime()
+        // The app usually comes back from the background rather than starting again, so the
+        // check at launch alone could miss a release for days
+        if (now - lastUpdateCheckAt >= UPDATE_CHECK_INTERVAL_MS) checkForUpdates()
         if (lastForegroundRefreshAt != 0L && now - lastForegroundRefreshAt < FOREGROUND_REFRESH_INTERVAL_MS) return
         lastForegroundRefreshAt = now
         if (state.value is AppState.Ready) {
@@ -1632,6 +1641,9 @@ class RyntraViewModel(application: Application) : AndroidViewModel(application) 
         /** Long enough that a typed word is one request, short enough to feel live. */
         const val SEARCH_DEBOUNCE_MILLIS = 350L
         const val FOREGROUND_REFRESH_INTERVAL_MS = 15_000L
+
+        // GitHub allows 60 unauthenticated API calls an hour; a few checks a day are plenty
+        const val UPDATE_CHECK_INTERVAL_MS = 3 * 60 * 60 * 1000L
     }
 }
 
